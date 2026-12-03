@@ -295,6 +295,8 @@ window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;const cur=LIV
     if(!j||!j.ok){delete ORD.pend[k];if(cur)LIVE.db['private/hbord']=cur;else delete LIVE.db['private/hbord'];
       toast(!j?'순번을 못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'순번을 너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':'순번을 못 보냈습니다');return}}};
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
+/* 바깥 주소 링크를 화면 안에서 열면 관제 화면이 사라진다 → 새 창으로 */
+document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!t)return;var h=t.getAttribute('href')||'';if(!/^https?:/i.test(h))return;e.preventDefault();P.open(h,'_blank')}catch(x){}},true);
 function cp(d){return d?JSON.parse(JSON.stringify(d)):undefined}
 function sd(path,id){var d=G()[path+'/'+id];return{id:id,exists:!!d,ref:{id:id,path:path+'/'+id},data:function(){return cp(d)}}}
 function ids(path){var p=path+'/',o=[];for(var k in G())if(k.indexOf(p)===0&&k.slice(p.length).indexOf('/')<0)o.push(k.slice(p.length));return o}
@@ -427,8 +429,10 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
     const t0=Date.now();if(!OFF.on)await ordProbe();await liveApp();if(OFF.on)offBar();const w=3000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<18000)return;LIVE.busy=true;
-  try{const s=await liveSync();if(s.ok){if(s.ch.length){const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(s.ch)}
-      if(Date.now()-LIVE.hAt>120000)try{await liveApp();liveTab()}catch(e){}}
+  try{const s=await liveSync();if(s.ok){let lost=false;try{const w=$('liveF').contentWindow;if(!w||typeof w.__giPush!=='function')lost=true;else if(s.ch.length)w.__giPush(s.ch)}catch(x){lost=true}
+      /* 관제 화면이 다른 곳으로 넘어가 버렸으면(바깥 주소 열림 등) 다시 띄운다 */
+      if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
+      else if(!lost&&Date.now()-LIVE.hAt>120000)try{await liveApp();liveTab()}catch(e){}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
