@@ -140,7 +140,7 @@ const MENU=[
   {k:'notice',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
   {k:'map',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
-  {k:'stat',t:'통계',roles:['top'],ready:false},
+  {k:'stat',t:'통계',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'rec'},
   {k:'temp',t:'임시직',roles:[],ready:false}
 ];
 const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
@@ -155,7 +155,7 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('nAdm').hidden=!j.admin;meText();
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
-    b.onclick=()=>{if(x.ready&&x.v){if(x.tab)LIVE.tab=x.tab;view(x.v);if(x.tab)liveTab()}else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
+    b.onclick=()=>{if(x.ready&&x.v){if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab)liveTab()}else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
   const mc=document.querySelector('#vHome .card');if(mc)$('vMe').insertBefore(mc,$('vMe').firstChild);
   setUI();updCheck(false);
   const qv=new URLSearchParams(location.search).get('v');view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive')}
@@ -168,7 +168,7 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
   if(j&&j.ok){ME.login=j.login;meText();$('idN').value='';e.textContent='';toast('아이디를 '+j.login+' 로 바꿨습니다');return}
   e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
 function view(v){['vHome','vLive','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='vLive'){LIVE.tab='live';view('vLive');liveTab()}else view(b.dataset.v)});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='vLive'){LIVE.tab='live';LIVE.sub='';view('vLive');liveTab()}else view(b.dataset.v)});
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
   if(!j){showGate(ERR.net);return}
   if(!j.ok){store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
@@ -196,7 +196,7 @@ const LIVE={db:{},have:{},ok:false,busy:false,key:'',h:'',last:0,hAt:0,tab:'live
 // 관제앱 안의 다른 화면(실시간·공지)으로 바꾸기 — 숨긴 메뉴 단추를 대신 눌러 준다. 화면이 뜰 때까지 조금씩 다시 해 봄.
 function liveTab(n){n=n||0;clearTimeout(liveTab.t);if(!LIVE.ok){if(n<60)liveTab.t=setTimeout(()=>liveTab(n+1),500);return}
   let done=false;try{const d=$('liveF').contentWindow.document,b=d.querySelector('.nav button[data-v="'+LIVE.tab+'"]');
-    if(b){if(b.getAttribute('aria-current')==='page')done=true;else{b.click();done=b.getAttribute('aria-current')==='page'}if(done)$('liveF').contentWindow.scrollTo(0,0)}}catch(e){}
+    if(b){if(b.getAttribute('aria-current')==='page')done=true;else{b.click();done=b.getAttribute('aria-current')==='page'}if(done&&LIVE.sub){const t=d.querySelector('#v-'+LIVE.tab+' [role=tab][data-t="'+LIVE.sub+'"]');if(!t)done=false;else if(t.getAttribute('aria-selected')!=='true')t.click()}if(done)$('liveF').contentWindow.scrollTo(0,0)}}catch(e){}
   if(!done&&n<60)liveTab.t=setTimeout(()=>liveTab(n+1),300)}
 window.__GI_DB=LIVE.db;
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
