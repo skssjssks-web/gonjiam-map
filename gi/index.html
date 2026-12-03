@@ -217,6 +217,8 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   const r=await fetch('app.bin?h='+info.h);if(!r.ok)throw new Error('app');const buf=new Uint8Array(await r.arrayBuffer());
   let gz;try{const key=await crypto.subtle.importKey('raw',hex2buf(LIVE.key),'AES-GCM',false,['decrypt']);gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))}catch(e){throw new Error('key')}
   let html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  // 기사 전화: 마스터 12-03 결정 = 로그인한 사람 모두 걸 수 있게 (관제앱은 소유자만 읽게 돼 있어 그 조건만 푼다)
+  html=html.split('if(!DBX.db||!DBX.canW)return VPH.no=1,null;').join('if(!DBX.db)return VPH.no=1,null;');
   const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
