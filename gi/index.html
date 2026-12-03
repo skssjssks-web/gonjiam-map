@@ -273,7 +273,7 @@ function qs(path){var docs=ids(path).map(function(i){return sd(path,i)});return{
 var no=function(){return Promise.resolve()};
 function Q(path){var q={where:function(){return q},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){return Promise.resolve(qs(path))},
  onSnapshot:function(f){var s={c:path,f:f};subs.push(s);setTimeout(function(){try{f(qs(path))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
-function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):Promise.resolve()},update:no,delete:no,acquire:function(){return Promise.resolve({release:no})},
+function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
  onSnapshot:function(f){var s={c:path,d:id,f:f};subs.push(s);setTimeout(function(){try{f(sd(path,id))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}},collection:function(p){return C(path+'/'+id+'/'+p)}}}
 function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(){return Promise.resolve(D(path,'x'))};return q}
 var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
@@ -307,14 +307,14 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('gi',1);r.o
 async function kvSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)});d.close()}catch(e){}}
 async function kvGet(k){try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});d.close();return v}catch(e){return null}}
 async function kvClear(){try{const d=await idb();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=res;t.onerror=res});d.close()}catch(e){}}
-function offSave(){if(!ME||Date.now()-OFF.saved<60000||!LIVE.db['private/live'])return;OFF.saved=Date.now();const db={};for(const k in LIVE.db)if(!OFF_SKIP.includes(k))db[k]=LIVE.db[k];kvSet('live',{at:Date.now(),who:ME.login,key:LIVE.key,db})}
+function offSave(){if(!ME||Date.now()-OFF.saved<60000||!LIVE.db['private/live'])return;OFF.saved=Date.now();const db={};for(const k in LIVE.db)if(!OFF_SKIP.includes(k)&&k.indexOf('private/g15/q/')!==0)db[k]=LIVE.db[k];kvSet('live',{at:Date.now(),who:ME.login,key:LIVE.key,db})}
 async function offLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return false;for(const k in c.db)LIVE.db[k]=c.db[k];LIVE.have={};LIVE.key=c.key;OFF.on=true;OFF.at=c.at;return true}
 function offBar(){const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=false;b.textContent='통신이 끊겼습니다 · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'에 받은 마지막 화면입니다'}
 function offForget(){store.del('gi_me');kvClear()}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
-  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
+  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
   LIVE.key=j.appkey||'';LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
@@ -335,6 +335,8 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   html=html.split('if(!DBX.canW)return void toast("관리자만 순번을 옮길 수 있어요");').join('if(!DBX.canW&&!parent.__GIW)return void toast("지금은 순번을 옮길 수 없어요");');
   html=html.split('if(ev.button>0||!DBX.canW)return;const t=ev.target').join('if(ev.button>0||!DBX.canW&&!parent.__GIW)return;const t=ev.target');
   html=html.split('DBX.db&&DBX.canW&&await DBX.db.doc("private/hbord").set(').join('DBX.db&&(DBX.canW||parent.__GIW)&&await DBX.db.doc("private/hbord").set(');
+  // 수배완료 알림: 관제앱은 관리자 탭만 알림 문서를 만든다 → Gi 는 누구 폰이든 자기 폰 안에서 만들게 조건을 푼다 (마스터 12-04)
+  html=html.split('DBX.canW&&o&&s.p[o.n]>0&&(window.__g15Put').join('o&&s.p[o.n]>0&&(window.__g15Put');
   // 로딩 그림: 마스터 12-04 = 금색 궤도 Gi 그림, 가운데 핵·눈이 빨강 → 파랑
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('icon-512.png')+'" alt=""><img class="r" src="'+u('eye-red.png')+'" alt=""><img class="k" src="'+u('eye-black.png')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
@@ -350,13 +352,13 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
     if(!LIVE.db['private/live'])throw new Error('nodata');if(!LIVE.key)throw new Error('key');
     const t0=Date.now();if(!OFF.on)await ordProbe();await liveApp();if(OFF.on)offBar();const w=3000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
-async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<55000)return;LIVE.busy=true;
+async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<18000)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){if(s.ch.length){const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(s.ch)}
       if(Date.now()-LIVE.hAt>600000)try{await liveApp();liveTab()}catch(e){}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
-setInterval(liveTick,15000);document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
+setInterval(liveTick,10000);document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
 
 // ── 폰 기능 (APK 안에서만 GiNative 가 있음) ──
