@@ -259,24 +259,23 @@ window.__giTrk=async function(o){if(!o||!o.id)return;clearInterval(TRK.tm);TRK.i
 // 차량 순번: 관제앱 화면이 private/hbord 에 쓰려 하면 바뀐 노선만 서버에 맡긴다(rv_gi_wq_put). 모니터링 PC 가 가져가 관제앱에 넣는다. 순번만 다루고 기록 줄은 안 건드린다.
 const ORD={pend:{}};window.__GIW=false;
 function ordProbe(){const pr=k=>rpc('rv_gi_wq_put',{p_token:TOK,p_kind:k,p_body:{}}).then(j=>j&&j.err||'').catch(()=>'');
-  return Promise.all([pr('x'),pr('hbmemo'),pr('notice'),pr('vphone')]).then(a=>{window.__GIW=a[0]==='kind';window.__GIW2=a[1]==='form';window.__GIWN_OK=a[2]==='form';window.__GIW3=a[3]==='form';inNt()})}
+  return Promise.all([pr('x'),pr('hbmemo'),pr('notice')]).then(a=>{window.__GIW=a[0]==='kind';window.__GIW2=a[1]==='form';window.__GIWN_OK=a[2]==='form';inNt()})}
 // 현장 입력(마스터 12-04): 노선 메모·차량 메모·외부택배 지정·공지. 폰은 「바뀐 한 칸」만 서버 대기 줄에 넣고, 모니터링이 관제앱에 그 칸만 반영한다.
 // 공지는 서버가 공지 목록을 내려 줄 때만 켠다(목록이 없는데 하나만 넣으면 기존 공지가 화면에서 사라지기 때문).
 const INP={pend:{}};window.__GIW2=false;window.__GIWN=false;window.__GIWN_OK=false;
 function inNt(){window.__GIWN=!!window.__GIWN_OK&&Object.keys(LIVE.db).some(k=>k.indexOf('notice/')===0)}
-window.__GIW3=false;
 const inVal=(pp,x)=>pp==='private/g15x'||typeof x==='string'?(x||''):((x&&x.t)||'');
 const inDay=(pp,o)=>pp==='private/vmemo'?o&&o.day:pp==='private/g15x'?o&&o.d:pp;
 function inOver(pp,b){const P=INP.pend[pp];if(!P||!b)return;b.m=b.m||{};for(const k of Object.keys(P)){const q=P[k];
-  if(Date.now()-q.at>120000||q.d!==inDay(pp,b)||inVal(pp,b.m[k])===q.v)delete P[k];else if(q.v)b.m[k]=pp==='private/g15x'?q.v:pp==='private/vphone'?{t:q.v,man:1,at:q.at}:{t:q.v,at:q.at};else delete b.m[k]}}
+  if(Date.now()-q.at>120000||q.d!==inDay(pp,b)||inVal(pp,b.m[k])===q.v)delete P[k];else if(q.v)b.m[k]=pp==='private/g15x'?q.v:{t:q.v,at:q.at};else delete b.m[k]}}
 function inKeep(k){const P=INP.pend[k],n=INP.nt&&INP.nt[k];return !!(n&&Date.now()-n.at<120000)||!!(P&&Object.keys(P).some(x=>Date.now()-P[x].at<120000))}
 function inErr(j){return !j?'못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':j.err==='role'?'이 등급은 쓸 수 없습니다':'못 보냈습니다'}
-window.__giIn=async function(pp,o){if(!o||!(pp==='private/vphone'?window.__GIW3:window.__GIW2))throw new Error('off');const cur=LIVE.db[pp],same=cur&&inDay(pp,cur)===inDay(pp,o),old=same?cur.m||{}:{},nw=o.m||{};
+window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');const cur=LIVE.db[pp],same=cur&&inDay(pp,cur)===inDay(pp,o),old=same?cur.m||{}:{},nw=o.m||{};
   const ks=Object.keys(nw).filter(k=>inVal(pp,nw[k])!==inVal(pp,old[k])).concat(same?Object.keys(old).filter(k=>!(k in nw)&&inVal(pp,old[k])):[]);if(!ks.length)return;
   const P=INP.pend[pp]=INP.pend[pp]||{};
   for(const k of ks){const v=String(inVal(pp,nw[k])),d=inDay(pp,o);let j=null;
-    const body=pp==='private/vphone'?{k:k,t:v}:pp==='private/vmemo'?{day:o.day,k:k,t:v}:pp==='private/g15x'?{d:o.d,k:k,co:v}:{d:pp.slice(7),n:k,t:v};
-    try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:pp==='private/vphone'?'vphone':pp==='private/vmemo'?'vmemo':pp==='private/g15x'?'g15x':'hbmemo',p_body:body})}catch(e){}
+    const body=pp==='private/vmemo'?{day:o.day,k:k,t:v}:pp==='private/g15x'?{d:o.d,k:k,co:v}:{d:pp.slice(7),n:k,t:v};
+    try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:pp==='private/vmemo'?'vmemo':pp==='private/g15x'?'g15x':'hbmemo',p_body:body})}catch(e){}
     if(!j||!j.ok){toast(inErr(j));throw new Error('send')}
     P[k]={v:v,d:d,at:Date.now()}}
   LIVE.db[pp]=o};
@@ -301,7 +300,7 @@ function qs(path){var docs=ids(path).map(function(i){return sd(path,i)});return{
 var no=function(){return Promise.resolve()};
 function Q(path){var q={where:function(){return q},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){return Promise.resolve(qs(path))},
  onSnapshot:function(f){var s={c:path,f:f};subs.push(s);setTimeout(function(){try{f(qs(path))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
-function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x'||pp==='private/vphone')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
+function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
  onSnapshot:function(f){var s={c:path,d:id,f:f};subs.push(s);setTimeout(function(){try{f(sd(path,id))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}},collection:function(p){return C(path+'/'+id+'/'+p)}}}
 function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(){return Promise.resolve(D(path,'x'))};return q}
 var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
@@ -374,8 +373,6 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   html=html.split('vmClose();if(!DBX.canW)return;').join('vmClose();if(!'+W+')return;');
   html=html.split('DBX.db&&DBX.canW&&Promise.resolve(DBX.db.doc("private/g15x").set(').join('DBX.db&&'+W+'&&Promise.resolve(DBX.db.doc("private/g15x").set(');
   html=html.split('DBX.canW&&!hx&&"ld"!==st&&(h+=').join(W+'&&!hx&&"ld"!==st&&(h+=');
-  html=html.split('async function vphSave(m){try{if(!DBX.db||!DBX.canW)return!1;').join('async function vphSave(m){try{if(!DBX.db||!DBX.canW&&!parent.__GIW3)return!1;');
-  html=html.split(':DBX.canW?`<button type="button" class="tl no" data-hbtel=').join(':DBX.canW||parent.__GIW3?`<button type="button" class="tl no" data-hbtel=');
   html=html.split('function renderNtc(){const s=NT(),a="rw"===dbMode()').join('function renderNtc(){const s=NT(),a="rw"===dbMode()||!!parent.__GIWN');
   html=html.split('function openNt(s,a){const e=s?NT().find(a=>a.id===s):null,l="rw"===dbMode()').join('function openNt(s,a){const e=s?NT().find(a=>a.id===s):null,l="rw"===dbMode()||!!parent.__GIWN');
   html=html.split('function dbWrite(s,a,e){if(!DBX.db||!DBX.canW)return').join('function dbWrite(s,a,e){if("notice"===s&&parent.__GIWN)return parent.__giNt(a,e);if(!DBX.db||!DBX.canW)return');}
