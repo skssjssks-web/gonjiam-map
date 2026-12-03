@@ -55,6 +55,9 @@ input:focus,select:focus{border-color:var(--blue)}
 .acc select{height:38px;font-size:13px;width:auto;padding:0 8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:99px;z-index:9;max-width:90vw;display:none}
+#vMap{position:fixed;left:0;right:0;top:0;bottom:calc(54px + env(safe-area-inset-bottom));z-index:4;background:#fff}
+#vMap iframe{border:0;width:100%;height:100%;display:block}
+body.map .top{display:none}
 @media(max-width:360px){.grid2{grid-template-columns:1fr}}
 </style></head><body>
 
@@ -85,6 +88,7 @@ input:focus,select:focus{border-color:var(--blue)}
       <div class="card"><h2>메뉴</h2><div class="menu" id="menu"></div></div>
       <div class="card" id="soon"><h2>알림</h2><p>관제판 화면은 지금 옮기는 중입니다. 준비되면 이 메뉴에서 바로 열립니다. 지도는 지금 바로 쓸 수 있습니다.</p></div>
     </section>
+    <section id="vMap" hidden><iframe id="mapF" title="지도" allow="geolocation; clipboard-write"></iframe></section>
     <section id="vAdm" hidden>
       <div class="card"><h2>새 계정 만들기</h2>
         <div class="grid2"><label>이름<input id="aN" maxlength="20"></label><label>사번<input id="aI" maxlength="32" autocapitalize="off"></label></div>
@@ -97,10 +101,11 @@ input:focus,select:focus{border-color:var(--blue)}
     </section>
     <section id="vMe" hidden>
       <div class="card"><h2>내 정보</h2><p id="meT"></p></div>
+      <button class="btn" id="rfb" style="width:100%;margin-bottom:10px" onclick="location.reload()">새로고침 (새 화면 받기)</button>
       <button class="btn ghost" id="out" style="width:100%">로그아웃</button>
     </section>
   </div>
-  <div class="nav"><button data-v="vHome" class="on">홈</button><button data-v="vAdm" id="nAdm" hidden>계정 관리</button><button data-v="vMe">내 정보</button></div>
+  <div class="nav"><button data-v="vHome" class="on">관제</button><button data-v="vMap">지도</button><button data-v="vAdm" id="nAdm" hidden>계정 관리</button><button data-v="vMe">내 정보</button></div>
 </div>
 <div id="toast"></div>
 
@@ -116,7 +121,7 @@ const MENU=[
   {k:'rt',t:'실시간',roles:['top','jo'],ready:false},
   {k:'track',t:'상품추적',roles:['top','jo','multi'],ready:false},
   {k:'notice',t:'공지',roles:['top','jo'],ready:false},
-  {k:'map',t:'지도',roles:['top','jo','multi'],ready:true,go:'../'},
+  {k:'map',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',t:'인원·연락처',roles:['top'],ready:false},
   {k:'stat',t:'통계',roles:['top'],ready:false},
   {k:'temp',t:'임시직',roles:[],ready:false}
@@ -127,15 +132,15 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
 async function rpc(n,a){const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a)});if(!r.ok)throw new Error('net');return r.json()}
 function errMsg(j){if(!j)return ERR.net;if(j.err==='locked')return `여러 번 틀려 ${j.min||10}분 동안 잠겼습니다`;if(j.err==='bad'&&j.left!=null)return `사번 또는 PIN이 달라요 · ${j.left}번 더 틀리면 10분 잠깁니다`;return ERR[j.err]||'안 됐습니다. 다시 해 주세요'}
-function showGate(msg,mode){$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
+function showGate(msg,mode){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
 function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('wn').textContent=j.name+' ('+j.login+')';$('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   $('nAdm').hidden=!j.admin;$('meT').innerHTML='<b>'+esc(j.name)+'</b><br>사번 '+esc(j.login)+'<br>등급 '+(j.admin?'마스터':esc(ROLE[j.role]||'멀티'));
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
-    b.onclick=()=>{if(x.ready&&x.go)location.href=x.go;else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
-  view('vHome')}
-function view(v){['vHome','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
+    b.onclick=()=>{if(x.ready&&x.v)view(x.v);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
+  view(store.get('gi_view')==='vMap'?'vMap':'vHome')}
+function view(v){['vHome','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap');if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
   if(!j){showGate(ERR.net);return}
@@ -157,7 +162,7 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const a=$('sp1').
   if(j&&j.err==='bad'){$('ge').textContent='확인번호가 달라요. 관리자에게 다시 물어봐 주세요';return}
   await afterAuth(j)});
 $('sback').onclick=()=>showGate('');
-$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}store.del('gj_rv_tok');TOK='';ME=null;$('gpw').value='';showGate('')};
+$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}store.del('gj_rv_tok');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');document.body.classList.remove('map');showGate('')};
 
 // ── 계정 관리 (마스터) ──
 function when(t){if(!t)return '아직 안 들어옴';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
