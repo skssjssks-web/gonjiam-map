@@ -139,7 +139,7 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
     b.onclick=()=>{if(x.ready&&x.v)view(x.v);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
-  view(store.get('gi_view')==='vMap'?'vMap':'vHome')}
+  view('vHome')}
 function view(v){['vHome','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap');if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
