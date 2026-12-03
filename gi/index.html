@@ -136,7 +136,7 @@ const ROLE={top:'상위관리자',jo:'조반장',multi:'멀티'};
 const MENU=[
   {k:'live',t:'관제판',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'live'},
   {k:'rt',t:'실시간',roles:['top','jo'],ready:true,v:'vLive',tab:'plan'},
-  {k:'track',t:'상품추적',roles:['top','jo','multi'],ready:false},
+  {k:'track',t:'상품추적',roles:['top','jo','multi'],ready:false,v:'vLive',tab:'find'},
   {k:'notice',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
   {k:'map',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
@@ -199,6 +199,17 @@ function liveTab(n){n=n||0;clearTimeout(liveTab.t);if(!LIVE.ok){if(n<60)liveTab.
     if(b){if(b.getAttribute('aria-current')==='page')done=true;else{b.click();done=b.getAttribute('aria-current')==='page'}if(done&&LIVE.sub){const t=d.querySelector('#v-'+LIVE.tab+' [role=tab][data-t="'+LIVE.sub+'"]');if(!t)done=false;else if(t.getAttribute('aria-selected')!=='true')t.click()}if(done)$('liveF').contentWindow.scrollTo(0,0)}}catch(e){}
   if(!done&&n<60)liveTab.t=setTimeout(()=>liveTab(n+1),300)}
 window.__GI_DB=LIVE.db;
+// 상품추적: 관제앱 화면이 private/trkq 에 쓰려 하면 서버에 부탁하고, 답이 올 때까지 2초마다 물어 private/trkr 자리에 넣어 준다.
+const TRK={id:'',tm:null};
+function trkSet(o){LIVE.db['private/trkr']=o;try{const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(['private/trkr'])}catch(e){}}
+window.__giTrk=async function(o){if(!o||!o.id)return;clearInterval(TRK.tm);TRK.id=o.id;const no=String(o.no||''),t0=Date.now();
+  let j=null;try{j=await rpc('rv_gi_trk_ask',{p_token:TOK,p_id:o.id,p_no:no})}catch(e){}
+  if(!j||!j.ok){trkSet({id:o.id,no,st:'err',msg:!j?'서버에 연결이 안 됩니다 · 인터넷을 확인해 주세요':j.err==='busy'?'조회가 너무 잦습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':'요청을 보내지 못했습니다',at:Date.now()});return}
+  TRK.tm=setInterval(async()=>{if(TRK.id!==o.id||Date.now()-t0>80000){clearInterval(TRK.tm);return}
+    let r=null;try{r=await rpc('rv_gi_trk_get',{p_token:TOK,p_id:o.id})}catch(e){}
+    if(!r||!r.ok||TRK.id!==o.id)return;
+    if(r.res&&r.res.id===o.id){trkSet(r.res);if(r.res.st==='ok'||r.res.st==='err')clearInterval(TRK.tm)}
+    else if(r.picked)trkSet({id:o.id,no,st:'run',msg:'모니터링 PC가 받음 · 로이스 조회 중',at:Date.now()})},2000)};
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
 function cp(d){return d?JSON.parse(JSON.stringify(d)):undefined}
 function sd(path,id){var d=G()[path+'/'+id];return{id:id,exists:!!d,ref:{id:id,path:path+'/'+id},data:function(){return cp(d)}}}
@@ -207,7 +218,7 @@ function qs(path){var docs=ids(path).map(function(i){return sd(path,i)});return{
 var no=function(){return Promise.resolve()};
 function Q(path){var q={where:function(){return q},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){return Promise.resolve(qs(path))},
  onSnapshot:function(f){var s={c:path,f:f};subs.push(s);setTimeout(function(){try{f(qs(path))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
-function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:no,update:no,delete:no,acquire:function(){return Promise.resolve({release:no})},
+function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){return path+'/'+id==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):Promise.resolve()},update:no,delete:no,acquire:function(){return Promise.resolve({release:no})},
  onSnapshot:function(f){var s={c:path,d:id,f:f};subs.push(s);setTimeout(function(){try{f(sd(path,id))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}},collection:function(p){return C(path+'/'+id+'/'+p)}}}
 function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(){return Promise.resolve(D(path,'x'))};return q}
 var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
@@ -223,7 +234,7 @@ function hex2buf(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i+
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
-  for(const k of Object.keys(LIVE.db))if(!(k in j.list)){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
+  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
   LIVE.key=j.appkey||'';LIVE.last=Date.now();liveStale(j.now);try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
@@ -234,6 +245,8 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   let html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   // 기사 전화: 마스터 12-03 결정 = 로그인한 사람 모두 걸 수 있게 (관제앱은 소유자만 읽게 돼 있어 그 조건만 푼다)
   html=html.split('if(!DBX.db||!DBX.canW)return VPH.no=1,null;').join('if(!DBX.db)return VPH.no=1,null;');
+  // 상품추적(운송장 조회): 동료 화면에서도 조회 단추가 되게 조건을 푼다. 요청은 서버(rv_gi_trk_ask)로 간다.
+  html=html.split('if(!DBX.db||!DBX.canW)return void toast("관리자(편집 권한)로 열었을 때만 조회할 수 있어요");').join('if(!DBX.db)return;');
   // 일반 사원 전화(private/phones): 서버가 마스터·상위관리자에게만 내려 준다. 받은 사람 화면에서만 보이게 조건을 푼다.
   html=html.split('pvOf=s=>{const a=PV();return a&&a.phones&&a.phones[s]||null}').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"];return a&&a.phones&&a.phones[s]||g&&g[s]||null}');
   const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';const i=html.indexOf('<head>');
