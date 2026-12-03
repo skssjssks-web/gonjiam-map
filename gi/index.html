@@ -371,6 +371,9 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   html=html.split('if(!DBX.db||!DBX.canW)return;await Promise.resolve(DBX.db.doc("private/vmemo")').join('if(!DBX.db||!'+W+')return;await Promise.resolve(DBX.db.doc("private/vmemo")');
   html=html.split('if(!t&&!DBX.canW)return"";return`<em class="vmo').join('if(!t&&!'+W+')return"";return`<em class="vmo');
   html=html.split('DBX.canW?`<button type="button" class="mm${mt?" on":""}" data-v923m=').join(W+'?`<button type="button" class="mm${mt?" on":""}" data-v923m=');
+  // v935 노선 카드: 차량 줄 메모칸·「N호」 순번 단추
+  html=html.split('const mm=DBX.canW?`<span class="mm v935m').join('const mm='+W+'?`<span class="mm v935m');
+  html=html.split('const ho=DBX.canW&&n>1?`<button type="button" class="ho" data-v935o=').join('const ho=(DBX.canW||parent.__GIW)&&n>1?`<button type="button" class="ho" data-v935o=');
   html=html.split('vmClose();if(!DBX.canW)return;').join('vmClose();if(!'+W+')return;');
   html=html.split('DBX.db&&DBX.canW&&Promise.resolve(DBX.db.doc("private/g15x").set(').join('DBX.db&&'+W+'&&Promise.resolve(DBX.db.doc("private/g15x").set(');
   html=html.split('DBX.canW&&!hx&&"ld"!==st&&(').join(W+'&&!hx&&"ld"!==st&&(');
