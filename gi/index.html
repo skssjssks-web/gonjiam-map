@@ -279,6 +279,7 @@ window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');
     if(!j||!j.ok){toast(inErr(j));throw new Error('send')}
     P[k]={v:v,d:d,at:Date.now()}}
   LIVE.db[pp]=o};
+window.__giTel=function(n){n=String(n||'').replace(/[^\d+]/g,'');if(!n)return;try{const l=document.createElement('a');l.href='tel:'+n;l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){location.href='tel:'+n}};
 window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const b={id:id,new:nw,cat:String(e.cat||''),pin:!!e.pin,title:String(e.title||''),body:String(e.body||''),dt:String(e.dt||''),to:String(e.to||''),who:String(e.who||''),st:e.st==='off'?'off':'on'};
   if(b.title.length>120||b.body.length>4000){toast('제목 120자, 내용 4000자까지 됩니다');return false}
@@ -376,6 +377,8 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   html=html.split('function renderNtc(){const s=NT(),a="rw"===dbMode()').join('function renderNtc(){const s=NT(),a="rw"===dbMode()||!!parent.__GIWN');
   html=html.split('function openNt(s,a){const e=s?NT().find(a=>a.id===s):null,l="rw"===dbMode()').join('function openNt(s,a){const e=s?NT().find(a=>a.id===s):null,l="rw"===dbMode()||!!parent.__GIWN');
   html=html.split('function dbWrite(s,a,e){if(!DBX.db||!DBX.canW)return').join('function dbWrite(s,a,e){if("notice"===s&&parent.__GIWN)return parent.__giNt(a,e);if(!DBX.db||!DBX.canW)return');}
+  // 📞 전화: 관제앱은 claude 화면 안이라 번호 복사만 한다 → Gi 는 바로 전화 앱을 연다(마스터 12-04 「전화가 안 걸리고 복사만 된다」). 번호 글자는 화면에 안 보임.
+  html=html.split('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;').join('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;if(parent.__giTel){parent.__giTel(n);return}');
   // 수배완료 알림: 관제앱은 관리자 탭만 알림 문서를 만든다 → Gi 는 누구 폰이든 자기 폰 안에서 만들게 조건을 푼다 (마스터 12-04)
   html=html.split('DBX.canW&&o&&s.p[o.n]>0&&(window.__g15Put').join('o&&s.p[o.n]>0&&(window.__g15Put');
   // 로딩 그림: 마스터 12-04 = 금색 궤도 Gi 그림, 가운데 핵·눈이 빨강 → 파랑
