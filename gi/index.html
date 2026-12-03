@@ -134,10 +134,10 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const ROLE={top:'상위관리자',jo:'조반장',multi:'멀티'};
 // 등급별 메뉴 (마스터 = 관리자 계정은 전부). 임시직은 마스터만.
 const MENU=[
-  {k:'live',t:'관제판',roles:['top','jo','multi'],ready:true,v:'vLive'},
-  {k:'rt',t:'실시간',roles:['top','jo'],ready:false},
+  {k:'live',t:'관제판',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'live'},
+  {k:'rt',t:'실시간',roles:['top','jo'],ready:true,v:'vLive',tab:'plan'},
   {k:'track',t:'상품추적',roles:['top','jo','multi'],ready:false},
-  {k:'notice',t:'공지',roles:['top','jo'],ready:false},
+  {k:'notice',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
   {k:'map',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',t:'인원·연락처',roles:['top'],ready:false},
   {k:'stat',t:'통계',roles:['top'],ready:false},
@@ -155,7 +155,7 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('nAdm').hidden=!j.admin;meText();
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
-    b.onclick=()=>{if(x.ready&&x.v)view(x.v);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
+    b.onclick=()=>{if(x.ready&&x.v){if(x.tab)LIVE.tab=x.tab;view(x.v);if(x.tab)liveTab()}else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
   const mc=document.querySelector('#vHome .card');if(mc)$('vMe').insertBefore(mc,$('vMe').firstChild);
   setUI();updCheck(false);
   const qv=new URLSearchParams(location.search).get('v');view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive')}
@@ -168,7 +168,7 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
   if(j&&j.ok){ME.login=j.login;meText();$('idN').value='';e.textContent='';toast('아이디를 '+j.login+' 로 바꿨습니다');return}
   e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
 function view(v){['vHome','vLive','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='vLive'){LIVE.tab='live';view('vLive');liveTab()}else view(b.dataset.v)});
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
   if(!j){showGate(ERR.net);return}
   if(!j.ok){store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
@@ -192,7 +192,12 @@ $('sback').onclick=()=>showGate('');
 $('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');liveClose();document.body.classList.remove('map');showGate('')};
 
 // ── 관제판 보기 (보기 전용) ── 진짜 관제앱 화면을 그대로 열고, 자료는 서버에서 읽기만 한다. 쓰기는 전부 막음.
-const LIVE={db:{},have:{},ok:false,busy:false,key:'',h:'',last:0,hAt:0};
+const LIVE={db:{},have:{},ok:false,busy:false,key:'',h:'',last:0,hAt:0,tab:'live'};
+// 관제앱 안의 다른 화면(실시간·공지)으로 바꾸기 — 숨긴 메뉴 단추를 대신 눌러 준다. 화면이 뜰 때까지 조금씩 다시 해 봄.
+function liveTab(n){n=n||0;clearTimeout(liveTab.t);if(!LIVE.ok){if(n<60)liveTab.t=setTimeout(()=>liveTab(n+1),500);return}
+  let done=false;try{const d=$('liveF').contentWindow.document,b=d.querySelector('.nav button[data-v="'+LIVE.tab+'"]');
+    if(b){if(b.getAttribute('aria-current')==='page')done=true;else{b.click();done=b.getAttribute('aria-current')==='page'}if(done)$('liveF').contentWindow.scrollTo(0,0)}}catch(e){}
+  if(!done&&n<60)liveTab.t=setTimeout(()=>liveTab(n+1),300)}
 window.__GI_DB=LIVE.db;
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
 function cp(d){return d?JSON.parse(JSON.stringify(d)):undefined}
@@ -238,11 +243,11 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
   try{window.__GI_NAME=ME&&ME.name||'';const s=await liveSync();
     if(!s.ok){if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
     if(!LIVE.db['private/live'])throw new Error('nodata');if(!LIVE.key)throw new Error('key');
-    await liveApp();LIVE.ok=true;$('lvMsg').hidden=true}
+    await liveApp();LIVE.ok=true;$('lvMsg').hidden=true;liveTab()}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<55000)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){if(s.ch.length){const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(s.ch)}
-      if(Date.now()-LIVE.hAt>600000)try{await liveApp()}catch(e){}}
+      if(Date.now()-LIVE.hAt>600000)try{await liveApp();liveTab()}catch(e){}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
 setInterval(liveTick,15000);document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
