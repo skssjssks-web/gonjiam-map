@@ -428,7 +428,7 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<18000)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){if(s.ch.length){const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(s.ch)}
-      if(Date.now()-LIVE.hAt>600000)try{await liveApp();liveTab()}catch(e){}}
+      if(Date.now()-LIVE.hAt>120000)try{await liveApp();liveTab()}catch(e){}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
