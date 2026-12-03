@@ -185,9 +185,9 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
   e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
 function view(v){['vHome','vLive','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
-  if(!j){showGate(ERR.net);return}
-  if(!j.ok){store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
-  TOK=tok;store.set('gj_rv_tok',tok);nv('setToken',tok);start(j)}
+  if(!j){let m=null;try{m=JSON.parse(store.get('gi_me')||'null')}catch(e){}if(m&&m.tok===tok&&m.me){TOK=tok;start(m.me);return}showGate(ERR.net);return}
+  if(!j.ok){offForget();store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
+  TOK=tok;store.set('gj_rv_tok',tok);nv('setToken',tok);store.set('gi_me',JSON.stringify({tok,me:{ok:true,name:j.name,login:j.login,admin:!!j.admin,role:j.role}}));start(j)}
 async function afterAuth(j){if(j&&j.ok&&j.token){await openWith(j.token);return}
   if(j&&j.need_setup){$('sid').value=$('gid').value.trim();showGate('','setup');$('sck').focus();return}
   $('ge').textContent=errMsg(j)}
@@ -204,7 +204,7 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const a=$('sp1').
   if(j&&j.err==='bad'){$('ge').textContent='확인번호가 달라요. 관리자에게 다시 물어봐 주세요';return}
   await afterAuth(j)});
 $('sback').onclick=()=>showGate('');
-$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');liveClose();document.body.classList.remove('map');showGate('')};
+$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}offForget();store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');liveClose();document.body.classList.remove('map');showGate('')};
 
 // 화면 색: 밝게(처음 값) · 어둡게 · 폰 따라(자동). 관제 화면(gj_theme)과 Gi 틀을 같이 바꾼다.
 function themeNow(){const m=store.get('gi_theme')||'light';return m==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m==='dark'?'dark':'light'}
@@ -279,16 +279,27 @@ const GI_LD_CSS=".giLd{position:relative;width:200px;height:200px;margin:0 auto;
 const LIVE_CSS=GI_LD_CSS+'.nav{display:none!important}#pwgate{display:none!important}.monb{display:none!important}#giInst{height:34px;padding:0 14px;margin-right:6px;border:1px solid #3182F6;border-radius:999px;background:#3182F6;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}@media(max-width:899px){#giInst{display:none!important}}';
 function lvMsg(t,retry){$('lvMsg').hidden=false;$('lvTxt').textContent=t;$('lvRe').hidden=!retry;$('lvLd').hidden=!!retry}
 function hex2buf(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
+// ── 통신이 끊겨도 마지막 화면 (27가지 중 25번) ── 마지막으로 받은 관제 자료를 이 폰에만 넣어 둔다. 전화번호는 안 넣고, 하루 지나면 안 쓰고, 로그아웃하면 지운다.
+const OFF={on:false,at:0,saved:0},OFF_SKIP=['private/vphone','private/phones','contacts/phones','private/trkr'];
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('gi',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function kvSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)});d.close()}catch(e){}}
+async function kvGet(k){try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});d.close();return v}catch(e){return null}}
+async function kvClear(){try{const d=await idb();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=res;t.onerror=res});d.close()}catch(e){}}
+function offSave(){if(!ME||Date.now()-OFF.saved<60000||!LIVE.db['private/live'])return;OFF.saved=Date.now();const db={};for(const k in LIVE.db)if(!OFF_SKIP.includes(k))db[k]=LIVE.db[k];kvSet('live',{at:Date.now(),who:ME.login,key:LIVE.key,db})}
+async function offLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return false;for(const k in c.db)LIVE.db[k]=c.db[k];LIVE.have={};LIVE.key=c.key;OFF.on=true;OFF.at=c.at;return true}
+function offBar(){const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=false;b.textContent='통신이 끊겼습니다 · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'에 받은 마지막 화면입니다'}
+function offForget(){store.del('gi_me');kvClear()}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
-  LIVE.key=j.appkey||'';LIVE.last=Date.now();liveStale(j.now);try{liveAlerts()}catch(e){}return{ok:true,ch}}
+  LIVE.key=j.appkey||'';LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
 async function liveApp(){let info=null;try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}
-  if(!info||!info.h)throw new Error('app');LIVE.hAt=Date.now();if(info.h===LIVE.h&&LIVE.ok)return false;
-  const r=await fetch('app.bin?h='+info.h);if(!r.ok)throw new Error('app');const buf=new Uint8Array(await r.arrayBuffer());
+  let buf=null;if(!info||!info.h){const c=OFF.on&&!LIVE.ok?await kvGet('app'):null;if(!c||!c.h||!c.buf)throw new Error('app');info={h:c.h};buf=new Uint8Array(c.buf)}
+  LIVE.hAt=Date.now();if(info.h===LIVE.h&&LIVE.ok)return false;
+  if(!buf){const r=await fetch('app.bin?h='+info.h);if(!r.ok)throw new Error('app');const ab=await r.arrayBuffer();buf=new Uint8Array(ab);kvSet('app',{h:info.h,buf:ab})}
   let gz;try{const key=await crypto.subtle.importKey('raw',hex2buf(LIVE.key),'AES-GCM',false,['decrypt']);gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))}catch(e){throw new Error('key')}
   let html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   // 기사 전화: 마스터 12-03 결정 = 로그인한 사람 모두 걸 수 있게 (관제앱은 소유자만 읽게 돼 있어 그 조건만 푼다)
@@ -312,15 +323,16 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   await new Promise(res=>{const f=$('liveF');f.onload=()=>res();f.src=LIVE.url;setTimeout(res,15000)});return true}
 const LERR={net:'연결이 안 됩니다. 잠시 뒤 다시 열어 주세요',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
 async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관제판을 여는 중입니다');
-  try{window.__GI_NAME=ME&&ME.name||'';const s=await liveSync();
+  try{window.__GI_NAME=ME&&ME.name||'';let s=await liveSync();if(!s.ok&&s.err==='net'&&await offLoad())s={ok:true,ch:[]};
     if(!s.ok){if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
     if(!LIVE.db['private/live'])throw new Error('nodata');if(!LIVE.key)throw new Error('key');
-    const t0=Date.now();await ordProbe();await liveApp();const w=3000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
+    const t0=Date.now();if(!OFF.on)await ordProbe();await liveApp();if(OFF.on)offBar();const w=3000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<55000)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){if(s.ch.length){const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(s.ch)}
       if(Date.now()-LIVE.hAt>600000)try{await liveApp();liveTab()}catch(e){}}
-    else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}}finally{LIVE.busy=false}}
+    else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
+    else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
 setInterval(liveTick,15000);document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
