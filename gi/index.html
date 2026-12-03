@@ -311,7 +311,7 @@ var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve
 // 캡처(저장)·공유: 관제앱은 navigator.share → claude downloads 차례로 쓴다. 앱(APK) 화면에는 둘 다 없어 안내 글만 떴다(마스터 12-04) → Gi 가 둘 다 채운다.
 // 캡처 = claude.use('downloads').save({filename,data}) → 폰 사진첩·내려받기에 저장 / 공유 = navigator.share({files}) → 저장 뒤 공유 창(카톡 등)
 function giB64(bl){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(String(f.result).split(',')[1]||'')};f.onerror=function(){r('')};f.readAsDataURL(bl)})}
-function giSave(name,bl,share){if(P.__giSave)return giB64(bl).then(function(d){if(!d)throw new Error('read');P.__giSave(name,bl.type||'image/png',d,!!share)});
+function giSave(name,bl,share){if(P.__giSave)return giB64(bl).then(function(d){if(!d)throw new Error('read');P.__giSave(name,bl.type||'image/png',d,!!share)}).catch(function(e){try{P.__giErr&&P.__giErr('저장·공유',String(e&&e.message||e)+' · '+Math.round((bl&&bl.size||0)/1024)+'KB')}catch(x){}throw e});
  var u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},3000);return Promise.resolve()}
 var dls={save:function(o){var d=o&&o.data;return giSave(o&&o.filename||'Gi.png',d instanceof Blob?d:new Blob([d]),false)}};
 if(P.__giSave&&!navigator.share){try{navigator.share=function(o){var f=o&&o.files&&o.files[0];if(f)return giSave(f.name,f,true);if(o&&(o.text||o.url)&&P.__giShareTxt){P.__giShareTxt([o.title,o.text,o.url].filter(Boolean).join(' '));return Promise.resolve()}return Promise.reject(new Error('share'))};navigator.canShare=function(){return true}}catch(e){}}
@@ -358,7 +358,11 @@ async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_
   inNt();LIVE.key=j.appkey||'';LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
-async function liveApp(){let info=null;try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}
+// Gi 화면(index.html) 자체가 옛 것이면 새로 받는다: 폰이 화면 파일을 10분쯤 붙들고 있어서, 관제앱 새 묶음과 옛 Gi 화면이 섞이면 새 단추(공유 등)가 안 먹는다(마스터 12-04).
+async function pageFresh(){try{if(OFF.on||!navigator.onLine)return;const u=location.pathname;const [a,b]=await Promise.all([fetch(location.href,{cache:'force-cache'}).then(r=>r.ok?r.text():''),fetch(u+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')]);
+  if(!a||!b||a===b||b.indexOf('id="liveF"')<0)return;let n=0;try{n=+sessionStorage.getItem('gi_pf')||0}catch(e){}if(n>=2)return;try{sessionStorage.setItem('gi_pf',String(n+1))}catch(e){}
+  location.replace(u+'?_='+Date.now())}catch(e){}}
+async function liveApp(){let info=null;await pageFresh();try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}
   let buf=null;if(!info||!info.h){const c=OFF.on&&!LIVE.ok?await kvGet('app'):null;if(!c||!c.h||!c.buf)throw new Error('app');info={h:c.h};buf=new Uint8Array(c.buf)}
   LIVE.hAt=Date.now();if(info.h===LIVE.h&&LIVE.ok)return false;
   if(!buf){const r=await fetch('app.bin?h='+info.h);if(!r.ok)throw new Error('app');const ab=await r.arrayBuffer();buf=new Uint8Array(ab);kvSet('app',{h:info.h,buf:ab})}
