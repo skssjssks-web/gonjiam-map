@@ -66,6 +66,8 @@ input:focus,select:focus{border-color:var(--blue)}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.srow b{font-size:14px;font-weight:700;color:var(--navy);min-width:0;word-break:keep-all}
 .seg3{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}.seg3 button{border:0;background:#fff;color:var(--navy);font-weight:700;font-size:13px;padding:8px 9px}.seg3 button.on{background:var(--navy);color:#fff}
 .tg{flex:none;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:800;font-size:13px;border-radius:99px;padding:7px 14px;min-width:64px}.tg.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.srow.col{flex-direction:column;align-items:stretch;gap:6px}.srow input[type=text]{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-weight:700;color:var(--navy);width:100%;min-width:0}
+.qt{display:inline-flex;align-items:center;gap:4px;flex:none}.qt i{font-style:normal;font-weight:800}.qt input{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;font-weight:700;color:var(--navy);width:120px}
 .hint{font-size:12.5px;font-weight:700;color:var(--sub);margin:8px 0 10px;word-break:keep-all}
 #updB{background:#E8F1FE;border:1px solid #9CC2FB}
 #vMap{position:fixed;left:0;right:0;top:0;bottom:calc(54px + env(safe-area-inset-bottom));z-index:4;background:#fff}
@@ -260,8 +262,14 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
      return '<div class="srow"><b>앱 꺼져도 경보 받기</b><button class="tg '+(g.bg?'on':'')+'" id="bgB">'+(g.bg?'켜짐':'꺼짐')+'</button></div>'+
       (g.bg?'<div class="srow"><b>꺼져 있을 때 음성으로 읽기</b><button class="tg '+(g.tts?'on':'')+'" id="bgT">'+(g.tts?'켜짐':'꺼짐')+'</button></div>'+
        '<div class="srow"><b>떠 있는 동그라미 (경보 숫자)</b><button class="tg '+(g.bubble&&g.overlay?'on':'')+'" id="bgO">'+(g.bubble&&g.overlay?'켜짐':'꺼짐')+'</button></div>'+
-       (g.battery?'':'<div class="srow"><b>배터리 절약에서 빼기 (끊기지 않게)</b><button class="tg" id="bgP">설정</button></div>'):'')+
-      '<p class="hint">「앱 꺼져도 경보」를 켜면 1분마다 경보만 확인합니다. 알림 줄에 「Gi 관제」가 늘 떠 있고, 홈 화면 위젯도 같이 바뀝니다.</p>'})()+
+       (g.battery?'':'<div class="srow"><b>배터리 절약에서 빼기 (끊기지 않게)</b><button class="tg" id="bgP">설정</button></div>')+
+       (typeof NV.getAlertOpt==='function'?(()=>{const o=String(nv('getAlertOpt')||'||').split('|'),ar=(()=>{try{return JSON.parse(nv('getArrive'))}catch(e){return {}}})();
+         return '<div class="srow col"><b>조용한 시간 (이 시간엔 안 울림)</b><span class="qt"><input type="time" id="qS" value="'+esc(o[0]||'')+'" aria-label="시작"><i>~</i><input type="time" id="qE" value="'+esc(o[1]||'')+'" aria-label="끝"></span></div>'+
+          '<div class="srow col"><b>울리지 않을 낱말 (쉼표로 나눔)</b><input type="text" id="qM" maxlength="200" placeholder="예: 적재 사진" value="'+esc(o.slice(2).join(' ')||'')+'"></div>'+
+          '<div class="srow"><b>알림 소리·진동 바꾸기</b><button class="tg" id="qN">설정</button></div>'+
+          '<div class="srow"><b>점소 도착 알림</b><button class="tg '+(ar.on&&ar.fine?'on':'')+'" id="arB">'+(ar.on&&ar.fine?'켜짐':'꺼짐')+'</button></div>'+
+          (ar.on&&ar.fine&&!ar.always?'<div class="srow"><b>화면을 꺼도 도착 알림 (위치 항상 허용)</b><button class="tg" id="arA">설정</button></div>':'')})():''):'')+
+      '<p class="hint">「앱 꺼져도 경보」를 켜면 1분마다 경보만 확인합니다. 알림 줄에 「Gi 관제」가 늘 떠 있고, 홈 화면 위젯도 같이 바뀝니다. 점소 도착 알림의 위치는 폰 안에서만 쓰고 어디에도 보내지 않습니다.</p>'})()+
    '<div class="grid2"><button class="btn sm ghost" id="tN">알림·음성 시험</button><button class="btn sm ghost" id="tC">화면 찍어 공유</button><button class="btn sm ghost" id="tP">지금 화면 인쇄</button><button class="btn sm ghost" id="tU">새 판 확인</button></div>';
   $('zS').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;nv('setZoom',+b.dataset.z);setTimeout(setUI,150)};
   box.querySelectorAll('.tg[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o,v=!opt.get(k);opt.set(k,v);if(k==='noti'&&v&&nv('notiAllowed')===false)nv('askNoti');setUI()});
@@ -269,7 +277,15 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
   const g0=bgGet();if(g0){$('bgB').onclick=()=>{if(!g0.bg&&nv('notiAllowed')===false)nv('askNoti');bgSet({bg:!g0.bg,bubble:g0.bubble,tts:g0.tts})};
     if($('bgT'))$('bgT').onclick=()=>bgSet({bg:true,bubble:g0.bubble,tts:!g0.tts});
     if($('bgO'))$('bgO').onclick=()=>{if(!g0.overlay){nv('askOverlay');toast('「다른 앱 위에 표시」를 허용한 뒤 다시 눌러 주세요');bgSet({bg:true,bubble:true,tts:g0.tts});return}bgSet({bg:true,bubble:!g0.bubble,tts:g0.tts})};
-    if($('bgP'))$('bgP').onclick=()=>nv('askBattery')}
+    if($('bgP'))$('bgP').onclick=()=>nv('askBattery');
+    if($('qS')){const sv=()=>nv('setAlertOpt',$('qS').value||'',$('qE').value||'',$('qM').value||'');$('qS').onchange=sv;$('qE').onchange=sv;$('qM').onchange=sv;
+      $('qN').onclick=()=>nv('openNotiSettings');
+      $('arB').onclick=async()=>{let ar={};try{ar=JSON.parse(nv('getArrive'))}catch(e){}const on=!(ar.on&&ar.fine);
+        if(on){let j=null;try{j=await rpc('rv_data_get',{p_token:TOK})}catch(e){}const st=j&&Array.isArray(j.stores)?j.stores.filter(p=>p&&+p[10]&&+p[11]).map(p=>[String(p[4]||p[2]||''),+(+p[10]).toFixed(5),+(+p[11]).toFixed(5)]):[];
+          if(!st.length){toast('점소 위치를 못 받았습니다');return}nv('setStores',JSON.stringify(st))}
+        nv('setArrive',on);setTimeout(setUI,600)};
+      if($('arA'))$('arA').onclick=()=>nv('askAlwaysLocation')}}
+  CBS.arr=()=>setUI();
   $('tN').onclick=()=>{nv('notify','Gi 시험 알림','경보가 오면 이렇게 울립니다',9001);nv('vibrate',400);nv('speak','지 아이 시험 알림입니다')};
   $('tC').onclick=()=>nv('captureShare');$('tP').onclick=()=>nv('print','Gi');$('tU').onclick=()=>updCheck(true)}
 async function updCheck(say){let j=null;try{j=await (await fetch('apk.json',{cache:'no-store'})).json()}catch(e){}
