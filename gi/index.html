@@ -115,7 +115,7 @@ body.map .top{display:none}
       <div class="card"><h2>계정 목록 <span id="aC" style="font-size:13px;color:var(--sub)"></span></h2><div id="aL"></div></div>
     </section>
     <section id="vMe" hidden>
-      <div class="card"><h2>내 정보</h2><p id="meT"></p></div>
+      <div class="card"><h2>내 정보</h2><p id="meT"></p><div id="idB" hidden style="margin-top:10px"><label for="idN" style="display:block;font-size:13px;font-weight:800;margin-bottom:6px">아이디 바꾸기</label><div style="display:flex;gap:8px"><input id="idN" maxlength="32" autocomplete="off" autocapitalize="off" placeholder="새 아이디" style="flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-weight:700"><button class="btn" id="idGo" style="flex:none;height:44px">바꾸기</button></div><div class="err" id="idE"></div></div></div>
       <div class="card" id="updB" hidden><h2>새 판</h2><p id="updT"></p><button class="btn" id="updGo" style="width:100%">새 판 받기</button></div>
       <div class="card" id="setB"></div>
       <button class="btn" id="rfb" style="width:100%;margin-bottom:10px" onclick="location.reload()">새로고침 (새 화면 받기)</button>
@@ -151,14 +151,22 @@ async function rpc(n,a){const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',
 function errMsg(j){if(!j)return ERR.net;if(j.err==='locked')return `여러 번 틀려 ${j.min||10}분 동안 잠겼습니다`;if(j.err==='bad'&&j.left!=null)return `사번 또는 PIN이 달라요 · ${j.left}번 더 틀리면 10분 잠깁니다`;return ERR[j.err]||'안 됐습니다. 다시 해 주세요'}
 function showGate(msg,mode){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
 function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
-  $('wn').textContent=j.name+' ('+j.login+')';$('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
-  $('nAdm').hidden=!j.admin;$('meT').innerHTML='<b>'+esc(j.name)+'</b><br>사번 '+esc(j.login)+'<br>등급 '+(j.admin?'마스터':esc(ROLE[j.role]||'멀티'));
+  $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
+  $('nAdm').hidden=!j.admin;meText();
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
     b.onclick=()=>{if(x.ready&&x.v)view(x.v);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
   const mc=document.querySelector('#vHome .card');if(mc)$('vMe').insertBefore(mc,$('vMe').firstChild);
   setUI();updCheck(false);
   const qv=new URLSearchParams(location.search).get('v');view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive')}
+function meText(){const j=ME;$('wn').textContent=j.name+' ('+j.login+')';$('meT').innerHTML='<b>'+esc(j.name)+'</b><br>'+(j.admin?'아이디 ':'사번 ')+esc(j.login)+'<br>등급 '+(j.admin?'마스터':esc(ROLE[j.role]||'멀티'));$('idB').hidden=!j.admin}
+$('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za-z0-9가-힣._-]{2,32}$/.test(n)){e.textContent='글자·숫자 2~32자로 넣어 주세요 (띄어쓰기 안 됨)';return}
+  if(n===ME.login){e.textContent='지금 아이디와 같습니다';return}
+  if($('idGo').dataset.ok!==n){$('idGo').dataset.ok=n;$('idGo').textContent='한 번 더';e.textContent='「'+n+'」 로 바꿉니다. 맞으면 한 번 더 눌러 주세요';return}
+  $('idGo').disabled=true;e.textContent='바꾸는 중…';let j=null;try{j=await rpc('rv_id_change',{p_token:TOK,p_new:n})}catch(x){}
+  $('idGo').disabled=false;$('idGo').textContent='바꾸기';delete $('idGo').dataset.ok;
+  if(j&&j.ok){ME.login=j.login;meText();$('idN').value='';e.textContent='';toast('아이디를 '+j.login+' 로 바꿨습니다');return}
+  e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
 function view(v){['vHome','vLive','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
