@@ -162,7 +162,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>view(b.dataset
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
   if(!j){showGate(ERR.net);return}
   if(!j.ok){store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
-  TOK=tok;store.set('gj_rv_tok',tok);start(j)}
+  TOK=tok;store.set('gj_rv_tok',tok);nv('setToken',tok);start(j)}
 async function afterAuth(j){if(j&&j.ok&&j.token){await openWith(j.token);return}
   if(j&&j.need_setup){$('sid').value=$('gid').value.trim();showGate('','setup');$('sck').focus();return}
   $('ge').textContent=errMsg(j)}
@@ -179,7 +179,7 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const a=$('sp1').
   if(j&&j.err==='bad'){$('ge').textContent='확인번호가 달라요. 관리자에게 다시 물어봐 주세요';return}
   await afterAuth(j)});
 $('sback').onclick=()=>showGate('');
-$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}store.del('gj_rv_tok');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');liveClose();document.body.classList.remove('map');showGate('')};
+$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');liveClose();document.body.classList.remove('map');showGate('')};
 
 // ── 관제판 보기 (보기 전용) ── 진짜 관제앱 화면을 그대로 열고, 자료는 서버에서 읽기만 한다. 쓰기는 전부 막음.
 const LIVE={db:{},have:{},ok:false,busy:false,key:'',h:'',last:0,hAt:0};
@@ -235,15 +235,18 @@ async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.vi
       if(Date.now()-LIVE.hAt>600000)try{await liveApp()}catch(e){}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
-setInterval(liveTick,15000);document.addEventListener('visibilitychange',liveTick);
+setInterval(liveTick,15000);document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
 
 // ── 폰 기능 (APK 안에서만 GiNative 가 있음) ──
 const NV=window.GiNative||null;const CBS={};
-window.GiCb=(id,val)=>{const f=CBS[id];if(f){delete CBS[id];try{f(val)}catch(e){}}};
+window.GiCb=(id,val)=>{if(id==='nfc'){nfcGot(val);return}const f=CBS[id];if(f){delete CBS[id];try{f(val)}catch(e){}}};
 const nv=(fn,...a)=>{try{if(NV&&typeof NV[fn]==='function')return NV[fn](...a)}catch(e){}return undefined};
 const opt={get:k=>store.get('gi_o_'+k)==='1',set:(k,v)=>store.set('gi_o_'+k,v?'1':'0')};
 function vcmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0}
+function nfcGot(t){t=String(t||'');const m=/[?&]v=(map|live|me)\b/.exec(t);if(m&&/^(gi:\/\/open|https:\/\/skssjssks-web\.github\.io\/gonjiam-map\/gi)/.test(t)){view(m[1]==='map'?'vMap':m[1]==='me'?'vMe':'vLive');toast('NFC 태그로 열었습니다');return}toast('NFC 태그: '+t.slice(0,40))}
+function bgGet(){try{return JSON.parse(nv('getBg')||'null')}catch(e){return null}}
+function bgSet(o){nv('setBg',!!o.bg,!!o.bubble,!!o.tts);setTimeout(setUI,300)}
 function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
   if(!NV){const alone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
     box.innerHTML='<h2>앱으로 쓰기</h2>'+(alone?'<p>홈 화면 앱으로 열려 있습니다.</p>':and?'<p>안드로이드는 Gi 앱을 받아 설치하면 전체 화면·알림·공유를 쓸 수 있습니다.</p><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="Gi.apk" download>Gi 앱 받기</a>':ios?'<p>아이폰은 사파리 아래 <b>공유 단추 → 「홈 화면에 추가」</b>를 누르면 앱처럼 열립니다.</p>':'<p>폰에서 이 주소를 열면 앱으로 쓸 수 있습니다.</p>');return}
@@ -253,11 +256,20 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
    '<div class="srow"><b>경보 알림 (소리·진동)</b><button class="tg '+(opt.get('noti')?'on':'')+'" data-o="noti">'+(opt.get('noti')?'켜짐':'꺼짐')+'</button></div>'+
    '<div class="srow"><b>경보 음성으로 읽기</b><button class="tg '+(opt.get('tts')?'on':'')+'" data-o="tts">'+(opt.get('tts')?'켜짐':'꺼짐')+'</button></div>'+
    '<div class="srow"><b>앱 잠금 (지문·얼굴·패턴)</b><button class="tg '+(lock?'on':'')+'" id="lkB">'+(lock?'켜짐':'꺼짐')+'</button></div>'+
-   '<p class="hint">경보 알림과 음성은 Gi 앱이 켜져 있는 동안 울립니다.</p>'+
+   (()=>{const g=bgGet();if(!g)return '<p class="hint">경보 알림과 음성은 Gi 앱이 켜져 있는 동안 울립니다. 앱이 꺼져도 울리게 하려면 새 판(2.2)을 받아 주세요.</p>';
+     return '<div class="srow"><b>앱 꺼져도 경보 받기</b><button class="tg '+(g.bg?'on':'')+'" id="bgB">'+(g.bg?'켜짐':'꺼짐')+'</button></div>'+
+      (g.bg?'<div class="srow"><b>꺼져 있을 때 음성으로 읽기</b><button class="tg '+(g.tts?'on':'')+'" id="bgT">'+(g.tts?'켜짐':'꺼짐')+'</button></div>'+
+       '<div class="srow"><b>떠 있는 동그라미 (경보 숫자)</b><button class="tg '+(g.bubble&&g.overlay?'on':'')+'" id="bgO">'+(g.bubble&&g.overlay?'켜짐':'꺼짐')+'</button></div>'+
+       (g.battery?'':'<div class="srow"><b>배터리 절약에서 빼기 (끊기지 않게)</b><button class="tg" id="bgP">설정</button></div>'):'')+
+      '<p class="hint">「앱 꺼져도 경보」를 켜면 1분마다 경보만 확인합니다. 알림 줄에 「Gi 관제」가 늘 떠 있고, 홈 화면 위젯도 같이 바뀝니다.</p>'})()+
    '<div class="grid2"><button class="btn sm ghost" id="tN">알림·음성 시험</button><button class="btn sm ghost" id="tC">화면 찍어 공유</button><button class="btn sm ghost" id="tP">지금 화면 인쇄</button><button class="btn sm ghost" id="tU">새 판 확인</button></div>';
   $('zS').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;nv('setZoom',+b.dataset.z);setTimeout(setUI,150)};
   box.querySelectorAll('.tg[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o,v=!opt.get(k);opt.set(k,v);if(k==='noti'&&v&&nv('notiAllowed')===false)nv('askNoti');setUI()});
   $('lkB').onclick=()=>{if(!can){toast('폰에 화면 잠금(지문·패턴)을 먼저 설정해 주세요');return}nv('setLock',!lock);setTimeout(setUI,150)};
+  const g0=bgGet();if(g0){$('bgB').onclick=()=>{if(!g0.bg&&nv('notiAllowed')===false)nv('askNoti');bgSet({bg:!g0.bg,bubble:g0.bubble,tts:g0.tts})};
+    if($('bgT'))$('bgT').onclick=()=>bgSet({bg:true,bubble:g0.bubble,tts:!g0.tts});
+    if($('bgO'))$('bgO').onclick=()=>{if(!g0.overlay){nv('askOverlay');toast('「다른 앱 위에 표시」를 허용한 뒤 다시 눌러 주세요');bgSet({bg:true,bubble:true,tts:g0.tts});return}bgSet({bg:true,bubble:!g0.bubble,tts:g0.tts})};
+    if($('bgP'))$('bgP').onclick=()=>nv('askBattery')}
   $('tN').onclick=()=>{nv('notify','Gi 시험 알림','경보가 오면 이렇게 울립니다',9001);nv('vibrate',400);nv('speak','지 아이 시험 알림입니다')};
   $('tC').onclick=()=>nv('captureShare');$('tP').onclick=()=>nv('print','Gi');$('tU').onclick=()=>updCheck(true)}
 async function updCheck(say){let j=null;try{j=await (await fetch('apk.json',{cache:'no-store'})).json()}catch(e){}
