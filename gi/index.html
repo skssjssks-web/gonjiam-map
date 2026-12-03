@@ -259,17 +259,17 @@ window.__giTrk=async function(o){if(!o||!o.id)return;clearInterval(TRK.tm);TRK.i
 // 차량 순번: 관제앱 화면이 private/hbord 에 쓰려 하면 바뀐 노선만 서버에 맡긴다(rv_gi_wq_put). 모니터링 PC 가 가져가 관제앱에 넣는다. 순번만 다루고 기록 줄은 안 건드린다.
 const ORD={pend:{}};window.__GIW=false;
 function ordProbe(){const pr=k=>rpc('rv_gi_wq_put',{p_token:TOK,p_kind:k,p_body:{}}).then(j=>j&&j.err||'').catch(()=>'');
-  return Promise.all([pr('x'),pr('hbmemo'),pr('notice'),pr('vphone'),pr('dock')]).then(a=>{window.__GIW=a[0]==='kind';window.__GIW2=a[1]==='form';window.__GIWN_OK=a[2]==='form';window.__GIW3=a[3]==='form';window.__GIWD=a[4]==='form';inNt()})}
+  return Promise.all([pr('x'),pr('hbmemo'),pr('notice'),pr('vphone')]).then(a=>{window.__GIW=a[0]==='kind';window.__GIW2=a[1]==='form';window.__GIWN_OK=a[2]==='form';window.__GIW3=a[3]==='form';inNt()})}
 // 현장 입력(마스터 12-04): 노선 메모·차량 메모·외부택배 지정·공지. 폰은 「바뀐 한 칸」만 서버 대기 줄에 넣고, 모니터링이 관제앱에 그 칸만 반영한다.
 // 공지는 서버가 공지 목록을 내려 줄 때만 켠다(목록이 없는데 하나만 넣으면 기존 공지가 화면에서 사라지기 때문).
 const INP={pend:{}};window.__GIW2=false;window.__GIWN=false;window.__GIWN_OK=false;
 function inNt(){window.__GIWN=!!window.__GIWN_OK&&Object.keys(LIVE.db).some(k=>k.indexOf('notice/')===0)}
-window.__GIW3=false;window.__GIWD=false;
+window.__GIW3=false;
 const inVal=(pp,x)=>pp==='private/g15x'||typeof x==='string'?(x||''):((x&&x.t)||'');
 const inDay=(pp,o)=>pp==='private/vmemo'?o&&o.day:pp==='private/g15x'?o&&o.d:pp;
 function inOver(pp,b){const P=INP.pend[pp];if(!P||!b)return;b.m=b.m||{};for(const k of Object.keys(P)){const q=P[k];
   if(Date.now()-q.at>120000||q.d!==inDay(pp,b)||inVal(pp,b.m[k])===q.v)delete P[k];else if(q.v)b.m[k]=pp==='private/g15x'?q.v:pp==='private/vphone'?{t:q.v,man:1,at:q.at}:{t:q.v,at:q.at};else delete b.m[k]}}
-function inKeep(k){if(k==='ops/dock'&&Date.now()-DKQ.at<120000)return true;const P=INP.pend[k],n=INP.nt&&INP.nt[k];return !!(n&&Date.now()-n.at<120000)||!!(P&&Object.keys(P).some(x=>Date.now()-P[x].at<120000))}
+function inKeep(k){const P=INP.pend[k],n=INP.nt&&INP.nt[k];return !!(n&&Date.now()-n.at<120000)||!!(P&&Object.keys(P).some(x=>Date.now()-P[x].at<120000))}
 function inErr(j){return !j?'못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':j.err==='role'?'이 등급은 쓸 수 없습니다':'못 보냈습니다'}
 window.__giIn=async function(pp,o){if(!o||!(pp==='private/vphone'?window.__GIW3:window.__GIW2))throw new Error('off');const cur=LIVE.db[pp],same=cur&&inDay(pp,cur)===inDay(pp,o),old=same?cur.m||{}:{},nw=o.m||{};
   const ks=Object.keys(nw).filter(k=>inVal(pp,nw[k])!==inVal(pp,old[k])).concat(same?Object.keys(old).filter(k=>!(k in nw)&&inVal(pp,old[k])):[]);if(!ks.length)return;
@@ -280,10 +280,6 @@ window.__giIn=async function(pp,o){if(!o||!(pp==='private/vphone'?window.__GIW3:
     if(!j||!j.ok){toast(inErr(j));throw new Error('send')}
     P[k]={v:v,d:d,at:Date.now()}}
   LIVE.db[pp]=o};
-// 도크 입력: 관제앱이 도크 판 전체를 한 문서로 저장한다 → 2.5초 모아 마지막 것만 보낸다. 상위관리자·조반장·마스터만(서버가 가름).
-const DKQ={t:0,o:null,at:0,ts:0};
-window.__giDock=function(o){if(!o||!window.__GIWD)return Promise.resolve();DKQ.o=o;LIVE.db['ops/dock']=o;DKQ.at=Date.now();DKQ.ts=o.ts||0;clearTimeout(DKQ.t);
-  DKQ.t=setTimeout(async()=>{const d=DKQ.o;DKQ.o=null;let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'dock',p_body:d})}catch(e){}if(!j||!j.ok)toast('도크 저장: '+inErr(j))},2500);return Promise.resolve()};
 window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const b={id:id,new:nw,cat:String(e.cat||''),pin:!!e.pin,title:String(e.title||''),body:String(e.body||''),dt:String(e.dt||''),to:String(e.to||''),who:String(e.who||''),st:e.st==='off'?'off':'on'};
   if(b.title.length>120||b.body.length>4000){toast('제목 120자, 내용 4000자까지 됩니다');return false}
@@ -305,7 +301,7 @@ function qs(path){var docs=ids(path).map(function(i){return sd(path,i)});return{
 var no=function(){return Promise.resolve()};
 function Q(path){var q={where:function(){return q},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){return Promise.resolve(qs(path))},
  onSnapshot:function(f){var s={c:path,f:f};subs.push(s);setTimeout(function(){try{f(qs(path))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
-function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):pp==='ops/dock'&&P.__giDock?P.__giDock(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x'||pp==='private/vphone')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
+function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x'||pp==='private/vphone')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
  onSnapshot:function(f){var s={c:path,d:id,f:f};subs.push(s);setTimeout(function(){try{f(sd(path,id))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}},collection:function(p){return C(path+'/'+id+'/'+p)}}}
 function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(){return Promise.resolve(D(path,'x'))};return q}
 var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
@@ -330,7 +326,7 @@ var giN=0,giT=0;function giTick(){giN++;try{var b1=document.getElementById('badg
  if(!show&&x)x.remove()}catch(e){}if(giN===40){clearInterval(giT);giT=setInterval(giTick,10000)}}giT=setInterval(giTick,750);
 })();`;
 const GI_LD_CSS=".giLd{position:relative;width:200px;height:200px;margin:0 auto;animation:giLdIn .6s ease-out both,giLdF 3.6s ease-in-out .6s infinite}.giLd img{display:block;position:absolute;border:0}.giLd .b{inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 71%);mask-image:radial-gradient(circle,#000 60%,transparent 71%)}.giLd .r,.giLd .k{left:29.297%;top:28.906%;width:42.188%;height:42.188%;animation:giLdC 3.6s linear infinite}.giLd .k{animation-name:giLdK}@keyframes giLdIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}@keyframes giLdF{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}@keyframes giLdK{0%,16%{opacity:1}40%,94%{opacity:0}100%{opacity:1}}@keyframes giLdC{0%,50%{opacity:1}76%,94%{opacity:0}100%{opacity:1}}";
-const LIVE_CSS=GI_LD_CSS+'#f-del{display:none!important}.nav{display:none!important}#pwgate{display:none!important}.monb{display:none!important}#giMic{position:fixed;right:10px;top:10px;z-index:2147483000;width:46px;height:46px;border:0;border-radius:50%;background:#3182F6;color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(11,27,58,.3)}#giTorch{position:absolute;right:8px;top:8px;z-index:5;height:38px;padding:0 14px;border:0;border-radius:999px;background:rgba(11,17,24,.78);color:#fff;font:800 13px/1 inherit}#giTorch[data-on="1"]{background:#FFC83D;color:#0B1118}#giInst{height:34px;padding:0 14px;margin-right:6px;border:1px solid #3182F6;border-radius:999px;background:#3182F6;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}@media(max-width:899px){#giInst{display:none!important}}';
+const LIVE_CSS=GI_LD_CSS+'[role=tab][data-t="dock"],.ptab[data-t="dock"]{display:none!important}#f-del{display:none!important}.nav{display:none!important}#pwgate{display:none!important}.monb{display:none!important}#giMic{position:fixed;right:10px;top:10px;z-index:2147483000;width:46px;height:46px;border:0;border-radius:50%;background:#3182F6;color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(11,27,58,.3)}#giTorch{position:absolute;right:8px;top:8px;z-index:5;height:38px;padding:0 14px;border:0;border-radius:999px;background:rgba(11,17,24,.78);color:#fff;font:800 13px/1 inherit}#giTorch[data-on="1"]{background:#FFC83D;color:#0B1118}#giInst{height:34px;padding:0 14px;margin-right:6px;border:1px solid #3182F6;border-radius:999px;background:#3182F6;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}@media(max-width:899px){#giInst{display:none!important}}';
 function lvMsg(t,retry){$('lvMsg').hidden=false;$('lvTxt').textContent=t;$('lvRe').hidden=!retry;$('lvLd').hidden=!!retry}
 function hex2buf(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
 // ── 통신이 끊겨도 마지막 화면 (27가지 중 25번) ── 마지막으로 받은 관제 자료를 이 폰에만 넣어 둔다. 전화번호는 안 넣고, 하루 지나면 안 쓰고, 로그아웃하면 지운다.
@@ -345,7 +341,7 @@ function offBar(){const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=fal
 function offForget(){store.del('gi_me');kvClear()}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
-  for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(k==='ops/dock'&&Date.now()-DKQ.at<120000&&(j.docs[k].body&&j.docs[k].body.ts||0)<DKQ.ts&&LIVE.db[k])j.docs[k].body=LIVE.db[k];if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
+  for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
   inNt();LIVE.key=j.appkey||'';LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
@@ -380,7 +376,6 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   html=html.split('DBX.canW&&!hx&&"ld"!==st&&(h+=').join(W+'&&!hx&&"ld"!==st&&(h+=');
   html=html.split('async function vphSave(m){try{if(!DBX.db||!DBX.canW)return!1;').join('async function vphSave(m){try{if(!DBX.db||!DBX.canW&&!parent.__GIW3)return!1;');
   html=html.split(':DBX.canW?`<button type="button" class="tl no" data-hbtel=').join(':DBX.canW||parent.__GIW3?`<button type="button" class="tl no" data-hbtel=');
-  html=html.split('if(push&&DBX.db&&DBX.canW)Promise.resolve(DBX.db.doc("ops/dock").set(').join('if(push&&DBX.db&&(DBX.canW||parent.__GIWD))Promise.resolve(DBX.db.doc("ops/dock").set(');
   html=html.split('function renderNtc(){const s=NT(),a="rw"===dbMode()').join('function renderNtc(){const s=NT(),a="rw"===dbMode()||!!parent.__GIWN');
   html=html.split('function openNt(s,a){const e=s?NT().find(a=>a.id===s):null,l="rw"===dbMode()').join('function openNt(s,a){const e=s?NT().find(a=>a.id===s):null,l="rw"===dbMode()||!!parent.__GIWN');
   html=html.split('function dbWrite(s,a,e){if(!DBX.db||!DBX.canW)return').join('function dbWrite(s,a,e){if("notice"===s&&parent.__GIWN)return parent.__giNt(a,e);if(!DBX.db||!DBX.canW)return');}
