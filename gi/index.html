@@ -199,6 +199,16 @@ function liveTab(n){n=n||0;clearTimeout(liveTab.t);if(!LIVE.ok){if(n<60)liveTab.
     if(b){if(b.getAttribute('aria-current')==='page')done=true;else{b.click();done=b.getAttribute('aria-current')==='page'}if(done&&LIVE.sub){const t=d.querySelector('#v-'+LIVE.tab+' [role=tab][data-t="'+LIVE.sub+'"]');if(!t)done=false;else if(t.getAttribute('aria-selected')!=='true')t.click()}if(done)$('liveF').contentWindow.scrollTo(0,0)}}catch(e){}
   if(!done&&n<60)liveTab.t=setTimeout(()=>liveTab(n+1),300)}
 window.__GI_DB=LIVE.db;
+// PC·폰 브라우저에서 「앱 설치」(홈 화면 앱). APK 안이거나 이미 앱으로 열렸으면 단추를 안 보인다.
+let DIP=null,INSTALLED=false;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});addEventListener('appinstalled',()=>{INSTALLED=true;DIP=null;try{setUI()}catch(e){}});
+const STANDALONE=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone);
+window.__giInstShow=()=>!window.GiNative&&!STANDALONE&&!INSTALLED;
+window.__giInstall=async function(){
+  if(DIP){DIP.prompt();try{const r=await DIP.userChoice;if(r.outcome==='accepted')INSTALLED=true}catch(e){}DIP=null;try{setUI()}catch(e){}return}
+  const u=navigator.userAgent||'';
+  if(/iPhone|iPad/.test(u))toast('사파리 아래 [공유] 단추 → 「홈 화면에 추가」를 눌러 주세요');
+  else if(/KAKAOTALK|NAVER|Instagram/.test(u))toast('카톡 안에서는 설치가 안 됩니다. 크롬으로 열어 주세요');
+  else toast('주소창 오른쪽 설치 그림(모니터에 화살표) 또는 메뉴(⋮) → 「앱 설치」를 눌러 주세요')};
 // 상품추적: 관제앱 화면이 private/trkq 에 쓰려 하면 서버에 부탁하고, 답이 올 때까지 2초마다 물어 private/trkr 자리에 넣어 준다.
 const TRK={id:'',tm:null};
 function trkSet(o){LIVE.db['private/trkr']=o;try{const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(['private/trkr'])}catch(e){}}
@@ -227,8 +237,12 @@ var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve
 window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:null)}};
 window.__giPush=function(ch){subs.slice().forEach(function(s){var hit=ch.some(function(k){return s.d?k===s.c+'/'+s.d:k.indexOf(s.c+'/')===0&&k.slice(s.c.length+1).indexOf('/')<0});if(!hit)return;try{s.f(s.d?sd(s.c,s.d):qs(s.c))}catch(e){}})};
 var n=0,t=setInterval(function(){if(window.gateOpen){try{window.gateOpen()}catch(e){}clearInterval(t)}else if(++n>200)clearInterval(t)},50);
+var giN=0,giT=0;function giTick(){giN++;try{var b1=document.getElementById('badge1'),b2=document.getElementById('badge2');[b1,b2].forEach(function(b){if(b&&b.textContent==='동료 보기')b.textContent='보기 전용'});
+ var show=!!(P.__giInstShow&&P.__giInstShow()),t=document.querySelector('.tr1'),x=document.getElementById('giInst');
+ if(show&&t&&!x){x=document.createElement('button');x.id='giInst';x.type='button';x.textContent='앱 설치';x.onclick=function(){P.__giInstall&&P.__giInstall()};t.insertBefore(x,t.firstChild)}
+ if(!show&&x)x.remove()}catch(e){}if(giN===40){clearInterval(giT);giT=setInterval(giTick,10000)}}giT=setInterval(giTick,750);
 })();`;
-const LIVE_CSS='.nav{display:none!important}#pwgate{display:none!important}';
+const LIVE_CSS='.nav{display:none!important}#pwgate{display:none!important}.monb{display:none!important}#giInst{height:34px;padding:0 14px;margin-right:6px;border:1px solid #3182F6;border-radius:999px;background:#3182F6;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}@media(max-width:899px){#giInst{display:none!important}}';
 function lvMsg(t,retry){$('lvMsg').hidden=false;$('lvTxt').textContent=t;$('lvRe').hidden=!retry}
 function hex2buf(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
@@ -278,8 +292,8 @@ function nfcGot(t){t=String(t||'');const m=/[?&]v=(map|live|me)\b/.exec(t);if(m&
 function bgGet(){try{return JSON.parse(nv('getBg')||'null')}catch(e){return null}}
 function bgSet(o){nv('setBg',!!o.bg,!!o.bubble,!!o.tts);setTimeout(setUI,300)}
 function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
-  if(!NV){const alone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-    box.innerHTML='<h2>앱으로 쓰기</h2>'+(alone?'<p>홈 화면 앱으로 열려 있습니다.</p>':and?'<p>안드로이드는 Gi 앱을 받아 설치하면 전체 화면·알림·공유를 쓸 수 있습니다.</p><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="Gi.apk" download>Gi 앱 받기</a>':ios?'<p>아이폰은 사파리 아래 <b>공유 단추 → 「홈 화면에 추가」</b>를 누르면 앱처럼 열립니다.</p>':'<p>폰에서 이 주소를 열면 앱으로 쓸 수 있습니다.</p>');return}
+  if(!NV){const alone=STANDALONE||INSTALLED;
+    box.innerHTML='<h2>앱으로 쓰기</h2>'+(alone?'<p>홈 화면 앱으로 열려 있습니다.</p>':and?'<p>안드로이드는 Gi 앱을 받아 설치하면 전체 화면·알림·공유를 쓸 수 있습니다.</p><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="Gi.apk" download>Gi 앱 받기</a>':ios?'<p>아이폰은 사파리 아래 <b>공유 단추 → 「홈 화면에 추가」</b>를 누르면 앱처럼 열립니다.</p>':'<p>PC 에서는 아래 단추로 앱처럼 설치해 쓸 수 있습니다. 바탕 화면에 Gi 그림이 생깁니다.</p><button class="btn" style="width:100%" onclick="__giInstall()">앱 설치</button>');return}
   const z=nv('getZoom')||100,lock=!!nv('getLock'),can=!!nv('canLock');
   box.innerHTML='<h2>앱 설정 <span class="chip">판 '+esc(nv('ver')||'')+'</span></h2>'+
    '<div class="srow"><b>글씨 크기</b><span class="seg3" id="zS">'+[[100,'보통'],[115,'크게'],[130,'아주 크게']].map(x=>'<button data-z="'+x[0]+'" class="'+(z===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</span></div>'+
