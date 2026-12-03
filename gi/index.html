@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1B3A">
+<title>Gi</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+KR:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1B3A;--ink:#14213D;--sub:#3B4A66;--blue:#3182F6;--line:#D5DCE8;--bg:#F3F5F9;--card:#fff;--red:#D92D20;--green:#17794A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,'Noto Sans KR',system-ui,sans-serif;font-weight:500;font-size:15px;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.gate{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;background:var(--bg)}
+.gate img{width:112px;height:112px;border-radius:26px;box-shadow:0 8px 24px rgba(11,27,58,.18)}
+.gate h1{margin:14px 0 2px;font-size:30px;font-weight:800;letter-spacing:-.5px;color:var(--navy)}
+.gate .tag{margin:0 0 20px;color:var(--sub);font-weight:700;font-size:13px}
+form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+form p{margin:0 0 2px;font-weight:700;color:var(--ink);text-align:center}
+label{font-size:13px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;gap:5px}
+input,select{height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font-size:17px;font-weight:700;outline:none;width:100%}
+input:focus,select:focus{border-color:var(--blue)}
+.btn{height:52px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:16px}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{height:38px;font-size:13px;padding:0 12px;border-radius:10px}
+.btn.red{background:#fff;color:var(--red);border:1.5px solid #F2B8B5}
+.err{min-height:20px;text-align:center;color:var(--red);font-weight:700;font-size:13px;margin:2px 0 0}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+.top img{width:30px;height:30px;border-radius:8px}
+.top b{font-size:17px;font-weight:800}
+.top .who{margin-left:auto;text-align:right;font-size:12px;font-weight:700;line-height:1.25}
+.top .who span{display:inline-block;padding:1px 7px;border-radius:99px;background:var(--blue);font-size:11px;margin-left:4px}
+.main{padding:14px 14px calc(84px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800;color:var(--navy)}
+.card p{margin:0;color:var(--ink);line-height:1.5}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu button{height:76px;border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:800;font-size:15px;color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.menu button small{font-size:11px;font-weight:700;color:var(--sub)}
+.menu button.off{background:#EEF1F6;color:var(--sub)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;height:54px;border:0;background:none;font-weight:800;font-size:13px;color:var(--sub)}
+.nav button.on{color:var(--blue)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acc{border-top:1px solid var(--line);padding:11px 0}
+.acc:first-of-type{border-top:0}
+.acc .nm{font-weight:800;font-size:15px;color:var(--navy)}
+.acc .meta{font-size:12px;font-weight:700;color:var(--sub);margin:2px 0 7px;word-break:keep-all}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#E8F1FE;color:#1B64DA;margin-left:5px}
+.chip.r{background:#FDECEA;color:var(--red)}.chip.g{background:#E6F4EC;color:var(--green)}.chip.k{background:var(--navy);color:#fff}
+.code{font-family:Inter,monospace;font-weight:800;font-size:17px;color:var(--red);letter-spacing:1px}
+.acc select{height:38px;font-size:13px;width:auto;padding:0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:99px;z-index:9;max-width:90vw;display:none}
+@media(max-width:360px){.grid2{grid-template-columns:1fr}}
+</style></head><body>
+
+<div class="gate" id="gate">
+  <img src="icon-512.png" alt="Gi"><h1>Gi</h1><p class="tag">곤지암 상차 관제</p>
+  <form id="gf" autocomplete="on">
+    <label>사번<input id="gid" inputmode="text" autocomplete="username" autocapitalize="off" maxlength="32" required></label>
+    <label>PIN (숫자 4자리 이상)<input id="gpw" type="password" inputmode="numeric" autocomplete="current-password" maxlength="32"></label>
+    <button class="btn" id="gbtn">로그인</button>
+    <p class="tag" style="margin:4px 0 0">처음이면 사번만 넣고 로그인을 누르세요</p>
+  </form>
+  <form id="sf" hidden>
+    <p>처음 오셨네요. 앞으로 쓸 PIN을 정해 주세요</p>
+    <input type="hidden" id="sid">
+    <label>관리자에게 받은 확인번호 6자리<input id="sck" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+    <label>새 PIN (숫자 4자리 이상)<input id="sp1" type="password" inputmode="numeric" maxlength="32" autocomplete="new-password"></label>
+    <label>새 PIN 한 번 더<input id="sp2" type="password" inputmode="numeric" maxlength="32" autocomplete="new-password"></label>
+    <button class="btn" id="sbtn">PIN 정하고 들어가기</button>
+    <button class="btn ghost" type="button" id="sback">돌아가기</button>
+  </form>
+  <div class="err" id="ge"></div>
+</div>
+
+<div id="app" hidden>
+  <div class="top"><img src="icon-192.png" alt=""><b>Gi</b><div class="who"><div id="wn"></div><div id="wr"></div></div></div>
+  <div class="main">
+    <section id="vHome">
+      <div class="card"><h2>메뉴</h2><div class="menu" id="menu"></div></div>
+      <div class="card" id="soon"><h2>알림</h2><p>관제판 화면은 지금 옮기는 중입니다. 준비되면 이 메뉴에서 바로 열립니다. 지도는 지금 바로 쓸 수 있습니다.</p></div>
+    </section>
+    <section id="vAdm" hidden>
+      <div class="card"><h2>새 계정 만들기</h2>
+        <div class="grid2"><label>이름<input id="aN" maxlength="20"></label><label>사번<input id="aI" maxlength="32" autocapitalize="off"></label></div>
+        <label style="margin-top:8px">등급<select id="aR"><option value="multi">멀티</option><option value="jo">조반장</option><option value="top">상위관리자</option></select></label>
+        <button class="btn" id="aGo" style="width:100%;margin-top:10px">등록</button>
+        <div class="err" id="aE"></div>
+        <p style="font-size:13px;font-weight:700;color:var(--sub)">등록하면 확인번호 6자리가 나옵니다. 그 번호를 본인에게 알려 주면, 본인이 처음 들어올 때 PIN을 직접 정합니다.</p>
+      </div>
+      <div class="card"><h2>계정 목록 <span id="aC" style="font-size:13px;color:var(--sub)"></span></h2><div id="aL"></div></div>
+    </section>
+    <section id="vMe" hidden>
+      <div class="card"><h2>내 정보</h2><p id="meT"></p></div>
+      <button class="btn ghost" id="out" style="width:100%">로그아웃</button>
+    </section>
+  </div>
+  <div class="nav"><button data-v="vHome" class="on">홈</button><button data-v="vAdm" id="nAdm" hidden>계정 관리</button><button data-v="vMe">내 정보</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SB='https://dzizyirxriqkqtxqmjcj.supabase.co',SBK='sb_publishable_wQtMV2rQSfdn1u_g4Fii4g_IUvl7bxS';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ROLE={top:'상위관리자',jo:'조반장',multi:'멀티'};
+// 등급별 메뉴 (마스터 = 관리자 계정은 전부). 임시직은 마스터만.
+const MENU=[
+  {k:'live',t:'관제판',roles:['top','jo','multi'],ready:false},
+  {k:'rt',t:'실시간',roles:['top','jo'],ready:false},
+  {k:'track',t:'상품추적',roles:['top','jo','multi'],ready:false},
+  {k:'notice',t:'공지',roles:['top','jo'],ready:false},
+  {k:'map',t:'지도',roles:['top','jo','multi'],ready:true,go:'../'},
+  {k:'people',t:'인원·연락처',roles:['top'],ready:false},
+  {k:'stat',t:'통계',roles:['top'],ready:false},
+  {k:'temp',t:'임시직',roles:[],ready:false}
+];
+const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
+let TOK='',ME=null;
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
+async function rpc(n,a){const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a)});if(!r.ok)throw new Error('net');return r.json()}
+function errMsg(j){if(!j)return ERR.net;if(j.err==='locked')return `여러 번 틀려 ${j.min||10}분 동안 잠겼습니다`;if(j.err==='bad'&&j.left!=null)return `사번 또는 PIN이 달라요 · ${j.left}번 더 틀리면 10분 잠깁니다`;return ERR[j.err]||'안 됐습니다. 다시 해 주세요'}
+function showGate(msg,mode){$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
+function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
+  $('wn').textContent=j.name+' ('+j.login+')';$('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
+  $('nAdm').hidden=!j.admin;$('meT').innerHTML='<b>'+esc(j.name)+'</b><br>사번 '+esc(j.login)+'<br>등급 '+(j.admin?'마스터':esc(ROLE[j.role]||'멀티'));
+  const m=$('menu');m.innerHTML='';
+  MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
+    b.onclick=()=>{if(x.ready&&x.go)location.href=x.go;else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
+  view('vHome')}
+function view(v){['vHome','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
+  if(!j){showGate(ERR.net);return}
+  if(!j.ok){store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
+  TOK=tok;store.set('gj_rv_tok',tok);start(j)}
+async function afterAuth(j){if(j&&j.ok&&j.token){await openWith(j.token);return}
+  if(j&&j.need_setup){$('sid').value=$('gid').value.trim();showGate('','setup');$('sck').focus();return}
+  $('ge').textContent=errMsg(j)}
+$('gf').addEventListener('submit',async e=>{e.preventDefault();const id=$('gid').value.trim(),pw=$('gpw').value;if(!id){$('gid').focus();return}
+  $('gbtn').disabled=true;$('ge').textContent='확인 중…';let j=null;try{j=await rpc('rv_login',{p_id:id,p_pw:pw,p_device:dev()})}catch(e){}
+  $('gbtn').disabled=false;if(j&&j.need_setup)$('ge').textContent='';await afterAuth(j)});
+$('sf').addEventListener('submit',async e=>{e.preventDefault();const a=$('sp1').value,b=$('sp2').value,c=$('sck').value.trim();
+  if(!c){$('ge').textContent='확인번호 6자리를 넣어 주세요';return}
+  if(!/^\d{4,}$/.test(a)){$('ge').textContent='PIN은 숫자 4자리 이상이어야 합니다';return}
+  if(a!==b){$('ge').textContent='두 PIN이 달라요';return}
+  $('sbtn').disabled=true;$('ge').textContent='저장 중…';let j=null;try{j=await rpc('rv_setup',{p_id:$('sid').value,p_check:c,p_pw:a,p_device:dev()})}catch(e){}
+  $('sbtn').disabled=false;
+  if(j&&j.err==='bad'&&j.left!=null){$('ge').textContent=`확인번호가 달라요 · ${j.left}번 더 틀리면 10분 잠깁니다`;return}
+  if(j&&j.err==='bad'){$('ge').textContent='확인번호가 달라요. 관리자에게 다시 물어봐 주세요';return}
+  await afterAuth(j)});
+$('sback').onclick=()=>showGate('');
+$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}store.del('gj_rv_tok');TOK='';ME=null;$('gpw').value='';showGate('')};
+
+// ── 계정 관리 (마스터) ──
+function when(t){if(!t)return '아직 안 들어옴';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+async function loadAcc(){const L=$('aL');let j=null;try{j=await rpc('rv_admin_list',{p_token:TOK})}catch(e){}
+  if(!j||!j.ok){L.innerHTML='<p>'+esc(j?'관리자만 볼 수 있습니다':ERR.net)+'</p>';return}
+  $('aC').textContent=j.accounts.length+'명';
+  L.innerHTML=j.accounts.map(a=>{const st=a.admin?'<span class="chip k">마스터</span>':'<span class="chip">'+esc(ROLE[a.role]||'멀티')+'</span>';
+    const s2=a.status==='blocked'?'<span class="chip r">막힘</span>':a.admin_locked||a.locked?'<span class="chip r">잠김</span>':a.setup?'<span class="chip r">PIN 안 정함</span>':'<span class="chip g">사용 중</span>';
+    return `<div class="acc" data-id="${esc(a.id)}"><div class="nm">${esc(a.name)} ${st}${s2}</div>
+    <div class="meta">사번 ${esc(a.login)} · 마지막 ${esc(when(a.last))} · 기기 ${a.sessions.length}대${a.setup&&a.code?` · 확인번호 <span class="code">${esc(a.code)}</span>`:''}</div>
+    <div class="row">${a.admin?'':`<select data-a="role"><option value="multi"${a.role==='multi'?' selected':''}>멀티</option><option value="jo"${a.role==='jo'?' selected':''}>조반장</option><option value="top"${a.role==='top'?' selected':''}>상위관리자</option></select>`}
+    <button class="btn sm ghost" data-a="reset_pw">PIN 초기화</button>
+    ${a.admin_locked||a.locked?'<button class="btn sm ghost" data-a="unlock">잠금 풀기</button>':''}
+    <button class="btn sm ghost" data-a="kill_all">기기 로그아웃</button>
+    ${a.admin?'':a.status==='blocked'?'<button class="btn sm ghost" data-a="unblock">막기 풀기</button>':'<button class="btn sm red" data-a="block">막기</button>'}
+    ${a.admin?'':'<button class="btn sm red" data-a="delete">삭제</button>'}</div></div>`}).join('')}
+const ACT={reset_pw:'PIN 초기화',unlock:'잠금 풀기',kill_all:'기기 로그아웃',block:'막기',unblock:'막기 풀기',delete:'삭제'};
+let armed=null;
+$('aL').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.acc').dataset.id,act=b.dataset.a;
+  if(['reset_pw','block','delete','kill_all'].includes(act)&&armed!==id+act){armed=id+act;b.textContent='한 번 더 누르면 '+ACT[act];setTimeout(()=>{if(armed===id+act){armed=null;b.textContent=ACT[act]}},3500);return}
+  armed=null;b.disabled=true;let j=null;try{j=await rpc('rv_admin_act',{p_token:TOK,p_account:id,p_action:act,p_arg:null})}catch(e){}
+  if(!j||!j.ok){toast(j&&j.err==='self'?'내 계정은 막거나 지울 수 없습니다':'안 됐습니다. 다시 해 주세요');b.disabled=false;return}
+  toast(ACT[act]+' 했습니다'+(j.code?' · 새 확인번호 '+j.code:''));loadAcc()});
+$('aL').addEventListener('change',async e=>{const s=e.target.closest('select[data-a="role"]');if(!s)return;const id=s.closest('.acc').dataset.id;let j=null;
+  try{j=await rpc('rv_admin_act',{p_token:TOK,p_account:id,p_action:'role',p_arg:s.value})}catch(e){}
+  toast(j&&j.ok?'등급을 '+ROLE[s.value]+'(으)로 바꿨습니다':'등급을 못 바꿨습니다');loadAcc()});
+$('aGo').onclick=async()=>{const n=$('aN').value.trim(),i=$('aI').value.trim(),r=$('aR').value;$('aE').textContent='';
+  if(!n){$('aE').textContent='이름을 넣어 주세요';return}if(i.length<2){$('aE').textContent='사번을 넣어 주세요';return}
+  $('aGo').disabled=true;let j=null;try{j=await rpc('rv_admin_create',{p_token:TOK,p_name:n,p_phone:'',p_login:i,p_pw:null})}catch(e){}
+  if(j&&j.ok&&r!=='multi'){try{await rpc('rv_admin_act',{p_token:TOK,p_account:j.id,p_action:'role',p_arg:r})}catch(e){}}
+  $('aGo').disabled=false;
+  if(!j||!j.ok){$('aE').textContent=j&&j.err==='dup'?'이미 있는 사번입니다':j&&j.err==='not_admin'?'관리자만 할 수 있습니다':'등록을 못 했습니다';return}
+  $('aN').value='';$('aI').value='';toast(n+' 등록 · 확인번호 '+(j.code||''));loadAcc()};
+
+(async()=>{const t=store.get('gj_rv_tok');if(t)await openWith(t);else showGate('')})();
+</script></body></html>
