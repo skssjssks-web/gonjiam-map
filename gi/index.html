@@ -202,6 +202,7 @@ window.__GI_DB=LIVE.db;
 // PC·폰 브라우저에서 「앱 설치」(홈 화면 앱). APK 안이거나 이미 앱으로 열렸으면 단추를 안 보인다.
 let DIP=null,INSTALLED=false;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});addEventListener('appinstalled',()=>{INSTALLED=true;DIP=null;try{setUI()}catch(e){}});
 const STANDALONE=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone);
+window.__giRole=()=>ME?(ME.admin?'마스터':ROLE[ME.role]||'멀티'):'';
 window.__giInstShow=()=>!window.GiNative&&!STANDALONE&&!INSTALLED;
 window.__giInstall=async function(){
   if(DIP){DIP.prompt();try{const r=await DIP.userChoice;if(r.outcome==='accepted')INSTALLED=true}catch(e){}DIP=null;try{setUI()}catch(e){}return}
@@ -237,7 +238,7 @@ var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve
 window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:null)}};
 window.__giPush=function(ch){subs.slice().forEach(function(s){var hit=ch.some(function(k){return s.d?k===s.c+'/'+s.d:k.indexOf(s.c+'/')===0&&k.slice(s.c.length+1).indexOf('/')<0});if(!hit)return;try{s.f(s.d?sd(s.c,s.d):qs(s.c))}catch(e){}})};
 var n=0,t=setInterval(function(){if(window.gateOpen){try{window.gateOpen()}catch(e){}clearInterval(t)}else if(++n>200)clearInterval(t)},50);
-var giN=0,giT=0;function giTick(){giN++;try{var b1=document.getElementById('badge1'),b2=document.getElementById('badge2');[b1,b2].forEach(function(b){if(b&&b.textContent==='동료 보기')b.textContent='보기 전용'});
+var giN=0,giT=0;function giTick(){giN++;try{var b1=document.getElementById('badge1'),b2=document.getElementById('badge2');var rn=P.__giRole?P.__giRole():'';[b1,b2].forEach(function(b){if(b&&rn&&b.textContent!==rn&&(b.textContent==='동료 보기'||b.textContent==='보기 전용'))b.textContent=rn});
  var show=!!(P.__giInstShow&&P.__giInstShow()),t=document.querySelector('.tr1'),x=document.getElementById('giInst');
  if(show&&t&&!x){x=document.createElement('button');x.id='giInst';x.type='button';x.textContent='앱 설치';x.onclick=function(){P.__giInstall&&P.__giInstall()};t.insertBefore(x,t.firstChild)}
  if(!show&&x)x.remove()}catch(e){}if(giN===40){clearInterval(giT);giT=setInterval(giTick,10000)}}giT=setInterval(giTick,750);
