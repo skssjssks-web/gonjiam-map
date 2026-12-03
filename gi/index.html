@@ -311,6 +311,10 @@ window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?use
 window.__giPush=function(ch){subs.slice().forEach(function(s){var hit=ch.some(function(k){return s.d?k===s.c+'/'+s.d:k.indexOf(s.c+'/')===0&&k.slice(s.c.length+1).indexOf('/')<0});if(!hit)return;try{s.f(s.d?sd(s.c,s.d):qs(s.c))}catch(e){}})};
 var n=0,t=setInterval(function(){if(window.gateOpen){try{window.gateOpen()}catch(e){}clearInterval(t)}else if(++n>200)clearInterval(t)},50);
 setInterval(function(){try{var v=document.getElementById('camv');if(!v||document.getElementById('giTorch'))return;var tr=v.srcObject&&v.srcObject.getVideoTracks()[0];if(!tr||!tr.getCapabilities||!tr.getCapabilities().torch)return;var b=document.createElement('button');b.id='giTorch';b.type='button';b.textContent='플래시 켜기';b.onclick=function(){var on=b.dataset.on!=='1';tr.applyConstraints({advanced:[{torch:on}]}).then(function(){b.dataset.on=on?'1':'0';b.textContent=on?'플래시 끄기':'플래시 켜기'}).catch(function(){})};v.parentNode.appendChild(b)}catch(e){}},1000);
+// 사진 찍기: 앱(APK)은 카메라 허용을 받기 전이면 「카메라」를 골라도 안 열린다(마스터 12-04). 사진·파일 고르기를 열기 전에 카메라 허용부터 받는다.
+if(P.GiNative&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){document.addEventListener('click',function(e){var t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||window.__giCam)return;e.preventDefault();e.stopPropagation();
+ var go=function(m){window.__giCam=1;try{t.click()}catch(x){}if(m)try{P.toast(m)}catch(x){}};
+ navigator.mediaDevices.getUserMedia({video:true}).then(function(st){st.getTracks().forEach(function(x){x.stop()});go('')},function(){go('카메라 허용이 꺼져 있습니다 · 파일 고르기만 됩니다')})},true)}
 // 음성 입력(27가지 중 18번): 글자 칸을 누르면 오른쪽 위에 마이크 단추가 뜨고, 말한 글자가 그 칸에 들어간다. Gi 앱(APK)에서만.
 if(P.__giListen&&P.__giMicOK&&P.__giMicOK()){(function(){var cur=null,mb=null,ht=0;
  function ok(t){return t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'&&/^(text|search|tel|)$/.test(t.getAttribute('type')||''))&&!t.readOnly&&!t.disabled}
