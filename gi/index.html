@@ -45,7 +45,8 @@ input:focus,select:focus{border-color:var(--blue)}
 .menu button small{font-size:11px;font-weight:700;color:var(--sub)}
 .menu button.off{background:#EEF1F6;color:var(--sub)}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-.nav button{flex:1;height:54px;border:0;background:none;font-weight:800;font-size:13px;color:var(--sub)}
+.nav button{flex:1 1 0;min-width:0;height:54px;padding:0;border:0;background:none;font-weight:800;font-size:11px;letter-spacing:-.02em;white-space:nowrap;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav button.on{color:var(--blue)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .acc{border-top:1px solid var(--line);padding:11px 0}
@@ -62,6 +63,8 @@ input:focus,select:focus{border-color:var(--blue)}
 #vLive iframe{border:0;width:100%;height:100%;display:block}
 #lvBar{position:absolute;left:0;right:0;top:0;z-index:2;background:#FDECEA;color:#B42318;font-weight:800;font-size:13px;padding:7px 12px;text-align:center;word-break:keep-all}
 #lvMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-weight:700;font-size:15px;color:var(--navy);background:#fff;word-break:keep-all}
+#lvMsg .giLd{width:200px;height:200px;margin-bottom:4px}
+.giLd{position:relative;width:200px;height:200px;margin:0 auto;animation:giLdIn .5s both,giLdF 3.4s ease-in-out .5s infinite}.giLd img{display:block;position:absolute;border:0}.giLd .b{inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 71%);mask-image:radial-gradient(circle,#000 60%,transparent 71%)}.giLd .r{left:29.297%;top:28.906%;width:42.188%;height:42.188%;animation:giLdC 2.8s ease-in-out infinite}.giLd .ow{position:absolute;inset:7%;transform:rotate(-31deg) scaleY(.4)}.giLd .ow.w2{transform:rotate(33deg) scaleY(.4)}.giLd .ow i{position:absolute;inset:0;animation:giLdS 2.6s linear infinite}.giLd .ow.w2 i{animation-duration:3.3s;animation-direction:reverse}.giLd .ow i::before{content:'';position:absolute;left:50%;top:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#FFF3C4;box-shadow:0 0 7px 3px rgba(255,200,61,.9);transform:scaleY(2.5)}@keyframes giLdIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}@keyframes giLdF{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.06)}}@keyframes giLdC{0%,28%{opacity:1}62%,92%{opacity:0}100%{opacity:1}}@keyframes giLdS{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.giLd,.giLd *{animation:none!important}.giLd .r{opacity:0}}
 #lvMsg button{height:44px;padding:0 22px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:15px}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.srow b{font-size:14px;font-weight:700;color:var(--navy);min-width:0;word-break:keep-all}
 .seg3{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}.seg3 button{border:0;background:#fff;color:var(--navy);font-weight:700;font-size:13px;padding:8px 9px}.seg3 button.on{background:var(--navy);color:#fff}
@@ -102,7 +105,7 @@ body.map .top{display:none}
     <section id="vHome">
       <div class="card"><h2>메뉴</h2><div class="menu" id="menu"></div></div>
     </section>
-    <section id="vLive" hidden><iframe id="liveF" title="관제판"></iframe><div id="lvBar" hidden></div><div id="lvMsg"><div id="lvTxt">관제판을 여는 중입니다</div><button id="lvRe" hidden>다시 열기</button></div></section>
+    <section id="vLive" hidden><iframe id="liveF" title="관제판"></iframe><div id="lvBar" hidden></div><div id="lvMsg"><div class="giLd" id="lvLd" aria-hidden="true"><img class="b" src="icon-512.png" alt=""><img class="r" src="eye-red.png" alt=""><span class="ow"><i></i></span><span class="ow w2"><i></i></span></div><div id="lvTxt">관제판을 여는 중입니다</div><button id="lvRe" hidden>다시 열기</button></div></section>
     <section id="vMap" hidden><iframe id="mapF" title="지도" allow="geolocation; clipboard-write"></iframe></section>
     <section id="vAdm" hidden>
       <div class="card"><h2>새 계정 만들기</h2>
@@ -122,7 +125,7 @@ body.map .top{display:none}
       <button class="btn ghost" id="out" style="width:100%">로그아웃</button>
     </section>
   </div>
-  <div class="nav"><button data-v="vLive" class="on">관제</button><button data-v="vMap">지도</button><button data-v="vAdm" id="nAdm" hidden>계정 관리</button><button data-v="vMe">내 정보</button></div>
+  <div class="nav" id="nav"></div>
 </div>
 <div id="toast"></div>
 
@@ -134,17 +137,19 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const ROLE={top:'상위관리자',jo:'조반장',multi:'멀티'};
 // 등급별 메뉴 (마스터 = 관리자 계정은 전부). 임시직은 마스터만.
 const MENU=[
-  {k:'live',t:'관제판',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'live'},
-  {k:'rt',t:'실시간',roles:['top','jo'],ready:true,v:'vLive',tab:'plan'},
-  {k:'track',t:'상품추적',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'find'},
-  {k:'notice',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
-  {k:'map',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
-  {k:'people',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
-  {k:'stat',t:'통계',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'rec'},
+  {k:'live',s:'관제',ic:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',t:'관제판',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'live'},
+  {k:'rt',s:'실시간',ic:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',t:'실시간',roles:['top','jo'],ready:true,v:'vLive',tab:'plan'},
+  {k:'track',s:'추적',ic:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4-4',t:'상품추적',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'find'},
+  {k:'notice',s:'공지',ic:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
+  {k:'map',s:'지도',ic:'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
+  {k:'people',s:'인원',ic:'M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.3A6.5 6.5 0 0 1 21.5 20',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
+  {k:'stat',s:'통계',ic:'M5 20V11M12 20V4M19 20v-6',t:'통계',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'rec'},
   {k:'temp',t:'임시직',roles:[],ready:false}
 ];
 const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
-let TOK='',ME=null;
+let TOK='',ME=null,NAVK='live';
+const NAVX=[{k:'adm',s:'계정',admin:true,v:'vAdm',ic:'M12 3l8 3v6c0 4.5-3.4 8-8 9c-4.6-1-8-4.5-8-9V6z'},{k:'me',s:'내정보',v:'vMe',ic:'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0'}];
+function navGo(x){NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab)liveTab()}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
 async function rpc(n,a){const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a)});if(!r.ok)throw new Error('net');return r.json()}
@@ -152,13 +157,14 @@ function errMsg(j){if(!j)return ERR.net;if(j.err==='locked')return `여러 번 �
 function showGate(msg,mode){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
 function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
-  $('nAdm').hidden=!j.admin;meText();
+  meText();const nb=$('nav');nb.innerHTML='';
+  MENU.filter(x=>x.ready&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>navGo(x);nb.appendChild(b)});
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
-    b.onclick=()=>{if(x.ready&&x.v){if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab)liveTab()}else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
+    b.onclick=()=>{if(x.ready&&x.v)navGo(x);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
   const mc=document.querySelector('#vHome .card');if(mc)$('vMe').insertBefore(mc,$('vMe').firstChild);
   setUI();updCheck(false);
-  const qv=new URLSearchParams(location.search).get('v');view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive')}
+  const qv=new URLSearchParams(location.search).get('v');NAVK=qv==='map'?'map':qv==='me'?'me':'live';view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive')}
 function meText(){const j=ME;$('wn').textContent=j.name+' ('+j.login+')';$('meT').innerHTML='<b>'+esc(j.name)+'</b><br>'+(j.admin?'아이디 ':'사번 ')+esc(j.login)+'<br>등급 '+(j.admin?'마스터':esc(ROLE[j.role]||'멀티'));$('idB').hidden=!j.admin}
 $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za-z0-9가-힣._-]{2,32}$/.test(n)){e.textContent='글자·숫자 2~32자로 넣어 주세요 (띄어쓰기 안 됨)';return}
   if(n===ME.login){e.textContent='지금 아이디와 같습니다';return}
@@ -167,8 +173,7 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
   $('idGo').disabled=false;$('idGo').textContent='바꾸기';delete $('idGo').dataset.ok;
   if(j&&j.ok){ME.login=j.login;meText();$('idN').value='';e.textContent='';toast('아이디를 '+j.login+' 로 바꿨습니다');return}
   e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
-function view(v){['vHome','vLive','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='vLive'){LIVE.tab='live';LIVE.sub='';view('vLive');liveTab()}else view(b.dataset.v)});
+function view(v){['vHome','vLive','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm')loadAcc();window.scrollTo(0,0)}
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
   if(!j){showGate(ERR.net);return}
   if(!j.ok){store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
@@ -247,13 +252,14 @@ var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve
 window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:null)}};
 window.__giPush=function(ch){subs.slice().forEach(function(s){var hit=ch.some(function(k){return s.d?k===s.c+'/'+s.d:k.indexOf(s.c+'/')===0&&k.slice(s.c.length+1).indexOf('/')<0});if(!hit)return;try{s.f(s.d?sd(s.c,s.d):qs(s.c))}catch(e){}})};
 var n=0,t=setInterval(function(){if(window.gateOpen){try{window.gateOpen()}catch(e){}clearInterval(t)}else if(++n>200)clearInterval(t)},50);
-var giN=0,giT=0;function giTick(){giN++;try{var b1=document.getElementById('badge1'),b2=document.getElementById('badge2');var rn=P.__giRole?P.__giRole():'';[b1,b2].forEach(function(b){if(b&&rn&&b.textContent!==rn&&(b.textContent==='동료 보기'||b.textContent==='보기 전용'))b.textContent=rn});
+var giN=0,giT=0;function giTick(){giN++;try{var b1=document.getElementById('badge1'),b2=document.getElementById('badge2');var rn=P.__giRole?P.__giRole():'';[b1,b2].forEach(function(b){if(b&&rn&&b.textContent!==rn&&/동료 보기|보기 전용/.test(b.textContent))b.textContent=rn});
  var show=!!(P.__giInstShow&&P.__giInstShow()),t=document.querySelector('.tr1'),x=document.getElementById('giInst');
  if(show&&t&&!x){x=document.createElement('button');x.id='giInst';x.type='button';x.textContent='앱 설치';x.onclick=function(){P.__giInstall&&P.__giInstall()};t.insertBefore(x,t.firstChild)}
  if(!show&&x)x.remove()}catch(e){}if(giN===40){clearInterval(giT);giT=setInterval(giTick,10000)}}giT=setInterval(giTick,750);
 })();`;
-const LIVE_CSS='.nav{display:none!important}#pwgate{display:none!important}.monb{display:none!important}#giInst{height:34px;padding:0 14px;margin-right:6px;border:1px solid #3182F6;border-radius:999px;background:#3182F6;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}@media(max-width:899px){#giInst{display:none!important}}';
-function lvMsg(t,retry){$('lvMsg').hidden=false;$('lvTxt').textContent=t;$('lvRe').hidden=!retry}
+const GI_LD_CSS=".giLd{position:relative;width:200px;height:200px;margin:0 auto;animation:giLdIn .5s both,giLdF 3.4s ease-in-out .5s infinite}.giLd img{display:block;position:absolute;border:0}.giLd .b{inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 71%);mask-image:radial-gradient(circle,#000 60%,transparent 71%)}.giLd .r{left:29.297%;top:28.906%;width:42.188%;height:42.188%;animation:giLdC 2.8s ease-in-out infinite}.giLd .ow{position:absolute;inset:7%;transform:rotate(-31deg) scaleY(.4)}.giLd .ow.w2{transform:rotate(33deg) scaleY(.4)}.giLd .ow i{position:absolute;inset:0;animation:giLdS 2.6s linear infinite}.giLd .ow.w2 i{animation-duration:3.3s;animation-direction:reverse}.giLd .ow i::before{content:'';position:absolute;left:50%;top:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#FFF3C4;box-shadow:0 0 7px 3px rgba(255,200,61,.9);transform:scaleY(2.5)}@keyframes giLdIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}@keyframes giLdF{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.06)}}@keyframes giLdC{0%,28%{opacity:1}62%,92%{opacity:0}100%{opacity:1}}@keyframes giLdS{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.giLd,.giLd *{animation:none!important}.giLd .r{opacity:0}}";
+const LIVE_CSS=GI_LD_CSS+'.nav{display:none!important}#pwgate{display:none!important}.monb{display:none!important}#giInst{height:34px;padding:0 14px;margin-right:6px;border:1px solid #3182F6;border-radius:999px;background:#3182F6;color:#fff;font:800 13px/1 inherit;white-space:nowrap;cursor:pointer}@media(max-width:899px){#giInst{display:none!important}}';
+function lvMsg(t,retry){$('lvMsg').hidden=false;$('lvTxt').textContent=t;$('lvRe').hidden=!retry;$('lvLd').hidden=!!retry}
 function hex2buf(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
@@ -278,6 +284,8 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   html=html.split('if(!DBX.canW)return void toast("관리자만 순번을 옮길 수 있어요");').join('if(!DBX.canW&&!parent.__GIW)return void toast("지금은 순번을 옮길 수 없어요");');
   html=html.split('if(ev.button>0||!DBX.canW)return;const t=ev.target').join('if(ev.button>0||!DBX.canW&&!parent.__GIW)return;const t=ev.target');
   html=html.split('DBX.db&&DBX.canW&&await DBX.db.doc("private/hbord").set(').join('DBX.db&&(DBX.canW||parent.__GIW)&&await DBX.db.doc("private/hbord").set(');
+  // 로딩 그림: 마스터 12-04 = 금색 궤도 Gi 그림, 가운데 핵·눈이 빨강 → 파랑
+  {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('icon-512.png')+'" alt=""><img class="r" src="'+u('eye-red.png')+'" alt=""><span class="ow"><i></i></span><span class="ow w2"><i></i></span></div>')}
   const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
