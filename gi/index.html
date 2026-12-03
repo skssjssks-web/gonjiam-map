@@ -77,6 +77,15 @@ input:focus,select:focus{border-color:var(--blue)}
 #vMap iframe{border:0;width:100%;height:100%;display:block}
 body.map .top{display:none}
 @media(max-width:360px){.grid2{grid-template-columns:1fr}}
+/* 어두운 화면 (설정 「화면 색」: 밝게 · 어둡게 · 폰 따라) */
+html[data-gi=dark]{--navy:#E8F0FA;--ink:#E3EAF5;--sub:#A9B7CC;--line:#2C394D;--bg:#0B1118;--card:#151D29;--blue:#5CA2FF;color-scheme:dark}
+html[data-gi=dark] .top{background:#0F1A2C}
+html[data-gi=dark] input,html[data-gi=dark] select,html[data-gi=dark] .btn.ghost,html[data-gi=dark] .btn.red,html[data-gi=dark] .menu button,html[data-gi=dark] .nav,html[data-gi=dark] .tg,html[data-gi=dark] .seg3 button,html[data-gi=dark] #lvMsg,html[data-gi=dark] #vLive,html[data-gi=dark] #vMap{background:#151D29;color:var(--ink)}
+html[data-gi=dark] .btn{color:#0B1118}html[data-gi=dark] .btn.ghost{color:var(--ink)}html[data-gi=dark] .btn.red{color:#FF8A80;border-color:#5A2A2A}
+html[data-gi=dark] .menu button.off{background:#101722;color:var(--sub)}
+html[data-gi=dark] .seg3 button.on,html[data-gi=dark] .tg.on{background:#5CA2FF;color:#0B1118}
+html[data-gi=dark] .gate img{box-shadow:none}
+html[data-gi=dark] #lvMsg .giLd .b{-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 66%);mask-image:radial-gradient(circle,#000 52%,transparent 66%)}
 </style></head><body>
 
 <div class="gate" id="gate">
@@ -120,6 +129,7 @@ body.map .top{display:none}
     <section id="vMe" hidden>
       <div class="card"><h2>내 정보</h2><p id="meT"></p><div id="idB" hidden style="margin-top:10px"><label for="idN" style="display:block;font-size:13px;font-weight:800;margin-bottom:6px">아이디 바꾸기</label><div style="display:flex;gap:8px"><input id="idN" maxlength="32" autocomplete="off" autocapitalize="off" placeholder="새 아이디" style="flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-weight:700"><button class="btn" id="idGo" style="flex:none;height:44px">바꾸기</button></div><div class="err" id="idE"></div></div></div>
       <div class="card" id="updB" hidden><h2>새 판</h2><p id="updT"></p><button class="btn" id="updGo" style="width:100%">새 판 받기</button></div>
+      <div class="card"><div class="srow" style="border:0;padding:0"><b>화면 색</b><span class="seg3" id="thS"><button data-t="light">밝게</button><button data-t="dark">어둡게</button><button data-t="auto">폰 따라</button></span></div></div>
       <div class="card" id="setB"></div>
       <button class="btn" id="rfb" style="width:100%;margin-bottom:10px" onclick="location.reload()">새로고침 (새 화면 받기)</button>
       <button class="btn ghost" id="out" style="width:100%">로그아웃</button>
@@ -196,6 +206,14 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const a=$('sp1').
 $('sback').onclick=()=>showGate('');
 $('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');liveClose();document.body.classList.remove('map');showGate('')};
 
+// 화면 색: 밝게(처음 값) · 어둡게 · 폰 따라(자동). 관제 화면(gj_theme)과 Gi 틀을 같이 바꾼다.
+function themeNow(){const m=store.get('gi_theme')||'light';return m==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m==='dark'?'dark':'light'}
+function themeApply(){const t=themeNow(),m=store.get('gi_theme')||'light';document.documentElement.dataset.gi=t;store.set('gj_theme',t);
+  document.querySelectorAll('#thS button').forEach(b=>b.classList.toggle('on',b.dataset.t===m));
+  try{const w=$('liveF').contentWindow,d=w.document;if(d.documentElement.getAttribute('data-theme')!==t){d.documentElement.setAttribute('data-theme',t);const b=d.getElementById('thb');if(b){const k=t==='dark';b.querySelector('.thi').textContent=k?'☀':'☾';b.querySelector('.tht').textContent=k?'라이트':'다크'}w.dispatchEvent(new w.Event('gjtheme'))}}catch(e){}}
+document.querySelectorAll('#thS button').forEach(b=>b.onclick=()=>{store.set('gi_theme',b.dataset.t);themeApply()});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeApply)}catch(e){}
+themeApply();
 // ── 관제판 보기 (보기 전용) ── 진짜 관제앱 화면을 그대로 열고, 자료는 서버에서 읽기만 한다. 쓰기는 전부 막음.
 const LIVE={db:{},have:{},ok:false,busy:false,key:'',h:'',last:0,hAt:0,tab:'live'};
 // 관제앱 안의 다른 화면(실시간·공지)으로 바꾸기 — 숨긴 메뉴 단추를 대신 눌러 준다. 화면이 뜰 때까지 조금씩 다시 해 봄.
@@ -297,7 +315,7 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
   try{window.__GI_NAME=ME&&ME.name||'';const s=await liveSync();
     if(!s.ok){if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
     if(!LIVE.db['private/live'])throw new Error('nodata');if(!LIVE.key)throw new Error('key');
-    const t0=Date.now();await ordProbe();await liveApp();const w=3000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));LIVE.ok=true;$('lvMsg').hidden=true;liveTab()}
+    const t0=Date.now();await ordProbe();await liveApp();const w=3000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<55000)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){if(s.ch.length){const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(s.ch)}
