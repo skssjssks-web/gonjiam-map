@@ -221,6 +221,15 @@ window.__giTrk=async function(o){if(!o||!o.id)return;clearInterval(TRK.tm);TRK.i
     if(!r||!r.ok||TRK.id!==o.id)return;
     if(r.res&&r.res.id===o.id){trkSet(r.res);if(r.res.st==='ok'||r.res.st==='err')clearInterval(TRK.tm)}
     else if(r.picked)trkSet({id:o.id,no,st:'run',msg:'모니터링 PC가 받음 · 로이스 조회 중',at:Date.now()})},2000)};
+// 차량 순번: 관제앱 화면이 private/hbord 에 쓰려 하면 바뀐 노선만 서버에 맡긴다(rv_gi_wq_put). 모니터링 PC 가 가져가 관제앱에 넣는다. 순번만 다루고 기록 줄은 안 건드린다.
+const ORD={pend:{}};window.__GIW=false;
+function ordProbe(){return rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'x',p_body:{}}).then(j=>{window.__GIW=!!(j&&j.err==='kind')}).catch(()=>{window.__GIW=false})}
+function ordOver(b){if(!b||!b.m)return;for(const k of Object.keys(ORD.pend)){const q=ORD.pend[k];if(Date.now()-q.at>90000||q.d!==b.opDay||JSON.stringify(b.m[k])===JSON.stringify(q.l))delete ORD.pend[k];else b.m[k]=q.l}}
+window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;const cur=LIVE.db['private/hbord'],old=cur&&cur.opDay===o.opDay?cur.m||{}:{};
+  const ch=Object.keys(o.m).filter(k=>JSON.stringify(o.m[k])!==JSON.stringify(old[k]));if(!ch.length)return;LIVE.db['private/hbord']=o;
+  for(const k of ch){ORD.pend[k]={l:o.m[k],d:o.opDay,at:Date.now()};let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'hbord',p_body:{opDay:o.opDay,route:k,list:o.m[k]}})}catch(e){}
+    if(!j||!j.ok){delete ORD.pend[k];if(cur)LIVE.db['private/hbord']=cur;else delete LIVE.db['private/hbord'];
+      toast(!j?'순번을 못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'순번을 너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':'순번을 못 보냈습니다');return}}};
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
 function cp(d){return d?JSON.parse(JSON.stringify(d)):undefined}
 function sd(path,id){var d=G()[path+'/'+id];return{id:id,exists:!!d,ref:{id:id,path:path+'/'+id},data:function(){return cp(d)}}}
@@ -229,7 +238,7 @@ function qs(path){var docs=ids(path).map(function(i){return sd(path,i)});return{
 var no=function(){return Promise.resolve()};
 function Q(path){var q={where:function(){return q},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){return Promise.resolve(qs(path))},
  onSnapshot:function(f){var s={c:path,f:f};subs.push(s);setTimeout(function(){try{f(qs(path))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
-function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){return path+'/'+id==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):Promise.resolve()},update:no,delete:no,acquire:function(){return Promise.resolve({release:no})},
+function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):Promise.resolve()},update:no,delete:no,acquire:function(){return Promise.resolve({release:no})},
  onSnapshot:function(f){var s={c:path,d:id,f:f};subs.push(s);setTimeout(function(){try{f(sd(path,id))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}},collection:function(p){return C(path+'/'+id+'/'+p)}}}
 function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(){return Promise.resolve(D(path,'x'))};return q}
 var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
@@ -248,7 +257,7 @@ function lvMsg(t,retry){$('lvMsg').hidden=false;$('lvTxt').textContent=t;$('lvRe
 function hex2buf(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
-  for(const k in j.docs){LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
+  for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
   LIVE.key=j.appkey||'';LIVE.last=Date.now();liveStale(j.now);try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
@@ -264,6 +273,11 @@ async function liveApp(){let info=null;try{info=await (await fetch('app.json',{c
   html=html.split('if(!DBX.db||!DBX.canW)return void toast("관리자(편집 권한)로 열었을 때만 조회할 수 있어요");').join('if(!DBX.db)return;');
   // 일반 사원 전화(private/phones): 서버가 마스터·상위관리자에게만 내려 준다. 받은 사람 화면에서만 보이게 조건을 푼다.
   html=html.split('pvOf=s=>{const a=PV();return a&&a.phones&&a.phones[s]||null}').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"];return a&&a.phones&&a.phones[s]||g&&g[s]||null}');
+  // 차량 순번 옮기기: 마스터 12-03 결정 = 멀티까지 모두. 서버 칸(rv_gi_wq_put)이 있을 때만(parent.__GIW) 조건을 푼다.
+  html=html.split('mvOK=DBX.canW&&"all"===f&&!q').join('mvOK=(DBX.canW||parent.__GIW)&&"all"===f&&!q');
+  html=html.split('if(!DBX.canW)return void toast("관리자만 순번을 옮길 수 있어요");').join('if(!DBX.canW&&!parent.__GIW)return void toast("지금은 순번을 옮길 수 없어요");');
+  html=html.split('if(ev.button>0||!DBX.canW)return;const t=ev.target').join('if(ev.button>0||!DBX.canW&&!parent.__GIW)return;const t=ev.target');
+  html=html.split('DBX.db&&DBX.canW&&await DBX.db.doc("private/hbord").set(').join('DBX.db&&(DBX.canW||parent.__GIW)&&await DBX.db.doc("private/hbord").set(');
   const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
@@ -273,7 +287,7 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
   try{window.__GI_NAME=ME&&ME.name||'';const s=await liveSync();
     if(!s.ok){if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
     if(!LIVE.db['private/live'])throw new Error('nodata');if(!LIVE.key)throw new Error('key');
-    await liveApp();LIVE.ok=true;$('lvMsg').hidden=true;liveTab()}
+    await ordProbe();await liveApp();LIVE.ok=true;$('lvMsg').hidden=true;liveTab()}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<55000)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){if(s.ch.length){const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(s.ch)}
