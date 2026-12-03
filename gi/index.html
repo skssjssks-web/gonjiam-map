@@ -280,6 +280,7 @@ window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');
     P[k]={v:v,d:d,at:Date.now()}}
   LIVE.db[pp]=o};
 window.__giTel=function(n){n=String(n||'').replace(/[^\d+]/g,'');if(!n)return;try{const l=document.createElement('a');l.href='tel:'+n;l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){location.href='tel:'+n}};
+if(window.GiNative&&GiNative.saveFile){window.__giSave=(n,m,d,sh)=>GiNative.saveFile(String(n),String(m),d,!!sh);window.__giShareTxt=t=>GiNative.share(String(t))}
 window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const b={id:id,new:nw,cat:String(e.cat||''),pin:!!e.pin,title:String(e.title||''),body:String(e.body||''),dt:String(e.dt||''),to:String(e.to||''),who:String(e.who||''),st:e.st==='off'?'off':'on'};
   if(b.title.length>120||b.body.length>4000){toast('제목 120자, 내용 4000자까지 됩니다');return false}
@@ -307,7 +308,14 @@ function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=func
 var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
  runTransaction:function(f){return Promise.resolve(f({get:function(r){return r.get()},set:function(){},update:function(){},delete:function(){}}))}};
 var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve(false)},get:function(){return Promise.resolve({id:'gi',name:P.__GI_NAME||'',isOwner:false})}};
-window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:null)}};
+// 캡처(저장)·공유: 관제앱은 navigator.share → claude downloads 차례로 쓴다. 앱(APK) 화면에는 둘 다 없어 안내 글만 떴다(마스터 12-04) → Gi 가 둘 다 채운다.
+// 캡처 = claude.use('downloads').save({filename,data}) → 폰 사진첩·내려받기에 저장 / 공유 = navigator.share({files}) → 저장 뒤 공유 창(카톡 등)
+function giB64(bl){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(String(f.result).split(',')[1]||'')};f.onerror=function(){r('')};f.readAsDataURL(bl)})}
+function giSave(name,bl,share){if(P.__giSave)return giB64(bl).then(function(d){if(!d)throw new Error('read');P.__giSave(name,bl.type||'image/png',d,!!share)});
+ var u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},3000);return Promise.resolve()}
+var dls={save:function(o){var d=o&&o.data;return giSave(o&&o.filename||'Gi.png',d instanceof Blob?d:new Blob([d]),false)}};
+if(P.__giSave&&!navigator.share){try{navigator.share=function(o){var f=o&&o.files&&o.files[0];if(f)return giSave(f.name,f,true);if(o&&(o.text||o.url)&&P.__giShareTxt){P.__giShareTxt([o.title,o.text,o.url].filter(Boolean).join(' '));return Promise.resolve()}return Promise.reject(new Error('share'))};navigator.canShare=function(){return true}}catch(e){}}
+window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:s==='downloads'?dls:null)}};
 window.__giPush=function(ch){subs.slice().forEach(function(s){var hit=ch.some(function(k){return s.d?k===s.c+'/'+s.d:k.indexOf(s.c+'/')===0&&k.slice(s.c.length+1).indexOf('/')<0});if(!hit)return;try{s.f(s.d?sd(s.c,s.d):qs(s.c))}catch(e){}})};
 var n=0,t=setInterval(function(){if(window.gateOpen){try{window.gateOpen()}catch(e){}clearInterval(t)}else if(++n>200)clearInterval(t)},50);
 setInterval(function(){try{var v=document.getElementById('camv');if(!v||document.getElementById('giTorch'))return;var tr=v.srcObject&&v.srcObject.getVideoTracks()[0];if(!tr||!tr.getCapabilities||!tr.getCapabilities().torch)return;var b=document.createElement('button');b.id='giTorch';b.type='button';b.textContent='플래시 켜기';b.onclick=function(){var on=b.dataset.on!=='1';tr.applyConstraints({advanced:[{torch:on}]}).then(function(){b.dataset.on=on?'1':'0';b.textContent=on?'플래시 끄기':'플래시 켜기'}).catch(function(){})};v.parentNode.appendChild(b)}catch(e){}},1000);
