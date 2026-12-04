@@ -269,7 +269,7 @@ function giSub(x,b){try{const w=$('liveF').contentWindow,d=w.document,nb=d.query
   const tabs=[...d.querySelectorAll('#v-'+x.tab+' .cmd .subtabs button[data-t]')],its=[...m.querySelectorAll('button')];
   if(tabs.length===its.length)tabs.forEach((t,i)=>{if(w.getComputedStyle(t).display==='none')its[i].style.display='none'});
   const r=b.getBoundingClientRect(),p=m.offsetWidth||240,W=w.innerWidth;m.style.top='';m.style.bottom='8px';m.style.left=Math.max(8,Math.min(W-p-8,Math.round(r.left+r.width/2-p/2)))+'px';return true}catch(e){return false}}
-function navGo(x){NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab)liveTab()}
+function navGo(x){NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab){liveTab.mv=0;liveTab()}}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
 async function rpc(n,a){const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a)});if(!r.ok)throw new Error('net');return r.json()}
@@ -334,7 +334,9 @@ const LIVE={db:{},have:{},ok:false,busy:false,key:'',h:'',last:0,hAt:0,tab:'live
 // 관제앱 안의 다른 화면(실시간·공지)으로 바꾸기 — 숨긴 메뉴 단추를 대신 눌러 준다. 화면이 뜰 때까지 조금씩 다시 해 봄.
 function liveTab(n){n=n||0;clearTimeout(liveTab.t);if(!LIVE.ok){if(n<60)liveTab.t=setTimeout(()=>liveTab(n+1),500);return}
   let done=false;try{const d=$('liveF').contentWindow.document,b=d.querySelector('.nav button[data-v="'+LIVE.tab+'"]');
-    if(b){if(b.getAttribute('aria-current')==='page')done=true;else{b.click();done=b.getAttribute('aria-current')==='page'}if(done&&LIVE.sub){const t=d.querySelector('#v-'+LIVE.tab+' [role=tab][data-t="'+LIVE.sub+'"]');if(!t)done=false;else if(t.getAttribute('aria-selected')!=='true')t.click()}if(done)$('liveF').contentWindow.scrollTo(0,0)}}catch(e){}
+    if(b){if(b.getAttribute('aria-current')==='page')done=true;else{b.click();liveTab.mv=1;done=b.getAttribute('aria-current')==='page'}if(done&&LIVE.sub){const t=d.querySelector('#v-'+LIVE.tab+' [role=tab][data-t="'+LIVE.sub+'"]');if(!t)done=false;else if(t.getAttribute('aria-selected')!=='true'){t.click();liveTab.mv=1}}
+    /* 12-05 마스터 「보던 게 갑자기 맨 위로」: 예전엔 이미 그 화면이어도(2분마다 새 판 확인 뒤) 맨 위로 올렸음 → 실제로 화면을 바꿨을 때만 맨 위로 */
+    if(done&&liveTab.mv){liveTab.mv=0;$('liveF').contentWindow.scrollTo(0,0)}}}catch(e){}
   if(!done&&n<60)liveTab.t=setTimeout(()=>liveTab(n+1),300)}
 window.__GI_DB=LIVE.db;
 // PC·폰 브라우저에서 「앱 설치」(홈 화면 앱). APK 안이거나 이미 앱으로 열렸으면 단추를 안 보인다.
@@ -628,7 +630,12 @@ async function liveApp(fast){let info=null,buf=null;
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
-  await new Promise(res=>{const f=$('liveF');f.onload=()=>res();f.src=LIVE.url;setTimeout(res,15000)});return true}
+  let y0=0,v0='';try{const w=$('liveF').contentWindow;y0=w.scrollY|0;v0=w.document.querySelector('.nav button[aria-current=page]')?.dataset.v||''}catch(e){}
+  await new Promise(res=>{const f=$('liveF');f.onload=()=>res();f.src=LIVE.url;setTimeout(res,15000)});
+  /* 12-05: 새 판으로 바꿔 끼워도 보던 자리 그대로(같은 화면일 때만, 손대면 멈춤) */
+  if(y0>40){let stop=false;try{const w=$('liveF').contentWindow;['touchstart','wheel','keydown','mousedown'].forEach(k=>w.addEventListener(k,()=>{stop=true},{passive:true,capture:true,once:true}))}catch(e){}
+    [400,1200,2500,4000].forEach(t=>setTimeout(()=>{if(stop)return;try{const w=$('liveF').contentWindow,v=w.document.querySelector('.nav button[aria-current=page]')?.dataset.v||'';if(v===v0&&w.scrollY<10&&w.document.documentElement.scrollHeight>y0+100)w.scrollTo(0,y0)}catch(e){}},t))}
+  return true}
 const LERR={net:'연결이 안 됩니다. 잠시 뒤 다시 열어 주세요',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
 async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관제판을 여는 중입니다');
   try{window.__GI_NAME=ME&&ME.name||'';window.__GIADM=!!(ME&&ME.admin);
@@ -644,13 +651,15 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
     else{if(!OFF.on)await pP;await liveApp();if(OFF.on)offBar();LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 /* 글 칸에 커서가 있거나 창(상세·카메라)이 열려 있으면 화면을 다시 열지 않는다(쓰던 메모가 닫히던 것) */
+/* 12-05: 화면을 만지는 중(손가락·스크롤·누른 지 4초 안)엔 새 판으로 바꿔 끼우지 않고 다음 확인(10초 뒤)으로 미룸 — 관제앱 v818 __gjBusy */
+function frameTouch(){try{const w=$('liveF').contentWindow;return !!(w&&w.__gjBusy&&w.__gjBusy())}catch(e){return false}}
 function frameBusy(){try{const d=$('liveF').contentDocument,a=d.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return true;
   return !!d.querySelector('#giCam,#g15m,#capvw,#rgpop,.sheet:not([hidden]),dialog[open]')}catch(e){return false}}
 async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<18000)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){let lost=false;try{const w=$('liveF').contentWindow;if(!w||typeof w.__giPush!=='function')lost=true;else if(s.ch.length)w.__giPush(s.ch)}catch(x){lost=true}
       /* 관제 화면이 다른 곳으로 넘어가 버렸으면(바깥 주소 열림 등) 다시 띄운다 */
       if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
-      else if(!lost&&Date.now()-LIVE.hAt>120000&&!frameBusy())try{await liveApp();liveTab()}catch(e){}}
+      else if(!lost&&Date.now()-LIVE.hAt>120000&&!frameBusy()&&!frameTouch())try{if(await liveApp())liveTab()}catch(e){}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
