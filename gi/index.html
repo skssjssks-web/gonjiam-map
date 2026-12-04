@@ -422,28 +422,30 @@ function inOver(pp,b){const P=INP.pend[pp];if(!P||!b)return;b.m=b.m||{};for(cons
   if(Date.now()-q.at>120000||q.d!==inDay(pp,b)||inVal(pp,b.m[k])===q.v)delete P[k];else if(q.v)b.m[k]=pp==='private/g15x'?q.v:{t:q.v,at:q.at};else delete b.m[k]}}
 function inKeep(k){const P=INP.pend[k],n=INP.nt&&INP.nt[k];return !!(n&&Date.now()-n.at<120000)||!!(P&&Object.keys(P).some(x=>Date.now()-P[x].at<120000))}
 function inErr(j){return !j?'못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':j.err==='role'?'이 등급은 쓸 수 없습니다':'못 보냈습니다'}
-window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');if(monDead()){setTimeout(()=>{try{$('liveF').contentWindow.__giPush([pp])}catch(e){}},50);throw new Error('dead')}const cur=LIVE.db[pp],same=cur&&inDay(pp,cur)===inDay(pp,o),old=same?cur.m||{}:{},nw=o.m||{};
+window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');const dead=monDead();const cur=LIVE.db[pp],same=cur&&inDay(pp,cur)===inDay(pp,o),old=same?cur.m||{}:{},nw=o.m||{};
   const ks=Object.keys(nw).filter(k=>inVal(pp,nw[k])!==inVal(pp,old[k])).concat(same?Object.keys(old).filter(k=>!(k in nw)&&inVal(pp,old[k])):[]);if(!ks.length)return;
   const P=INP.pend[pp]=INP.pend[pp]||{};
   for(const k of ks){const v=String(inVal(pp,nw[k])),d=inDay(pp,o);let j=null;
     const body=pp==='private/vmemo'?{day:o.day,k:k,t:v}:pp==='private/g15x'?{d:o.d,k:k,co:v}:{d:pp.slice(7),n:k,t:v};
-    try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:pp==='private/vmemo'?'vmemo':pp==='private/g15x'?'g15x':'hbmemo',p_body:body})}catch(e){}
+    const kd=pp==='private/vmemo'?'vmemo':pp==='private/g15x'?'g15x':'hbmemo';
+    if(dead){outAdd(kd,body,kd+'|'+d+'|'+k);P[k]={v:v,d:d,at:Date.now()+12*3600e3};continue}
+    try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:kd,p_body:body})}catch(e){}
     if(!j||!j.ok){toast(inErr(j));throw new Error('send')}
     P[k]={v:v,d:d,at:Date.now()}}
   LIVE.db[pp]=o};
 window.__giTel=function(n){n=String(n||'').replace(/[^\d+]/g,'');if(!n)return;try{const l=document.createElement('a');l.href='tel:'+n;l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){location.href='tel:'+n}};
 if(window.GiNative&&GiNative.saveFile){window.__giSave=(n,m,d,sh)=>GiNative.saveFile(String(n),String(m),d,!!sh);window.__giShareTxt=t=>GiNative.share(String(t))}
-window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;if(monDead())return false;const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const dead=monDead();const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const b={id:id,new:nw,cat:String(e.cat||''),pin:!!e.pin,title:String(e.title||''),body:String(e.body||''),dt:String(e.dt||''),to:String(e.to||''),who:String(e.who||''),st:e.st==='off'?'off':'on'};
   if(b.title.length>120||b.body.length>4000){toast('제목 120자, 내용 4000자까지 됩니다');return false}
-  let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'notice',p_body:b})}catch(x){}
+  let j=null;if(dead){outAdd('notice',b,'notice|'+id);j={ok:true}}else try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'notice',p_body:b})}catch(x){}
   if(!j||!j.ok){toast(inErr(j));return false}
   const k='notice/'+id;LIVE.db[k]=Object.assign({},LIVE.db[k]||{},e,{upd:new Date().toISOString().slice(0,16)});INP.nt=INP.nt||{};INP.nt[k]={v:LIVE.db[k],at:Date.now()};
   try{const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush([k])}catch(x){}return true};
 function ordOver(b){if(!b||!b.m)return;for(const k of Object.keys(ORD.pend)){const q=ORD.pend[k];if(Date.now()-q.at>90000||q.d!==b.opDay||JSON.stringify(b.m[k])===JSON.stringify(q.l))delete ORD.pend[k];else b.m[k]=q.l}}
-window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;if(monDead()){setTimeout(()=>{try{$('liveF').contentWindow.__giPush(['private/hbord'])}catch(e){}},50);return}const cur=LIVE.db['private/hbord'],old=cur&&cur.opDay===o.opDay?cur.m||{}:{};
+window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;const dead=monDead();const cur=LIVE.db['private/hbord'],old=cur&&cur.opDay===o.opDay?cur.m||{}:{};
   const ch=Object.keys(o.m).filter(k=>JSON.stringify(o.m[k])!==JSON.stringify(old[k]));if(!ch.length)return;LIVE.db['private/hbord']=o;
-  for(const k of ch){ORD.pend[k]={l:o.m[k],d:o.opDay,at:Date.now()};let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'hbord',p_body:{opDay:o.opDay,route:k,list:o.m[k]}})}catch(e){}
+  for(const k of ch){if(dead){ORD.pend[k]={l:o.m[k],d:o.opDay,at:Date.now()+12*3600e3};outAdd('hbord',{opDay:o.opDay,route:k,list:o.m[k]},'hbord|'+o.opDay+'|'+k);continue}ORD.pend[k]={l:o.m[k],d:o.opDay,at:Date.now()};let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'hbord',p_body:{opDay:o.opDay,route:k,list:o.m[k]}})}catch(e){}
     if(!j||!j.ok){delete ORD.pend[k];if(cur)LIVE.db['private/hbord']=cur;else delete LIVE.db['private/hbord'];
       toast(!j?'순번을 못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'순번을 너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':'순번을 못 보냈습니다');return}}};
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
@@ -525,12 +527,23 @@ async function offLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.logi
 function offBar(){const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=false;b.textContent='통신이 끊겼습니다 · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'에 받은 마지막 화면입니다'}
 function offForget(){store.del('gi_me');kvClear()}
 /* 모니터링 PC 가 10분 넘게 조용하면 폰 입력은 받아 줄 곳이 없다(서버 대기 줄은 10분 지나면 버려짐) → 보내지 않고 바로 알린다 */
-function monDead(){if(!LIVE.dead)return false;toast('모니터링 PC가 꺼져 있어 지금은 저장이 안 됩니다');return true}
+function monDead(){return !!LIVE.dead}
+/* PC 꺼짐 동안 폰 입력 보관(마스터 12-05 「다른 방법으로」): 서버 대기 줄은 10분 지나면 버리므로, PC가 꺼져 있으면 이 폰에 모아 두었다가 PC가 다시 살아나면(자료가 10분 안으로 새로 오면) 그때 보낸다. 12시간 지난 것은 버린다. */
+const OUTB={k:'gi_outbox',busy:false};
+function outGet(){try{return JSON.parse(localStorage.getItem(OUTB.k)||'[]')||[]}catch(e){return[]}}
+function outPut(a){try{localStorage.setItem(OUTB.k,JSON.stringify(a))}catch(e){}}
+function outAdd(kind,body,key){const a=outGet().filter(x=>!(key&&x.key===key));a.push({kind,body,key:key||'',at:Date.now()});outPut(a.slice(-200));outBadge();
+  toast('PC가 꺼져 있어 이 폰에 저장했습니다 · PC가 켜지면 관제앱에 들어갑니다 (대기 '+outGet().length+'건)')}
+function outBadge(){const n=outGet().length,b=$('lvBar');if(b&&!b.hidden&&n)b.textContent=b.textContent.replace(/ · 폰에 대기 \d+건$/,'')+' · 폰에 대기 '+n+'건'}
+async function outFlush(){if(OUTB.busy||LIVE.dead||!TOK)return;let a=outGet();if(!a.length)return;OUTB.busy=true;let sent=0;
+  try{a=a.filter(x=>Date.now()-x.at<12*3600e3);while(a.length){const x=a[0];let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:x.kind,p_body:x.body})}catch(e){}
+      if(!j)break;if(j.ok||j.err==='form'||j.err==='kind'||j.err==='role')a.shift();if(j.ok)sent++;else if(j.err==='busy'||j.err==='login')break}}
+  finally{outPut(a);OUTB.busy=false}if(sent){const now=Date.now();for(const pp in INP.pend)for(const k in INP.pend[pp])if(INP.pend[pp][k].at>now)INP.pend[pp][k].at=now;for(const k in ORD.pend)if(ORD.pend[k].at>now)ORD.pend[k].at=now}if(sent)toast('PC가 켜져서 폰에 모아 둔 입력 '+sent+'건을 관제앱으로 보냈습니다')}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&LIVE.akey)&&!(PRV.docs&&PRV.docs[k])){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
-  inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];LIVE.akey=ME&&ME.admin?(j.admkey||hw&&hw._gk||LIVE.akey||''):''}if(LIVE.akey)await admFill(ch);if(LIVE.key)await provFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
+  inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];LIVE.akey=ME&&ME.admin?(j.admkey||hw&&hw._gk||LIVE.akey||''):''}if(LIVE.akey)await admFill(ch);if(LIVE.key)await provFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);outBadge();outFlush();try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
 // Gi 화면(index.html) 자체가 옛 것이면 새로 받는다: 폰이 화면 파일을 10분쯤 붙들고 있어서, 관제앱 새 묶음과 옛 Gi 화면이 섞이면 새 단추(공유 등)가 안 먹는다(마스터 12-04).
