@@ -377,7 +377,10 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('gi',1);r.o
 async function kvSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)});d.close()}catch(e){}}
 async function kvGet(k){try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});d.close();return v}catch(e){return null}}
 async function kvClear(){try{const d=await idb();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=res;t.onerror=res});d.close()}catch(e){}}
-function offSave(){if(!ME||Date.now()-OFF.saved<60000||!LIVE.db['private/live'])return;OFF.saved=Date.now();const db={};for(const k in LIVE.db)if(!OFF_SKIP.includes(k)&&k.indexOf('private/g15/q/')!==0)db[k]=LIVE.db[k];kvSet('live',{at:Date.now(),who:ME.login,key:LIVE.key,db})}
+function offSave(){if(!ME||Date.now()-OFF.saved<60000||!LIVE.db['private/live'])return;OFF.saved=Date.now();const db={},have={};for(const k in LIVE.db)if(!offSkip(k)){db[k]=LIVE.db[k];if(LIVE.have[k])have[k]=LIVE.have[k]}kvSet('live',{at:Date.now(),who:ME.login,key:LIVE.key,db,have})}
+function offSkip(k){return OFF_SKIP.includes(k)||k.indexOf('private/g15/q/')===0||/^(people|equip|pstf)\//.test(k)||k==='private/tmp'||k==='private/hwork'||k==='private/gjstf'}
+/* 빠른 열기: 폰에 남은 지난 자료(하루 안)를 먼저 깔고, 서버에서는 바뀐 문서만 받는다 */
+async function cacheLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return 0;for(const k in c.db){LIVE.db[k]=c.db[k];if(c.have&&c.have[k])LIVE.have[k]=c.have[k]}LIVE.key=c.key;return c.at}
 async function offLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return false;for(const k in c.db)LIVE.db[k]=c.db[k];LIVE.have={};LIVE.key=c.key;OFF.on=true;OFF.at=c.at;return true}
 function offBar(){const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=false;b.textContent='통신이 끊겼습니다 · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'에 받은 마지막 화면입니다'}
 function offForget(){store.del('gi_me');kvClear()}
@@ -392,9 +395,12 @@ function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.a
 async function pageFresh(){try{if(OFF.on||!navigator.onLine)return;const u=location.pathname;const [a,b]=await Promise.all([fetch(location.href,{cache:'force-cache'}).then(r=>r.ok?r.text():''),fetch(u+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')]);
   if(!a||!b||a===b||b.indexOf('id="liveF"')<0)return;let n=0;try{n=+sessionStorage.getItem('gi_pf')||0}catch(e){}if(n>=2)return;try{sessionStorage.setItem('gi_pf',String(n+1))}catch(e){}
   location.replace(u+'?_='+Date.now())}catch(e){}}
-async function liveApp(){let info=null;await pageFresh();try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}
-  let buf=null;if(!info||!info.h){const c=OFF.on&&!LIVE.ok?await kvGet('app'):null;if(!c||!c.h||!c.buf)throw new Error('app');info={h:c.h};buf=new Uint8Array(c.buf)}
-  LIVE.hAt=Date.now();if(info.h===LIVE.h&&LIVE.ok)return false;
+async function liveApp(fast){let info=null,buf=null;
+  if(fast){const c=await kvGet('app');if(c&&c.h&&c.buf){info={h:c.h};buf=new Uint8Array(c.buf)}else return false}
+  else{await pageFresh();try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}}
+  if(!buf&&info&&info.h){const c=await kvGet('app');if(c&&c.h===info.h&&c.buf)buf=new Uint8Array(c.buf)}
+  if(!info||!info.h){const c=OFF.on&&!LIVE.ok?await kvGet('app'):null;if(!c||!c.h||!c.buf)throw new Error('app');info={h:c.h};buf=new Uint8Array(c.buf)}
+  if(!fast)LIVE.hAt=Date.now();if(info.h===LIVE.h&&LIVE.ok)return false;
   if(!buf){const r=await fetch('app.bin?h='+info.h);if(!r.ok)throw new Error('app');const ab=await r.arrayBuffer();buf=new Uint8Array(ab);kvSet('app',{h:info.h,buf:ab})}
   let gz;try{const key=await crypto.subtle.importKey('raw',hex2buf(LIVE.key),'AES-GCM',false,['decrypt']);gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))}catch(e){throw new Error('key')}
   let html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -447,10 +453,17 @@ async function liveApp(){let info=null;await pageFresh();try{info=await (await f
   await new Promise(res=>{const f=$('liveF');f.onload=()=>res();f.src=LIVE.url;setTimeout(res,15000)});return true}
 const LERR={net:'연결이 안 됩니다. 잠시 뒤 다시 열어 주세요',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
 async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관제판을 여는 중입니다');
-  try{window.__GI_NAME=ME&&ME.name||'';window.__GIADM=!!(ME&&ME.admin);let s=await liveSync();if(!s.ok&&s.err==='net'&&await offLoad())s={ok:true,ch:[]};
-    if(!s.ok){if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
-    if(!LIVE.db['private/live'])throw new Error('nodata');if(!LIVE.key)throw new Error('key');
-    const t0=Date.now();if(!OFF.on)await ordProbe();await liveApp();if(OFF.on)offBar();const w=3000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
+  try{window.__GI_NAME=ME&&ME.name||'';window.__GIADM=!!(ME&&ME.admin);
+    const cAt=await cacheLoad();const pS=liveSync(),pP=ordProbe().catch(()=>{});
+    // 빠른 길: 폰에 남은 자료·화면 묶음으로 바로 띄우고, 서버 자료는 오는 대로 끼워 넣는다(일부러 기다리는 시간 없음)
+    let fast=false;if(cAt&&LIVE.key&&LIVE.db['private/live']){try{fast=await liveApp(true)}catch(e){fast=false}}
+    if(fast){LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
+    let s=await pS;if(!s.ok&&s.err==='net'&&(fast||await offLoad())){if(fast){OFF.on=true;OFF.at=cAt}s={ok:true,ch:[]}}
+    if(!s.ok){if(fast)liveClose();if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
+    if(!LIVE.db['private/live']){if(fast)liveClose();throw new Error('nodata')}if(!LIVE.key){if(fast)liveClose();throw new Error('key')}
+    if(fast){try{const w=$('liveF').contentWindow;if(s.ch.length&&w&&typeof w.__giPush==='function')w.__giPush(s.ch)}catch(e){}
+      if(OFF.on)offBar();else{await pP;try{const w=$('liveF').contentWindow;if(w&&typeof w.__giPush==='function')w.__giPush(['private/live','private/hbord'])}catch(e){}try{if(await liveApp())liveTab()}catch(e){}}}
+    else{if(!OFF.on)await pP;await liveApp();if(OFF.on)offBar();LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 /* 글 칸에 커서가 있거나 창(상세·카메라)이 열려 있으면 화면을 다시 열지 않는다(쓰던 메모가 닫히던 것) */
 function frameBusy(){try{const d=$('liveF').contentDocument,a=d.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return true;
