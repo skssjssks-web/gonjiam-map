@@ -316,7 +316,7 @@ function qs(path){var docs=ids(path).map(function(i){return sd(path,i)});return{
 var no=function(){return Promise.resolve()};
 function Q(path){var q={where:function(){return q},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){return Promise.resolve(qs(path))},
  onSnapshot:function(f){var s={c:path,f:f};subs.push(s);setTimeout(function(){try{f(qs(path))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
-function D(path,id){return{id:id,path:path+'/'+id,get:function(){if(path==='vehx'&&id==='idx'&&!G()['vehx/idx']&&P.__giVeh)return P.__giVeh('*').then(function(d){return{id:id,exists:true,ref:{id:id,path:'vehx/idx'},data:function(){return cp(d)}}},function(){return sd(path,id)});if(path==='veh'&&!G()['veh/'+id]&&P.__giVeh)return P.__giVeh(id).then(function(d){return d?{id:id,exists:true,ref:{id:id,path:'veh/'+id},data:function(){return cp(d)}}:sd(path,id)},function(){return sd(path,id)});return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
+function D(path,id){return{id:id,path:path+'/'+id,get:function(){if(path==='vehx'&&id==='idx'&&!G()['vehx/idx']&&P.__giVeh)return P.__giVeh('*').then(function(d){return{id:id,exists:true,ref:{id:id,path:'vehx/idx'},data:function(){return cp(d)}}},function(){return sd(path,id)});if(path==='veh'&&!G()['veh/'+id]&&P.__giVeh)return P.__giVeh(id).then(function(d){return d?{id:id,exists:true,ref:{id:id,path:'veh/'+id},data:function(){return cp(d)}}:sd(path,id)},function(){return sd(path,id)});return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}if(path==='ringo'&&P.__giAdm){var o2=cp(o);return P.__giAdm(pp,o2).then(function(){G()[pp]=o2})}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
  onSnapshot:function(f){var s={c:path,d:id,f:f};subs.push(s);setTimeout(function(){try{f(sd(path,id))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}},collection:function(p){return C(path+'/'+id+'/'+p)}}}
 function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(){return Promise.resolve(D(path,'x'))};return q}
 var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
@@ -390,8 +390,8 @@ function monDead(){if(!LIVE.dead)return false;toast('모니터링 PC가 꺼져 �
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
-  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
-  inNt();LIVE.key=j.appkey||'';LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
+  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&j.admkey)){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
+  inNt();LIVE.key=j.appkey||'';LIVE.akey=j.admkey||'';if(LIVE.akey)await admFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
 // Gi 화면(index.html) 자체가 옛 것이면 새로 받는다: 폰이 화면 파일을 10분쯤 붙들고 있어서, 관제앱 새 묶음과 옛 Gi 화면이 섞이면 새 단추(공유 등)가 안 먹는다(마스터 12-04).
@@ -403,9 +403,16 @@ function liveSeed(){try{const pv={},ps={};for(const k in LIVE.db){const d=LIVE.d
   if(Object.keys(ps).length){let a={};try{a=JSON.parse(localStorage.getItem('gj_pstf')||'{}')}catch(e){}localStorage.setItem('gj_pstf',JSON.stringify(Object.assign(a,ps)))}}catch(e){}}
 /* 관제앱의 「누르면 적용」(화면 다시 열기): Gi 에서는 안쪽 화면만 새로 만든다 */
 /* 창고 기록: 관제앱은 프로젝트 폴더 창고에서 읽는다 → Gi 는 암호로 묶어 올려 둔 gi/arch/*.bin 을 받아 푼다(차량 기록·콘솔누락 줄만) */
-window.__giFile=async function(name){if(!/^(vehdoc|cnrows)$/.test(name)||!LIVE.key)throw new Error('files');let h='';try{const i=await (await fetch('arch/idx.json',{cache:'no-store'})).json();h=i&&i[name]&&i[name].h||''}catch(e){}
+window.__giFile=async function(name,akey){if(!/^(vehdoc|cnrows|adm)$/.test(name)||!(akey||LIVE.key)||(name==='adm'&&!akey))throw new Error('files');let h='';try{const i=await (await fetch('arch/idx.json',{cache:'no-store'})).json();h=i&&i[name]&&i[name].h||''}catch(e){}
   const r=await fetch('arch/'+name+'.bin?h='+h);if(!r.ok)throw new Error('files');const buf=new Uint8Array(await r.arrayBuffer());
-  const key=await crypto.subtle.importKey('raw',hex2buf(LIVE.key),'AES-GCM',false,['decrypt']);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)))};
+  const key=await crypto.subtle.importKey('raw',hex2buf(akey||LIVE.key),'AES-GCM',false,['decrypt']);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)))};
+/* 마스터 전용 묶음(arch/adm.bin, 마스터 열쇠로만 풀림): 모니터링 PC 가 꺼져 서버에 아직 없는 인원 자료(휴무일 가동 근태·인원 대조)를 채운다. 서버에 같은 문서가 오면 서버 것이 이긴다. */
+const ADM={p:null,docs:null};async function admFill(ch){if(!LIVE.akey)return;try{if(!ADM.p)ADM.p=window.__giFile('adm',LIVE.akey).then(async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(e=>{ADM.p=null;throw e});ADM.docs=await ADM.p}catch(e){return}
+  for(const k in ADM.docs||{})if(!LIVE.have[k]&&!LIVE.db[k]){LIVE.db[k]=ADM.docs[k];ch&&ch.push(k)}}
+/* 마스터가 Gi 에서 고친 문서(지금은 링고벨): 서버에 바로 저장 → 모니터링 PC 가 켜지면 관제앱에도 넣는다. PC 가 꺼져 있어도 Gi 에는 남는다. */
+window.__GIAW=false;function admProbe(){return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'x',p_body:{}}).then(j=>{window.__GIAW=!!(j&&j.err==='path')}).catch(()=>{})}
+window.__giAdm=async function(pp,o){if(!window.__GIAW||!o)throw new Error('off');let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}
+  if(!j||!j.ok){toast(j&&j.err==='role'?'마스터 계정만 고칠 수 있습니다':'저장하지 못했습니다 · 통신을 확인해 주세요');throw new Error('save')}LIVE.db[pp]=o;return true};
 const VEHB={p:null};window.__giVeh=function(d){if(!VEHB.p)VEHB.p=window.__giFile('vehdoc').then(async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(e=>{VEHB.p=null;throw e});return VEHB.p.then(o=>{if(d!=='*')return o&&o[d]||null;const x={dates:{}};for(const k in o||{})x.dates[k]={h:o[k].h,n:o[k].n,src:o[k].src||'sheet',ts:o[k].ts||0};return x})};
 window.__giRe=function(){LIVE.h='';liveApp().then(()=>liveTab()).catch(()=>{})};
 async function liveApp(fast){let info=null,buf=null;
@@ -452,6 +459,7 @@ async function liveApp(fast){let info=null,buf=null;
   html=html.split('function tmpPanel(){if(!DBX.canW)return""').join('function tmpPanel(){if(!'+A+')return""');
   html=html.split('function hwPanel(fold){if(!DBX.canW)return""').join('function hwPanel(fold){if(!'+A+')return""');
   html=html.split('const h=!!DBX.canW,w=[["org","직원현황"').join('const h=!!'+A+',w=[["org","직원현황"');}
+  html=html.split('const canW=()=>!!(DBX&&DBX.db&&DBX.canW);').join('const canW=()=>!!(DBX&&DBX.db&&(DBX.canW||parent.__GIADM&&parent.__GIAW));');
   html=html.split('function uiReload(){try{sessionStorage.setItem("gj_ui",JSON.stringify(uiSnap()))}catch(e){}location.reload()}').join('function uiReload(){try{sessionStorage.setItem("gj_ui",JSON.stringify(uiSnap()))}catch(e){}if(parent.__giRe)parent.__giRe();else location.reload()}');
   // 📞 전화: 관제앱은 claude 화면 안이라 번호 복사만 한다 → Gi 는 바로 전화 앱을 연다(마스터 12-04 「전화가 안 걸리고 복사만 된다」). 번호 글자는 화면에 안 보임.
   html=html.split('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;').join('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;if(parent.__giTel){parent.__giTel(n);return}');
@@ -469,7 +477,7 @@ async function liveApp(fast){let info=null,buf=null;
 const LERR={net:'연결이 안 됩니다. 잠시 뒤 다시 열어 주세요',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
 async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관제판을 여는 중입니다');
   try{window.__GI_NAME=ME&&ME.name||'';window.__GIADM=!!(ME&&ME.admin);
-    const cAt=await cacheLoad();const pS=liveSync(),pP=ordProbe().catch(()=>{});
+    const cAt=await cacheLoad();const pS=liveSync(),pP=Promise.all([ordProbe(),admProbe()]).catch(()=>{});
     // 빠른 길: 폰에 남은 자료·화면 묶음으로 바로 띄우고, 서버 자료는 오는 대로 끼워 넣는다(일부러 기다리는 시간 없음)
     let fast=false;if(cAt&&LIVE.key&&LIVE.db['private/live']){try{fast=await liveApp(true)}catch(e){fast=false}}
     if(fast){LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
