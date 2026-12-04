@@ -48,6 +48,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .nav button{flex:1 1 0;min-width:0;height:54px;padding:0;border:0;background:none;font-weight:800;font-size:11px;letter-spacing:-.02em;white-space:nowrap;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav button.on{color:var(--blue)}
+.nav .nvg{flex:1 1 0;min-width:0;display:flex}
 .nav button.srch{flex:0 0 46px;width:46px;height:46px;align-self:center;margin:0 3px;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(49,130,246,.38)}.nav button.srch svg{width:22px;height:22px;stroke-width:2.4}.nav button.srch.on{background:#1B64DA;color:#fff}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .acc{border-top:1px solid var(--line);padding:11px 0}
@@ -134,6 +135,7 @@ html[data-gi=dark] #lvMsg .giLd .b{-webkit-mask-image:radial-gradient(circle,#00
       <div class="card" id="updB" hidden><h2>새 판</h2><p id="updT"></p><button class="btn" id="updGo" style="width:100%">새 판 받기</button></div>
       <div class="card"><div class="srow" style="border:0;padding:0"><b>화면 색</b><span class="seg3" id="thS"><button data-t="light">밝게</button><button data-t="dark">어둡게</button><button data-t="auto">폰 따라</button></span></div></div>
       <div class="card" id="setB"></div>
+      <div id="meAdm" hidden><h2 style="font-size:17px;font-weight:800;margin:18px 2px 10px">계정 관리</h2></div>
       <button class="btn" id="rfb" style="width:100%;margin-bottom:10px" onclick="location.reload()">새로고침 (새 화면 받기)</button>
       <button class="btn ghost" id="out" style="width:100%">로그아웃</button>
     </section>
@@ -150,9 +152,9 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const ROLE={top:'상위관리자',jo:'조반장',multi:'멀티'};
 // 등급별 메뉴 (마스터 = 관리자 계정은 전부). 임시직은 마스터만.
 const MENU=[
-  {k:'live',s:'관제',ic:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',t:'관제판',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'live'},
+  {k:'live',s:'관제',ic:'M2 12s3.6-7 10-7s10 7 10 7s-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',t:'관제판',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'live'},
   {k:'rt',s:'실시간',ic:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',t:'실시간',roles:['top','jo'],ready:true,v:'vLive',tab:'plan'},
-  {k:'track',s:'추적',ic:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4-4',t:'상품추적',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'find'},
+  {k:'track',s:'추적',ic:'M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z',t:'상품추적',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'find'},
   {k:'notice',s:'공지',ic:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
   {k:'map',s:'지도',ic:'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',s:'인원',ic:'M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.3A6.5 6.5 0 0 1 21.5 20',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
@@ -161,7 +163,7 @@ const MENU=[
 ];
 const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
 let TOK='',ME=null,NAVK='live';
-const NAVX=[{k:'adm',s:'계정',admin:true,v:'vAdm',ic:'M12 3l8 3v6c0 4.5-3.4 8-8 9c-4.6-1-8-4.5-8-9V6z'},{k:'me',s:'내정보',v:'vMe',ic:'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0'}];
+const NAVX=[{k:'me',s:'내정보',v:'vMe',ic:'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0'}];
 async function giSearch(){const gs=()=>{try{const w=$('liveF').contentWindow;return w&&w.gjSrch||null}catch(e){return null}};
   if($('vLive').hidden){const x=MENU.find(m=>m.k==='live');if(x)navGo(x)}
   for(let i=0;i<40&&!gs();i++)await new Promise(r=>setTimeout(r,250));
@@ -178,7 +180,8 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   meText();const nb=$('nav');nb.innerHTML='';
   MENU.filter(x=>x.ready&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>navGo(x);nb.appendChild(b)});
   /* 하단 메뉴 가운데 검색 단추(마스터 12-04): 다른 색 돋보기 → 관제 화면 아래에서 검색칸이 올라온다(관제앱 v946 gjSrch) */
-  {const sb=document.createElement('button');sb.type='button';sb.className='srch';sb.id='navSrch';sb.setAttribute('aria-label','차량·노선 검색');sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg>';sb.onclick=giSearch;nb.insertBefore(sb,nb.children[Math.ceil(nb.children.length/2)]||null)}
+  {const sb=document.createElement('button');sb.type='button';sb.className='srch';sb.id='navSrch';sb.setAttribute('aria-label','차량·노선 검색');sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg>';sb.onclick=giSearch;const bs=[...nb.children],h=Math.ceil(bs.length/2),L=document.createElement('div'),R=document.createElement('div');L.className=R.className='nvg';bs.slice(0,h).forEach(b=>L.appendChild(b));bs.slice(h).forEach(b=>R.appendChild(b));nb.append(L,sb,R)}
+  {const ma=$('meAdm'),va=$('vAdm');ma.hidden=!j.admin;if(j.admin)while(va.firstChild)ma.appendChild(va.firstChild)}
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
     b.onclick=()=>{if(x.ready&&x.v)navGo(x);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
@@ -193,7 +196,7 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
   $('idGo').disabled=false;$('idGo').textContent='바꾸기';delete $('idGo').dataset.ok;
   if(j&&j.ok){ME.login=j.login;meText();$('idN').value='';e.textContent='';toast('아이디를 '+j.login+' 로 바꿨습니다');return}
   e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
-function view(v){['vHome','vLive','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'){loadAcc();loadErr()}window.scrollTo(0,0)}
+function view(v){['vHome','vLive','vMap','vAdm','vMe'].forEach(i=>$(i).hidden=i!==v);document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)$('mapF').src='../';store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vMe'&&ME&&ME.admin){loadAcc();loadErr()}window.scrollTo(0,0)}
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
   if(!j){let m=null;try{m=JSON.parse(store.get('gi_me')||'null')}catch(e){}if(m&&m.tok===tok&&m.me){TOK=tok;start(m.me);return}showGate(ERR.net);return}
   if(!j.ok){offForget();store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
