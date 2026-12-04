@@ -414,6 +414,13 @@ async function liveApp(){let info=null;await pageFresh();try{info=await (await f
   html=html.split('function renderNtc(){const s=NT(),a="rw"===dbMode()').join('function renderNtc(){const s=NT(),a="rw"===dbMode()||!!parent.__GIWN');
   html=html.split('function openNt(s,a){const e=s?NT().find(a=>a.id===s):null,l="rw"===dbMode()').join('function openNt(s,a){const e=s?NT().find(a=>a.id===s):null,l="rw"===dbMode()||!!parent.__GIWN');
   html=html.split('function dbWrite(s,a,e){if(!DBX.db||!DBX.canW)return').join('function dbWrite(s,a,e){if("notice"===s&&parent.__GIWN)return parent.__giNt(a,e);if(!DBX.db||!DBX.canW)return');}
+  // 인원 관리의 비공개 칸(임시직 명단·휴무일 가동 근태·사원 연락처): 관제앱은 관리자 본인만 → Gi 는 마스터 계정만(마스터 12-04 「임시직은 마스터 계정 나만」). 서버도 마스터에게만 내려 준다.
+  {const A='(DBX.canW||parent.__GIADM)';
+  html=html.split('PV=()=>DBX.canW&&DBX.pv?DBX.pv:null').join('PV=()=>'+A+'&&DBX.pv?DBX.pv:null');
+  html=html.split('DBX.canW&&subPv()').join(A+'&&subPv()');
+  html=html.split('function tmpPanel(){if(!DBX.canW)return""').join('function tmpPanel(){if(!'+A+')return""');
+  html=html.split('function hwPanel(fold){if(!DBX.canW)return""').join('function hwPanel(fold){if(!'+A+')return""');
+  html=html.split('const h=!!DBX.canW,w=[["org","직원현황"').join('const h=!!'+A+',w=[["org","직원현황"');}
   // 📞 전화: 관제앱은 claude 화면 안이라 번호 복사만 한다 → Gi 는 바로 전화 앱을 연다(마스터 12-04 「전화가 안 걸리고 복사만 된다」). 번호 글자는 화면에 안 보임.
   html=html.split('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;').join('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;if(parent.__giTel){parent.__giTel(n);return}');
   // 수배완료 알림: 관제앱은 관리자 탭만 알림 문서를 만든다 → Gi 는 누구 폰이든 자기 폰 안에서 만들게 조건을 푼다 (마스터 12-04)
@@ -428,7 +435,7 @@ async function liveApp(){let info=null;await pageFresh();try{info=await (await f
   await new Promise(res=>{const f=$('liveF');f.onload=()=>res();f.src=LIVE.url;setTimeout(res,15000)});return true}
 const LERR={net:'연결이 안 됩니다. 잠시 뒤 다시 열어 주세요',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
 async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관제판을 여는 중입니다');
-  try{window.__GI_NAME=ME&&ME.name||'';let s=await liveSync();if(!s.ok&&s.err==='net'&&await offLoad())s={ok:true,ch:[]};
+  try{window.__GI_NAME=ME&&ME.name||'';window.__GIADM=!!(ME&&ME.admin);let s=await liveSync();if(!s.ok&&s.err==='net'&&await offLoad())s={ok:true,ch:[]};
     if(!s.ok){if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
     if(!LIVE.db['private/live'])throw new Error('nodata');if(!LIVE.key)throw new Error('key');
     const t0=Date.now();if(!OFF.on)await ordProbe();await liveApp();if(OFF.on)offBar();const w=3000-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
