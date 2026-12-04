@@ -48,6 +48,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .nav button{flex:1 1 0;min-width:0;height:54px;padding:0;border:0;background:none;font-weight:800;font-size:11px;letter-spacing:-.02em;white-space:nowrap;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav button.on{color:var(--blue)}
+.nav button.srch{flex:0 0 46px;width:46px;height:46px;align-self:center;margin:0 3px;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(49,130,246,.38)}.nav button.srch svg{width:22px;height:22px;stroke-width:2.4}.nav button.srch.on{background:#1B64DA;color:#fff}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .acc{border-top:1px solid var(--line);padding:11px 0}
 .acc:first-of-type{border-top:0}
@@ -161,6 +162,11 @@ const MENU=[
 const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
 let TOK='',ME=null,NAVK='live';
 const NAVX=[{k:'adm',s:'계정',admin:true,v:'vAdm',ic:'M12 3l8 3v6c0 4.5-3.4 8-8 9c-4.6-1-8-4.5-8-9V6z'},{k:'me',s:'내정보',v:'vMe',ic:'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0'}];
+async function giSearch(){const gs=()=>{try{const w=$('liveF').contentWindow;return w&&w.gjSrch||null}catch(e){return null}};
+  if($('vLive').hidden){const x=MENU.find(m=>m.k==='live');if(x)navGo(x)}
+  for(let i=0;i<40&&!gs();i++)await new Promise(r=>setTimeout(r,250));
+  const g=gs();if(!g){toast('관제 화면을 여는 중입니다 · 잠시 뒤 다시 눌러 주세요');return}
+  try{g.toggle()}catch(e){}}
 function navGo(x){NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab)liveTab()}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
@@ -171,6 +177,8 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   meText();const nb=$('nav');nb.innerHTML='';
   MENU.filter(x=>x.ready&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>navGo(x);nb.appendChild(b)});
+  /* 하단 메뉴 가운데 검색 단추(마스터 12-04): 다른 색 돋보기 → 관제 화면 아래에서 검색칸이 올라온다(관제앱 v946 gjSrch) */
+  {const sb=document.createElement('button');sb.type='button';sb.className='srch';sb.id='navSrch';sb.setAttribute('aria-label','차량·노선 검색');sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg>';sb.onclick=giSearch;nb.insertBefore(sb,nb.children[Math.ceil(nb.children.length/2)]||null)}
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
     b.onclick=()=>{if(x.ready&&x.v)navGo(x);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
@@ -295,6 +303,7 @@ window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;const cur=LIV
     if(!j||!j.ok){delete ORD.pend[k];if(cur)LIVE.db['private/hbord']=cur;else delete LIVE.db['private/hbord'];
       toast(!j?'순번을 못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'순번을 너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':'순번을 못 보냈습니다');return}}};
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
+try{document.documentElement.classList.add('gigsb')}catch(e){}
 /* 바깥 주소 링크를 화면 안에서 열면 관제 화면이 사라진다 → 새 창으로 */
 document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!t)return;var h=t.getAttribute('href')||'';if(!/^https?:/i.test(h))return;e.preventDefault();P.open(h,'_blank')}catch(x){}},true);
 function cp(d){return d?JSON.parse(JSON.stringify(d)):undefined}
