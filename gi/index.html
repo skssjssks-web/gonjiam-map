@@ -144,6 +144,53 @@ html[data-gi=dark] #lvMsg .giLd .b{-webkit-mask-image:radial-gradient(circle,#00
 </div>
 <div id="toast"></div>
 
+<script type="text/plain" id="tabSrchSrc">
+/* 탭별 검색(마스터 12-04 「하단 검색에 각 탭마다의 검색기능을 나눠줘」): 가운데 검색 단추 → 관제판은 차량·노선 검색(gjSrch), 다른 탭은 그 탭의 찾기 칸에 바로 넣는 아래 검색칸. 관제앱에 같은 것이 들어오면(window.gjTabSrch) 이 글은 건너뛴다. */
+(function(){
+if(window.gjTabSrch)return;
+var NM={plan:"실시간",find:"상품추적",ntc:"공지",ppl:"인원",log:"통계",eqp:"장비"};
+var SEL={plan:"#pq2",find:"#tk-q",ntc:"#ntq",log:"#lq",eqp:"#eqq"};
+function cur(){var b=document.querySelector('.nav button[aria-current="page"]');return b?b.dataset.v:""}
+function vis(e){return !!(e&&e.offsetParent)}
+function target(v){var el=document.getElementById("v-"+v);if(!el||!NM[v])return null;
+  var t=SEL[v]?el.querySelector(SEL[v]):null;if(t)return t;
+  var a=[].slice.call(el.querySelectorAll(".cmd input[type=text],.cmd input[type=search]"));
+  if(!a.length)a=[].slice.call(el.querySelectorAll("input[type=search],input[type=text]")).filter(function(e){return /찾기|검색/.test(e.placeholder||"")});
+  return a.filter(vis)[0]||a[0]||null}
+var root=null,inp=null,tv="";
+function css(){if(document.getElementById("gtscss"))return;var st=document.createElement("style");st.id="gtscss";
+  st.textContent="#gts{position:fixed;left:0;right:0;bottom:var(--gtb,0px);z-index:2147482000;background:var(--surface,#fff);border-top:2px solid #3182F6;border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(11,27,58,.18);box-sizing:border-box;animation:gtsUp .22s ease-out}"
+  +"#gts[hidden]{display:none}@keyframes gtsUp{from{transform:translateY(100%)}to{transform:none}}@media (prefers-reduced-motion:reduce){#gts{animation:none}}"
+  +"#gts .gtl{display:flex;align-items:baseline;gap:8px;margin:0 2px 7px;font:800 14px/1.2 var(--f-sans,sans-serif);color:#1B64DA}#gts .gtl span{font-weight:700;font-size:12.5px;color:var(--ink2,#4E5968)}"
+  +"#gts .gtr{display:flex;align-items:center;gap:8px}#gts .gti{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border:2px solid #3182F6;border-radius:14px;background:var(--surface,#fff);box-sizing:border-box}"
+  +"#gts .gti svg{flex:none;width:20px;height:20px;fill:none;stroke:#3182F6;stroke-width:2.2;stroke-linecap:round}"
+  +"#gts input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0;margin:0;font:700 16px/1.2 var(--f-sans,sans-serif);color:var(--ink,#0B1B3A);-webkit-appearance:none;appearance:none}#gts input::placeholder{color:#6B7684;font-weight:600}"
+  +"#gts .gtx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#D5DBE3);background:var(--surface,#fff);color:#1B64DA;font:800 18px/1 sans-serif;padding:0}";
+  document.head.appendChild(st)}
+function fire(t,n){try{t.dispatchEvent(new Event(n,{bubbles:true}))}catch(e){}}
+function push(){var t=target(tv);if(!t||!inp)return;if(t.value!==inp.value){t.value=inp.value;fire(t,"input");fire(t,"keyup")}}
+function lay(){if(!root)return;var vv=window.visualViewport,b=vv?Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)):0;root.style.setProperty("--gtb",b+"px")}
+function build(){if(root)return;css();root=document.createElement("div");root.id="gts";root.hidden=true;root.setAttribute("role","search");
+  root.innerHTML='<div class="gtl"><b id="gtsT"></b><span>이 화면에서 찾기</span></div><div class="gtr"><div class="gti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="gtsQ" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"></div><button type="button" class="gtx" aria-label="검색 닫기">✕</button></div>';
+  document.body.appendChild(root);inp=root.querySelector("#gtsQ");
+  inp.addEventListener("input",push);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();push();var t=target(tv);if(t){try{t.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",keyCode:13,which:13,bubbles:true}))}catch(x){}fire(t,"change")}inp.blur()}else if(e.key==="Escape")close()});
+  root.querySelector(".gtx").addEventListener("click",function(){close()});
+  var n=document.querySelector(".nav");n&&new MutationObserver(function(){isOpen()&&cur()!==tv&&close()}).observe(n,{subtree:true,attributes:true,attributeFilter:["aria-current"]});
+  window.addEventListener("resize",lay);window.visualViewport&&(visualViewport.addEventListener("resize",lay),visualViewport.addEventListener("scroll",lay))}
+function isOpen(){return !!(root&&!root.hidden)}
+function open(){var v=cur(),t=target(v),G=window.gjSrch;
+  if(!t){G&&G.open&&G.open();return}
+  try{G&&G.isOpen&&G.isOpen()&&G.close()}catch(e){}
+  build();tv=v;root.querySelector("#gtsT").textContent=NM[v]+" 검색";inp.placeholder=t.placeholder||"찾을 말을 넣어 주세요";inp.setAttribute("aria-label",NM[v]+" 검색");inp.value=t.value||"";
+  root.hidden=false;lay();document.documentElement.classList.add("gtsopen");
+  try{if(vis(t))window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+window.scrollY-90),behavior:"smooth"})}catch(e){}
+  setTimeout(function(){try{inp.focus({preventScroll:true})}catch(e){}},60)}
+function close(){if(!isOpen())return;root.hidden=true;document.documentElement.classList.remove("gtsopen");if(inp.value){inp.value="";push()}try{inp.blur()}catch(e){}}
+function toggle(){var G=window.gjSrch;if(isOpen())return close();if(G&&G.isOpen&&G.isOpen())return G.close();open()}
+window.gjTabSrch={open:open,close:close,toggle:toggle,isOpen:isOpen};
+})();
+</script>
 <script>
 const SB='https://dzizyirxriqkqtxqmjcj.supabase.co',SBK='sb_publishable_wQtMV2rQSfdn1u_g4Fii4g_IUvl7bxS';
 const $=id=>document.getElementById(id);
@@ -168,7 +215,15 @@ async function giSearch(){const gs=()=>{try{const w=$('liveF').contentWindow;ret
   if($('vLive').hidden){const x=MENU.find(m=>m.k==='live');if(x)navGo(x)}
   for(let i=0;i<40&&!gs();i++)await new Promise(r=>setTimeout(r,250));
   const g=gs();if(!g){toast('관제 화면을 여는 중입니다 · 잠시 뒤 다시 눌러 주세요');return}
-  try{g.toggle()}catch(e){}}
+  giSubClose();try{const w=$('liveF').contentWindow;(w.gjTabSrch||g).toggle()}catch(e){}}
+/* 하단 탭을 한 번 더 누르면 세부 메뉴(마스터 12-04): 관제앱의 navMenu 를 그대로 부르고, 숨겨 둔 관제앱 메뉴 대신 Gi 단추 위에 자리 잡는다 */
+function giSubClose(){try{const w=$('liveF').contentWindow,d=w&&w.document;if(!d)return;const m=d.getElementById('navmm');if(m){m.remove();d.querySelectorAll('.nav button.nmo').forEach(e=>e.classList.remove('nmo'))}}catch(e){}}
+function giSub(x,b){try{const w=$('liveF').contentWindow,d=w.document,nb=d.querySelector('.nav button[data-v="'+x.tab+'"]');if(!nb||nb.getAttribute('aria-current')!=='page')return false;
+  try{w.gjTabSrch&&w.gjTabSrch.isOpen()&&w.gjTabSrch.close();w.gjSrch&&w.gjSrch.isOpen()&&w.gjSrch.close()}catch(e){}
+  nb.click();const m=d.getElementById('navmm');if(!m){w.scrollTo({top:0,behavior:'smooth'});return true}if(m.querySelectorAll('button').length<2){giSubClose();w.scrollTo({top:0,behavior:'smooth'});return true}m.style.zIndex='2147483000';
+  const tabs=[...d.querySelectorAll('#v-'+x.tab+' .cmd .subtabs button[data-t]')],its=[...m.querySelectorAll('button')];
+  if(tabs.length===its.length)tabs.forEach((t,i)=>{if(w.getComputedStyle(t).display==='none')its[i].style.display='none'});
+  const r=b.getBoundingClientRect(),p=m.offsetWidth||240,W=w.innerWidth;m.style.top='';m.style.bottom='8px';m.style.left=Math.max(8,Math.min(W-p-8,Math.round(r.left+r.width/2-p/2)))+'px';return true}catch(e){return false}}
 function navGo(x){NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab)liveTab()}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
@@ -178,7 +233,7 @@ function showGate(msg,mode){document.body.classList.remove('map');$('app').hidde
 function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   meText();const nb=$('nav');nb.innerHTML='';
-  MENU.filter(x=>x.ready&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>navGo(x);nb.appendChild(b)});
+  MENU.filter(x=>x.ready&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};nb.appendChild(b)});
   /* 하단 메뉴 가운데 검색 단추(마스터 12-04): 다른 색 돋보기 → 관제 화면 아래에서 검색칸이 올라온다(관제앱 v946 gjSrch) */
   {const sb=document.createElement('button');sb.type='button';sb.className='srch';sb.id='navSrch';sb.setAttribute('aria-label','차량·노선 검색');sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg>';sb.onclick=giSearch;const bs=[...nb.children],h=Math.ceil(bs.length/2),L=document.createElement('div'),R=document.createElement('div');L.className=R.className='nvg';bs.slice(0,h).forEach(b=>L.appendChild(b));bs.slice(h).forEach(b=>R.appendChild(b));nb.append(L,sb,R)}
   {const ma=$('meAdm'),va=$('vAdm');ma.hidden=!j.admin;if(j.admin)while(va.firstChild)ma.appendChild(va.firstChild)}
@@ -390,8 +445,8 @@ function monDead(){if(!LIVE.dead)return false;toast('모니터링 PC가 꺼져 �
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
-  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&j.admkey)){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
-  inNt();LIVE.key=j.appkey||'';LIVE.akey=j.admkey||'';if(LIVE.akey)await admFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
+  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&LIVE.akey)){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
+  inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];LIVE.akey=ME&&ME.admin?(j.admkey||hw&&hw._gk||LIVE.akey||''):''}if(LIVE.akey)await admFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
 // Gi 화면(index.html) 자체가 옛 것이면 새로 받는다: 폰이 화면 파일을 10분쯤 붙들고 있어서, 관제앱 새 묶음과 옛 Gi 화면이 섞이면 새 단추(공유 등)가 안 먹는다(마스터 12-04).
@@ -408,7 +463,7 @@ window.__giFile=async function(name,akey){if(!/^(vehdoc|cnrows|adm)$/.test(name)
   const key=await crypto.subtle.importKey('raw',hex2buf(akey||LIVE.key),'AES-GCM',false,['decrypt']);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)))};
 /* 마스터 전용 묶음(arch/adm.bin, 마스터 열쇠로만 풀림): 모니터링 PC 가 꺼져 서버에 아직 없는 인원 자료(휴무일 가동 근태·인원 대조)를 채운다. 서버에 같은 문서가 오면 서버 것이 이긴다. */
 const ADM={p:null,docs:null};async function admFill(ch){if(!LIVE.akey)return;try{if(!ADM.p)ADM.p=window.__giFile('adm',LIVE.akey).then(async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(e=>{ADM.p=null;throw e});ADM.docs=await ADM.p}catch(e){return}
-  for(const k in ADM.docs||{})if(!LIVE.have[k]&&!LIVE.db[k]){LIVE.db[k]=ADM.docs[k];ch&&ch.push(k)}}
+  for(const k in ADM.docs||{}){const c=LIVE.db[k];if(!c||c._gk){LIVE.db[k]=ADM.docs[k];ch&&ch.push(k)}}}
 /* 마스터가 Gi 에서 고친 문서(지금은 링고벨): 서버에 바로 저장 → 모니터링 PC 가 켜지면 관제앱에도 넣는다. PC 가 꺼져 있어도 Gi 에는 남는다. */
 window.__GIAW=false;function admProbe(){return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'x',p_body:{}}).then(j=>{window.__GIAW=!!(j&&j.err==='path')}).catch(()=>{})}
 window.__giAdm=async function(pp,o){if(!window.__GIAW||!o)throw new Error('off');let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}
@@ -469,7 +524,7 @@ async function liveApp(fast){let info=null,buf=null;
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('icon-512.png')+'" alt=""><img class="r" src="'+u('eye-red.png')+'" alt=""><img class="k" src="'+u('eye-black.png')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
-  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';const i=html.indexOf('<head>');
+  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const ts=$('tabSrchSrc'),bi=html.lastIndexOf('</body>');if(ts&&bi>0)html=html.slice(0,bi)+'<script>'+ts.textContent+'<\/script>'+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
