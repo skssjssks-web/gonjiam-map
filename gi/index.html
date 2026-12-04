@@ -89,7 +89,7 @@ html[data-gi=dark] .menu button.off{background:#101722;color:var(--sub)}
 html[data-gi=dark] .seg3 button.on,html[data-gi=dark] .tg.on{background:#5CA2FF;color:#0B1118}
 html[data-gi=dark] .gate img{box-shadow:none}
 html[data-gi=dark] #lvMsg .giLd .b{-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 66%);mask-image:radial-gradient(circle,#000 52%,transparent 66%)}
-</style></head><body>
+#giInsS{position:fixed;inset:0;z-index:2147483500;background:rgba(11,27,58,.38);display:flex;align-items:center;justify-content:center;padding:16px}#giInsS .gis-b{width:100%;max-width:380px;background:#fff;border-radius:18px;padding:18px 18px 14px;box-shadow:0 12px 32px rgba(11,27,58,.3);color:#0B1B3A}#giInsS b{display:block;font-size:17px;margin-bottom:8px}#giInsS p{margin:0 0 8px;font-size:14.5px;line-height:1.5;font-weight:600;color:#1F2A44;word-break:keep-all}#giInsS .gis-r{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#giInsS button{height:44px;padding:0 16px;border-radius:12px;border:1px solid #D5DBE3;background:#fff;color:#1B64DA;font:800 15px/1 inherit}#giInsS button.pri{background:#3182F6;border-color:#3182F6;color:#fff}</style></head><body>
 
 <div class="gate" id="gate">
   <img src="logo-gx2.png" alt="Gi"><h1>Gi</h1><p class="tag">곤지암 상차 관제</p>
@@ -333,13 +333,26 @@ async function giShareUrl(){const txt='곤지암 Gi (PC·폰 설치 주소)';
   let ok=false;try{if(navigator.clipboard){await navigator.clipboard.writeText(GI_URL);ok=true}}catch(e){}
   if(!ok&&window.GiNative&&typeof window.GiNative.copy==='function'){try{window.GiNative.copy(GI_URL);ok=true}catch(e){}}
   giLongToast(ok?'이미 앱으로 쓰고 계십니다 · PC용 Gi 주소를 복사했어요. PC 크롬 주소창에 붙여 넣고 열면 설치 단추가 보입니다':'이미 앱으로 쓰고 계십니다 · PC 크롬에서 '+GI_URL+' 을 열면 설치할 수 있어요',8000)}
+async function giInstalledHere(){try{if(navigator.getInstalledRelatedApps){const a=await navigator.getInstalledRelatedApps();return a&&a.length>0}}catch(e){}return false}
+function giSheet(title,lines,btns){let d=$('giInsS');d&&d.remove();d=document.createElement('div');d.id='giInsS';d.setAttribute('role','dialog');d.setAttribute('aria-label',title);
+  d.innerHTML='<div class="gis-b"><b>'+esc(title)+'</b>'+lines.map(l=>'<p>'+esc(l)+'</p>').join('')+'<div class="gis-r"></div></div>';
+  const r=d.querySelector('.gis-r');(btns||[]).concat([{t:'닫기'}]).forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=x.t;if(x.pri)b.className='pri';b.onclick=()=>{d.remove();x.f&&x.f()};r.appendChild(b)});
+  d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d)}
 window.__giInstall=async function(){
-  if(window.GiNative||STANDALONE||INSTALLED)return giShareUrl();
-  if(DIP){DIP.prompt();try{const r=await DIP.userChoice;if(r.outcome==='accepted')INSTALLED=true}catch(e){}DIP=null;try{setUI()}catch(e){}return}
-  const u=navigator.userAgent||'';
-  if(/iPhone|iPad/.test(u))toast('사파리 아래 [공유] 단추 → 「홈 화면에 추가」를 눌러 주세요');
-  else if(/KAKAOTALK|NAVER|Instagram/.test(u))toast('카톡 안에서는 설치가 안 됩니다. 크롬으로 열어 주세요');
-  else toast('주소창 오른쪽 설치 그림(모니터에 화살표) 또는 메뉴(⋮) → 「앱 설치」를 눌러 주세요')};
+  const u=navigator.userAgent||'',and=/Android/.test(u),ios=/iPhone|iPad/.test(u);
+  /* 1) 크롬이 설치 창을 줄 수 있으면 바로 띄운다(한 번 누르면 설치) */
+  if(!DIP&&!window.GiNative&&!STANDALONE)for(let i=0;i<10&&!DIP;i++)await new Promise(r=>setTimeout(r,150));
+  if(DIP){const e=DIP;DIP=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){INSTALLED=true;toast('설치했습니다 · 바탕화면(폰은 홈 화면)의 Gi 아이콘으로 여세요')}}catch(x){}try{setUI()}catch(x){}return}
+  /* 2) 이미 앱 안(폰 APK·설치된 창): PC·다른 폰에 깔 주소를 보낸다 */
+  if(window.GiNative||STANDALONE)return giSheet('이미 Gi 앱으로 쓰고 계십니다',['다른 기기(PC·폰)에 깔려면 아래 「주소 보내기」를 누르고, 그 기기 크롬에서 열어 「앱 설치」를 누르세요.'],[{t:'주소 보내기',pri:1,f:giShareUrl}]);
+  /* 3) 폰 브라우저 */
+  if(ios)return giSheet('아이폰에 설치',['사파리 아래 [공유] 단추 → 「홈 화면에 추가」를 누르면 Gi 아이콘이 생깁니다.','(아이폰은 버튼 한 번으로 설치하는 기능을 애플이 막아 두었습니다)']);
+  if(/KAKAOTALK|NAVER|Instagram|; wv\)/.test(u))return giSheet('크롬으로 열어 주세요',['카톡·네이버 안 화면에서는 설치가 안 됩니다. 오른쪽 위 ⋮ → 「다른 브라우저로 열기」→ 크롬을 고른 뒤 다시 누르세요.']);
+  if(and)return giSheet('폰에 Gi 앱 설치',['「Gi 앱 받기」를 누르면 설치 파일이 내려받아집니다. 다 받으면 알림을 눌러 「설치」를 누르세요.','처음이면 「출처를 알 수 없는 앱 허용」을 한 번 켜야 합니다.'],[{t:'Gi 앱 받기',pri:1,f:()=>{location.href='Gi.apk?v='+Date.now()}}]);
+  /* 4) PC 크롬: 이미 깔려 있으면 크롬이 설치 창을 안 준다 */
+  const here=INSTALLED||await giInstalledHere();
+  if(here)return giSheet('이 PC에는 Gi가 이미 설치돼 있습니다',['바탕화면이나 작업 표시줄의 Gi 아이콘으로 여세요.','지금 창에서 바로 옮기려면 주소창 오른쪽 「앱에서 열기」(네모 화살표)를 누르세요.','(크롬은 이미 깔린 앱을 버튼으로 다시 깔거나 여는 것을 막아 둡니다)']);
+  giSheet('PC에 Gi 설치',['크롬이 아직 설치 준비가 안 됐습니다. 주소창 오른쪽 설치 그림(모니터에 화살표)을 누르세요.','그림이 없으면 ⋮ → 「전송, 저장, 공유」→「페이지를 앱으로 설치」.'])};
 // 상품추적: 관제앱 화면이 private/trkq 에 쓰려 하면 서버에 부탁하고, 답이 올 때까지 2초마다 물어 private/trkr 자리에 넣어 준다.
 const TRK={id:'',tm:null};
 function trkSet(o){LIVE.db['private/trkr']=o;try{const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(['private/trkr'])}catch(e){}}
