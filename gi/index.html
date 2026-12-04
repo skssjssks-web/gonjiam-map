@@ -158,8 +158,7 @@ const MENU=[
   {k:'notice',s:'공지',ic:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
   {k:'map',s:'지도',ic:'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',s:'인원',ic:'M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.3A6.5 6.5 0 0 1 21.5 20',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
-  {k:'stat',s:'통계',ic:'M5 20V11M12 20V4M19 20v-6',t:'통계',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'rec'},
-  {k:'temp',t:'임시직',roles:[],ready:false}
+  {k:'stat',s:'통계',ic:'M5 20V11M12 20V4M19 20v-6',t:'통계',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'rec'}
 ];
 const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
 let TOK='',ME=null,NAVK='live';
@@ -259,7 +258,7 @@ window.__giInstall=async function(){
 // 상품추적: 관제앱 화면이 private/trkq 에 쓰려 하면 서버에 부탁하고, 답이 올 때까지 2초마다 물어 private/trkr 자리에 넣어 준다.
 const TRK={id:'',tm:null};
 function trkSet(o){LIVE.db['private/trkr']=o;try{const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(['private/trkr'])}catch(e){}}
-window.__giTrk=async function(o){if(!o||!o.id)return;clearInterval(TRK.tm);TRK.id=o.id;const no=String(o.no||''),t0=Date.now();
+window.__giTrk=async function(o){if(!o||!o.id)return;if(LIVE.dead)toast('모니터링 PC가 꺼져 있어 지금은 조회가 안 됩니다');clearInterval(TRK.tm);TRK.id=o.id;const no=String(o.no||''),t0=Date.now();
   let j=null;try{j=await rpc('rv_gi_trk_ask',{p_token:TOK,p_id:o.id,p_no:no})}catch(e){}
   if(!j||!j.ok){trkSet({id:o.id,no,st:'err',msg:!j?'서버에 연결이 안 됩니다 · 인터넷을 확인해 주세요':j.err==='busy'?'조회가 너무 잦습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':'요청을 보내지 못했습니다',at:Date.now()});return}
   TRK.tm=setInterval(async()=>{if(TRK.id!==o.id||Date.now()-t0>80000){clearInterval(TRK.tm);return}
@@ -281,7 +280,7 @@ function inOver(pp,b){const P=INP.pend[pp];if(!P||!b)return;b.m=b.m||{};for(cons
   if(Date.now()-q.at>120000||q.d!==inDay(pp,b)||inVal(pp,b.m[k])===q.v)delete P[k];else if(q.v)b.m[k]=pp==='private/g15x'?q.v:{t:q.v,at:q.at};else delete b.m[k]}}
 function inKeep(k){const P=INP.pend[k],n=INP.nt&&INP.nt[k];return !!(n&&Date.now()-n.at<120000)||!!(P&&Object.keys(P).some(x=>Date.now()-P[x].at<120000))}
 function inErr(j){return !j?'못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':j.err==='role'?'이 등급은 쓸 수 없습니다':'못 보냈습니다'}
-window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');const cur=LIVE.db[pp],same=cur&&inDay(pp,cur)===inDay(pp,o),old=same?cur.m||{}:{},nw=o.m||{};
+window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');if(monDead()){setTimeout(()=>{try{$('liveF').contentWindow.__giPush([pp])}catch(e){}},50);throw new Error('dead')}const cur=LIVE.db[pp],same=cur&&inDay(pp,cur)===inDay(pp,o),old=same?cur.m||{}:{},nw=o.m||{};
   const ks=Object.keys(nw).filter(k=>inVal(pp,nw[k])!==inVal(pp,old[k])).concat(same?Object.keys(old).filter(k=>!(k in nw)&&inVal(pp,old[k])):[]);if(!ks.length)return;
   const P=INP.pend[pp]=INP.pend[pp]||{};
   for(const k of ks){const v=String(inVal(pp,nw[k])),d=inDay(pp,o);let j=null;
@@ -292,7 +291,7 @@ window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');
   LIVE.db[pp]=o};
 window.__giTel=function(n){n=String(n||'').replace(/[^\d+]/g,'');if(!n)return;try{const l=document.createElement('a');l.href='tel:'+n;l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){location.href='tel:'+n}};
 if(window.GiNative&&GiNative.saveFile){window.__giSave=(n,m,d,sh)=>GiNative.saveFile(String(n),String(m),d,!!sh);window.__giShareTxt=t=>GiNative.share(String(t))}
-window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;if(monDead())return false;const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const b={id:id,new:nw,cat:String(e.cat||''),pin:!!e.pin,title:String(e.title||''),body:String(e.body||''),dt:String(e.dt||''),to:String(e.to||''),who:String(e.who||''),st:e.st==='off'?'off':'on'};
   if(b.title.length>120||b.body.length>4000){toast('제목 120자, 내용 4000자까지 됩니다');return false}
   let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'notice',p_body:b})}catch(x){}
@@ -300,7 +299,7 @@ window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const nw=!
   const k='notice/'+id;LIVE.db[k]=Object.assign({},LIVE.db[k]||{},e,{upd:new Date().toISOString().slice(0,16)});INP.nt=INP.nt||{};INP.nt[k]={v:LIVE.db[k],at:Date.now()};
   try{const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush([k])}catch(x){}return true};
 function ordOver(b){if(!b||!b.m)return;for(const k of Object.keys(ORD.pend)){const q=ORD.pend[k];if(Date.now()-q.at>90000||q.d!==b.opDay||JSON.stringify(b.m[k])===JSON.stringify(q.l))delete ORD.pend[k];else b.m[k]=q.l}}
-window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;const cur=LIVE.db['private/hbord'],old=cur&&cur.opDay===o.opDay?cur.m||{}:{};
+window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;if(monDead()){setTimeout(()=>{try{$('liveF').contentWindow.__giPush(['private/hbord'])}catch(e){}},50);return}const cur=LIVE.db['private/hbord'],old=cur&&cur.opDay===o.opDay?cur.m||{}:{};
   const ch=Object.keys(o.m).filter(k=>JSON.stringify(o.m[k])!==JSON.stringify(old[k]));if(!ch.length)return;LIVE.db['private/hbord']=o;
   for(const k of ch){ORD.pend[k]={l:o.m[k],d:o.opDay,at:Date.now()};let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'hbord',p_body:{opDay:o.opDay,route:k,list:o.m[k]}})}catch(e){}
     if(!j||!j.ok){delete ORD.pend[k];if(cur)LIVE.db['private/hbord']=cur;else delete LIVE.db['private/hbord'];
@@ -384,17 +383,24 @@ async function cacheLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.lo
 async function offLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return false;for(const k in c.db)LIVE.db[k]=c.db[k];LIVE.have={};LIVE.key=c.key;OFF.on=true;OFF.at=c.at;return true}
 function offBar(){const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=false;b.textContent='통신이 끊겼습니다 · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'에 받은 마지막 화면입니다'}
 function offForget(){store.del('gi_me');kvClear()}
+/* 모니터링 PC 가 10분 넘게 조용하면 폰 입력은 받아 줄 곳이 없다(서버 대기 줄은 10분 지나면 버려짐) → 보내지 않고 바로 알린다 */
+function monDead(){if(!LIVE.dead)return false;toast('모니터링 PC가 꺼져 있어 지금은 저장이 안 됩니다');return true}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
   inNt();LIVE.key=j.appkey||'';LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
-  const m=Math.floor(((now||Date.now())-L.at)/60000);b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
+  const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
 // Gi 화면(index.html) 자체가 옛 것이면 새로 받는다: 폰이 화면 파일을 10분쯤 붙들고 있어서, 관제앱 새 묶음과 옛 Gi 화면이 섞이면 새 단추(공유 등)가 안 먹는다(마스터 12-04).
 async function pageFresh(){try{if(OFF.on||!navigator.onLine)return;const u=location.pathname;const [a,b]=await Promise.all([fetch(location.href,{cache:'force-cache'}).then(r=>r.ok?r.text():''),fetch(u+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')]);
   if(!a||!b||a===b||b.indexOf('id="liveF"')<0)return;let n=0;try{n=+sessionStorage.getItem('gi_pf')||0}catch(e){}if(n>=2)return;try{sessionStorage.setItem('gi_pf',String(n+1))}catch(e){}
   location.replace(u+'?_='+Date.now())}catch(e){}}
+function liveSeed(){try{const pv={},ps={};for(const k in LIVE.db){const d=LIVE.db[k];if(!d||!d.d)continue;if(k.indexOf('prov/')===0)pv[d.d]=d;else if(k.indexOf('pstf/')===0)ps[d.d]=d}
+  if(Object.keys(pv).length)localStorage.setItem('gj_prov',JSON.stringify(pv));
+  if(Object.keys(ps).length){let a={};try{a=JSON.parse(localStorage.getItem('gj_pstf')||'{}')}catch(e){}localStorage.setItem('gj_pstf',JSON.stringify(Object.assign(a,ps)))}}catch(e){}}
+/* 관제앱의 「누르면 적용」(화면 다시 열기): Gi 에서는 안쪽 화면만 새로 만든다 */
+window.__giRe=function(){LIVE.h='';liveApp().then(()=>liveTab()).catch(()=>{})};
 async function liveApp(fast){let info=null,buf=null;
   if(fast){const c=await kvGet('app');if(c&&c.h&&c.buf){info={h:c.h};buf=new Uint8Array(c.buf)}else return false}
   else{await pageFresh();try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}}
@@ -439,6 +445,7 @@ async function liveApp(fast){let info=null,buf=null;
   html=html.split('function tmpPanel(){if(!DBX.canW)return""').join('function tmpPanel(){if(!'+A+')return""');
   html=html.split('function hwPanel(fold){if(!DBX.canW)return""').join('function hwPanel(fold){if(!'+A+')return""');
   html=html.split('const h=!!DBX.canW,w=[["org","직원현황"').join('const h=!!'+A+',w=[["org","직원현황"');}
+  html=html.split('function uiReload(){try{sessionStorage.setItem("gj_ui",JSON.stringify(uiSnap()))}catch(e){}location.reload()}').join('function uiReload(){try{sessionStorage.setItem("gj_ui",JSON.stringify(uiSnap()))}catch(e){}if(parent.__giRe)parent.__giRe();else location.reload()}');
   // 📞 전화: 관제앱은 claude 화면 안이라 번호 복사만 한다 → Gi 는 바로 전화 앱을 연다(마스터 12-04 「전화가 안 걸리고 복사만 된다」). 번호 글자는 화면에 안 보임.
   html=html.split('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;').join('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;if(parent.__giTel){parent.__giTel(n);return}');
   // 수배완료 알림: 관제앱은 관리자 탭만 알림 문서를 만든다 → Gi 는 누구 폰이든 자기 폰 안에서 만들게 조건을 푼다 (마스터 12-04)
@@ -449,6 +456,7 @@ async function liveApp(fast){let info=null,buf=null;
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
   const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
+  liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
   await new Promise(res=>{const f=$('liveF');f.onload=()=>res();f.src=LIVE.url;setTimeout(res,15000)});return true}
 const LERR={net:'연결이 안 됩니다. 잠시 뒤 다시 열어 주세요',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
