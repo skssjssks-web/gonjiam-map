@@ -158,7 +158,8 @@ const MENU=[
   {k:'notice',s:'공지',ic:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
   {k:'map',s:'지도',ic:'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',s:'인원',ic:'M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.3A6.5 6.5 0 0 1 21.5 20',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
-  {k:'stat',s:'통계',ic:'M5 20V11M12 20V4M19 20v-6',t:'통계',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'rec'}
+  {k:'stat',s:'통계',ic:'M5 20V11M12 20V4M19 20v-6',t:'통계',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'rec'},
+  {k:'equip',s:'장비',ic:'M14.5 5.5a4 4 0 0 0-5.3 5.3L3.5 16.5v4h4l5.7-5.7a4 4 0 0 0 5.3-5.3l-2.8 2.8l-2.8-.7l-.7-2.8z',t:'장비관리',roles:[],ready:true,v:'vLive',tab:'eqp'}
 ];
 const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
 let TOK='',ME=null,NAVK='live';
@@ -315,7 +316,7 @@ function qs(path){var docs=ids(path).map(function(i){return sd(path,i)});return{
 var no=function(){return Promise.resolve()};
 function Q(path){var q={where:function(){return q},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){return Promise.resolve(qs(path))},
  onSnapshot:function(f){var s={c:path,f:f};subs.push(s);setTimeout(function(){try{f(qs(path))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
-function D(path,id){return{id:id,path:path+'/'+id,get:function(){return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
+function D(path,id){return{id:id,path:path+'/'+id,get:function(){if(path==='vehx'&&id==='idx'&&!G()['vehx/idx']&&P.__giVeh)return P.__giVeh('*').then(function(d){return{id:id,exists:true,ref:{id:id,path:'vehx/idx'},data:function(){return cp(d)}}},function(){return sd(path,id)});if(path==='veh'&&!G()['veh/'+id]&&P.__giVeh)return P.__giVeh(id).then(function(d){return d?{id:id,exists:true,ref:{id:id,path:'veh/'+id},data:function(){return cp(d)}}:sd(path,id)},function(){return sd(path,id)});return Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
  onSnapshot:function(f){var s={c:path,d:id,f:f};subs.push(s);setTimeout(function(){try{f(sd(path,id))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}},collection:function(p){return C(path+'/'+id+'/'+p)}}}
 function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(){return Promise.resolve(D(path,'x'))};return q}
 var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
@@ -326,6 +327,7 @@ var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve
 function giB64(bl){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(String(f.result).split(',')[1]||'')};f.onerror=function(){r('')};f.readAsDataURL(bl)})}
 function giSave(name,bl,share){if(P.__giSave)return giB64(bl).then(function(d){if(!d)throw new Error('read');P.__giSave(name,bl.type||'image/png',d,!!share)}).catch(function(e){try{P.__giErr&&P.__giErr('저장·공유',String(e&&e.message||e)+' · '+Math.round((bl&&bl.size||0)/1024)+'KB')}catch(x){}throw e});
  var u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},3000);return Promise.resolve()}
+var fls={read:function(p){var m=/^archive[/]bundle[/](cnrows)[.]json[.]gz$/.exec(String(p&&p.path||p||''));if(!m||!P.__giFile)return Promise.reject(new Error('files'));return P.__giFile(m[1]).then(function(b){return{bytes:b}})}};
 var dls={save:function(o){var d=o&&o.data;return giSave(o&&o.filename||'Gi.png',d instanceof Blob?d:new Blob([d]),false)}};
 if(P.__giSave&&!navigator.share){try{navigator.share=function(o){var f=o&&o.files&&o.files[0];if(f)return giSave(f.name,f,true);if(o&&(o.text||o.url)&&P.__giShareTxt){P.__giShareTxt([o.title,o.text,o.url].filter(Boolean).join(' '));return Promise.resolve()}return Promise.reject(new Error('share'))};navigator.canShare=function(){return true}}catch(e){}}
 try{var _op=window.open;window.open=function(u){try{u=String(u||'');
@@ -333,7 +335,7 @@ try{var _op=window.open;window.open=function(u){try{u=String(u||'');
  if(/^tel:/i.test(u)){if(P.__giTel){P.__giTel(u.slice(4));return{}}return null}
  if(/^https?:/i.test(u))return P.open(u,'_blank');
  return null}catch(e){return null}}}catch(e){}
-window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:s==='downloads'?dls:null)}};
+window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:s==='downloads'?dls:s==='files'?fls:null)}};
 window.__giPush=function(ch){subs.slice().forEach(function(s){var hit=ch.some(function(k){return s.d?k===s.c+'/'+s.d:k.indexOf(s.c+'/')===0&&k.slice(s.c.length+1).indexOf('/')<0});if(!hit)return;try{s.f(s.d?sd(s.c,s.d):qs(s.c))}catch(e){}})};
 var n=0,t=setInterval(function(){if(window.gateOpen){try{window.gateOpen()}catch(e){}clearInterval(t)}else if(++n>200)clearInterval(t)},50);
 setInterval(function(){try{var v=document.getElementById('camv');if(!v||document.getElementById('giTorch'))return;var tr=v.srcObject&&v.srcObject.getVideoTracks()[0];if(!tr||!tr.getCapabilities||!tr.getCapabilities().torch)return;var b=document.createElement('button');b.id='giTorch';b.type='button';b.textContent='플래시 켜기';b.onclick=function(){var on=b.dataset.on!=='1';tr.applyConstraints({advanced:[{torch:on}]}).then(function(){b.dataset.on=on?'1':'0';b.textContent=on?'플래시 끄기':'플래시 켜기'}).catch(function(){})};v.parentNode.appendChild(b)}catch(e){}},1000);
@@ -400,6 +402,11 @@ function liveSeed(){try{const pv={},ps={};for(const k in LIVE.db){const d=LIVE.d
   if(Object.keys(pv).length)localStorage.setItem('gj_prov',JSON.stringify(pv));
   if(Object.keys(ps).length){let a={};try{a=JSON.parse(localStorage.getItem('gj_pstf')||'{}')}catch(e){}localStorage.setItem('gj_pstf',JSON.stringify(Object.assign(a,ps)))}}catch(e){}}
 /* 관제앱의 「누르면 적용」(화면 다시 열기): Gi 에서는 안쪽 화면만 새로 만든다 */
+/* 창고 기록: 관제앱은 프로젝트 폴더 창고에서 읽는다 → Gi 는 암호로 묶어 올려 둔 gi/arch/*.bin 을 받아 푼다(차량 기록·콘솔누락 줄만) */
+window.__giFile=async function(name){if(!/^(vehdoc|cnrows)$/.test(name)||!LIVE.key)throw new Error('files');let h='';try{const i=await (await fetch('arch/idx.json',{cache:'no-store'})).json();h=i&&i[name]&&i[name].h||''}catch(e){}
+  const r=await fetch('arch/'+name+'.bin?h='+h);if(!r.ok)throw new Error('files');const buf=new Uint8Array(await r.arrayBuffer());
+  const key=await crypto.subtle.importKey('raw',hex2buf(LIVE.key),'AES-GCM',false,['decrypt']);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)))};
+const VEHB={p:null};window.__giVeh=function(d){if(!VEHB.p)VEHB.p=window.__giFile('vehdoc').then(async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(e=>{VEHB.p=null;throw e});return VEHB.p.then(o=>{if(d!=='*')return o&&o[d]||null;const x={dates:{}};for(const k in o||{})x.dates[k]={h:o[k].h,n:o[k].n,src:o[k].src||'sheet',ts:o[k].ts||0};return x})};
 window.__giRe=function(){LIVE.h='';liveApp().then(()=>liveTab()).catch(()=>{})};
 async function liveApp(fast){let info=null,buf=null;
   if(fast){const c=await kvGet('app');if(c&&c.h&&c.buf){info={h:c.h};buf=new Uint8Array(c.buf)}else return false}
