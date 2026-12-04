@@ -145,6 +145,24 @@ html[data-gi=dark] #lvMsg .giLd .b{-webkit-mask-image:radial-gradient(circle,#00
 </div>
 <div id="toast"></div>
 
+<script type="text/plain" id="instBtnSrc">
+/* 「앱 설치」 단추(마스터 12-04 20:43, 우측 상단 다크 단추 왼쪽): Gi 안에서는 설치 창(이미 앱이면 안 보임), 관제앱(claude 화면)에서는 PC용 Gi 주소를 새 창으로 연다. 관제앱에 같은 것이 들어오면(window.gjInstBtn) 이 글은 건너뜀. */
+(function(){
+if(window.gjInstBtn)return;window.gjInstBtn=1;
+var GI="https://skssjssks-web.github.io/gonjiam-map/gi/";
+function P(){try{return parent!==window&&parent.__giInstall?parent:null}catch(e){return null}}
+function show(){var p=P();if(!p)return true;try{return !!p.__giInstShow()}catch(e){return false}}
+function css(){if(document.getElementById("gjinstcss"))return;var st=document.createElement("style");st.id="gjinstcss";
+ st.textContent="html body .top .tr.tb6 #gjInst{background:#fff!important}html body .top .tr.tb6 #gjInst>span{display:none!important}html body .top .tr.tb6 #gjInst svg{width:20px!important;height:20px!important;fill:none!important;stroke:#3182F6!important;stroke-width:2.1!important;stroke-linecap:round;stroke-linejoin:round}";document.head.appendChild(st)}
+function put(){var row=document.querySelector(".top .tr.tb6 .tr1"),th=document.getElementById("thb");if(!row||!th)return;var b=document.getElementById("gjInst");
+ if(!show()){b&&b.remove();return}if(b)return;css();b=document.createElement("button");b.type="button";b.className="rfb";b.id="gjInst";b.title="앱 설치";b.setAttribute("aria-label","앱 설치");
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg><span>앱 설치</span>';
+ b.onclick=function(e){e.preventDefault();var p=P();if(p){try{p.__giInstall()}catch(x){}return}var w=null;try{w=window.open(GI,"_blank","noopener")}catch(x){}if(!w){try{navigator.clipboard&&navigator.clipboard.writeText(GI)}catch(x){}try{window.toast&&toast("Gi 주소를 복사했어요 · 크롬 주소창에 붙여 넣고 열어 주세요")}catch(x){}}};
+ row.insertBefore(b,th)}
+function init(){put();setInterval(put,3000)}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",init):init();
+})();
+</script>
 <script type="text/plain" id="tabSrchSrc">
 /* 탭별 검색(마스터 12-04 「하단 검색에 각 탭마다의 검색기능을 나눠줘」): 가운데 검색 단추 → 관제판은 차량·노선 검색(gjSrch), 다른 탭은 그 탭의 찾기 칸에 바로 넣는 아래 검색칸. 관제앱에 같은 것이 들어오면(window.gjTabSrch) 이 글은 건너뛴다. */
 (function(){
@@ -530,7 +548,7 @@ async function liveApp(fast){let info=null,buf=null;
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f0" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f1" src="'+u('ld/ld1.webp')+'" alt=""><img class="f f2" src="'+u('ld/ld2.webp')+'" alt=""><img class="f f3" src="'+u('ld/ld3.webp')+'" alt=""><img class="f f4" src="'+u('ld/ld4.webp')+'" alt=""><img class="f f5" src="'+u('ld/ld5.webp')+'" alt=""><img class="f f6" src="'+u('ld/ld6.webp')+'" alt=""><img class="f f7" src="'+u('ld/ld7.webp')+'" alt=""><img class="f f8" src="'+u('ld/ld8.webp')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
-  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const ts=$('tabSrchSrc'),bi=html.lastIndexOf('</body>');if(ts&&bi>0)html=html.slice(0,bi)+'<script>'+ts.textContent+'<\/script>'+html.slice(bi)}const i=html.indexOf('<head>');
+  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['tabSrchSrc','instBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
