@@ -33,9 +33,13 @@ def parse(page):
     seg = one(r'<span class="cpbus-seg">(.*?)</span>\s*</span>', page)
     out["dates"] = [{"d": d, "n": txt(n), "on": "is-on" in c} for d, c, n in re.findall(r'name="base_date" value="([^"]+)" class="([^"]*)"[^>]*>(.*?)</button>', seg)]
     out["base_date"] = one(r'<input type="hidden" name="base_date" value="([^"]+)"', page)
-    out["start"] = txt(one(r'<span class="cpbus-fixed">(.*?)</span>', page))
-    out["start_state"] = txt(one(r'<span class="cpbus-state">(.*?)</span>', page))
     out["head"] = txt(one(r'<div class="cpbus-sect">\s*<h2>.*?</h2>\s*<span>(.*?)</span>', page))
+    out["start"] = txt(one(r'<span class="cpbus-fixed">(.*?)</span>', page))
+    if not out["start"]:  # 확정 전(예정) 날은 모양이 다름 → 작업시작 줄 글에서 시각만
+        row = one(r'<span class="cpbus-clabel">작업시작</span>(.*?)</div>', page)
+        row = re.sub(r'<span class="cpbus-state">.*?</span>\s*</span>', '', row, flags=re.S)
+        out["start"] = one(r'(\d{1,2}:\d{2})', txt(row)) or one(r'작업시작\s*(\d{1,2}:\d{2})', out.get("head", "") or "")
+    out["start_state"] = txt(one(r'<span class="cpbus-state">(.*?)</span>', page))
     # 공지
     nots = []
     for blk in re.findall(r'<li>\s*<button type="button" class="cpbus-nrow(.*?)</button>\s*</li>', one(r'<ul class="cpbus-nlist">(.*?)</ul>', page), re.S):
