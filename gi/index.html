@@ -505,9 +505,27 @@ async function engProbe(){ENG.on=false;const w=engWant();if(!w||!ME||!ME.admin)r
   ENG.live=w==='live';ENG.on=true;
   if(!ENG.live){let g=null;try{g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/'],p_have:{}})}catch(e){}   // 연습 자리에 전에 쓴 것 이어받기(엔진 기억: 첫 총대수 등)
     if(g&&g.ok)for(const k in g.docs){const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}}
-  engBar();return true}
+  try{window.__giWT(window)}catch(e){}engBar();return true}
 window.__engW=function(pp,o){if(!ENG.on)return Promise.resolve();ENG.own[pp]=1;if(o==null)delete LIVE.db[pp];else LIVE.db[pp]=o;ENG.q[pp]=o==null?null:o;
   clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,1500);return Promise.resolve()};
+/* Gi 엔진: 관제앱이 claude.ai 연결로 하던 구글 시트·Claude 호출을 서버 길로(12-05 마스터 「다 Gi가 맡게」). 주소·열쇠는 서버가 마스터 계정에만 줌 */
+const BRG={c:null,at:0};
+async function brgCfg(){if(BRG.c&&Date.now()-BRG.at<6e5)return BRG.c;let j=null;try{j=await rpc('rv_gi_sheet',{p_token:TOK})}catch(e){}if(!j||!j.ok)throw brgErr(j&&j.err==='role'?'not_granted':'server_not_connected');BRG.c=j;BRG.at=Date.now();return j}
+function brgErr(c,m){const e=new Error(m||c);e.code=c;return e}
+window.__giSheet=async function(tool,args){if(!ENG.on)throw brgErr('not_granted');const c=await brgCfg();if(!c.url||!c.key)throw brgErr('server_not_connected');
+  let r;try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,tool,args}),redirect:'follow'})}catch(e){throw brgErr('timeout','시트 다리 연결 안 됨')}
+  let j=null;try{j=await r.json()}catch(e){}if(!j)throw brgErr('http_'+r.status);if(!j.ok){if(j.code==='key'){BRG.c=null}throw brgErr(j.code==='key'?'needs_reauth':j.code||'err',j.msg)}ENG.shAt=Date.now();return{payload:j.payload}};
+window.__giFire=async function(trig,text){if(!ENG.on||!ENG.live)throw brgErr('not_granted');let j=null;try{j=await rpc('rv_gi_fire',{p_token:TOK,p_trig:String(trig||''),p_text:String(text||'')})}catch(e){}
+  if(!j||!j.ok)throw brgErr(j&&j.err||'timeout');for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,1000));let s=null;try{s=await rpc('rv_gi_fire_st',{p_token:TOK,p_id:j.id})}catch(e){}
+    if(s&&s.ok&&!s.wait){if(s.status>=200&&s.status<300)return{payload:{ok:true}};throw brgErr(s.status===429?'rate_limited':s.status===401||s.status===403?'needs_reauth':'http_'+(s.status||0),s.err||s.body)}}throw brgErr('timeout')};
+/* 엔진 탭이 뒤에 가도 안 멈추게: 크롬은 뒤 탭의 타이머를 1분에 한 번으로 묶는다(12-05 19:08~19:30 엔진 멈춤). 뒤에 있을 때 거는 타이머는 Worker 시계로 돌린다 */
+window.__giWT=function(W){try{if(W.__wt)return;const src='var T={};onmessage=function(e){var d=e.data;if(d.c){clearTimeout(T[d.i]);clearInterval(T[d.i]);delete T[d.i];return}T[d.i]=(d.r?setInterval:setTimeout)(function(){postMessage(d.i)},d.t)}';
+  const wk=new W.Worker(W.URL.createObjectURL(new W.Blob([src],{type:'text/javascript'})));const cb={};let n=9e8;const oST=W.setTimeout,oSI=W.setInterval,oCT=W.clearTimeout,oCI=W.clearInterval,D=W.document;
+  wk.onmessage=e=>{const c=cb[e.data];if(!c)return;if(!c.r)delete cb[e.data];try{typeof c.f==='function'?c.f.apply(W,c.a):(0,W.eval)(String(c.f))}catch(x){oST.call(W,()=>{throw x},0)}};
+  const mk=r=>function(f,t){if(!D.hidden)return(r?oSI:oST).apply(W,arguments);const i=++n;cb[i]={f,a:[].slice.call(arguments,2),r};wk.postMessage({i,t:Math.max(0,+t||0),r});return i};
+  const cl=o=>function(i){if(cb[i]){delete cb[i];wk.postMessage({i,c:1});return}return o.call(W,i)};
+  W.setTimeout=mk(0);W.setInterval=mk(1);W.clearTimeout=cl(oCT);W.clearInterval=cl(oCI);W.__wt=1;
+  try{W.navigator.locks&&W.navigator.locks.request('gi-engine-'+Math.random(),()=>new Promise(()=>{}))}catch(e){}}catch(e){}};
 async function engFlush(){if(ENG.busy){clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,1000);return}const ks=Object.keys(ENG.q);if(!ks.length)return;ENG.busy=true;
   try{let part={},sz=0;const send=async()=>{if(!Object.keys(part).length)return;let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:part})}catch(e){}
       if(!j||!j.ok){for(const k in part){const pp=ENG.live?k:k.slice(4);if(!(pp in ENG.q))ENG.q[pp]=part[k]}ENG.err=j&&j.err||'net';clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,10000)}
@@ -522,7 +540,10 @@ setInterval(()=>{ENG.on&&engBar()},15000);
 window.addEventListener('message',e=>{try{const m=e.data;if(!ENG.on||!m||typeof m.cjx!=='string'||m.cjx.indexOf('cjx-')!==0)return;const w=$('liveF')&&$('liveF').contentWindow;if(!w||e.source===w)return;w.postMessage(m,'*')}catch(x){}});
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
 /* Gi 엔진: 쓰기를 서버로(P.__engW), 모니터링 스크립트 함수(CJX_*)는 바깥 창 것을 씀. 연습 중엔 내보내는 함수는 빈 함수 */
-var E=function(){return !!(P.__ENG&&P.__ENG.on)};function ew(pp,o){return P.__engW(pp,o==null?null:JSON.parse(JSON.stringify(o))).then(function(){try{window.__giPush&&window.__giPush([pp])}catch(e){}})}
+var E=function(){return !!(P.__ENG&&P.__ENG.on)};function ew(pp,o){if(pp==='private/lsx'&&!P.__ENG.live)return Promise.resolve();return P.__engW(pp,o==null?null:JSON.parse(JSON.stringify(o))).then(function(){try{window.__giPush&&window.__giPush([pp])}catch(e){}})}
+if(E()){try{P.__giWT&&P.__giWT(window)}catch(e){}
+/* 관제앱 기기 안 기억 이어받기: 관제앱(PC 탭)이 1분마다 private/lsx 로 보낸 localStorage·sessionStorage 를 엔진 화면에 넣는다. 연습 = 켤 때마다 관제앱 것, 실전 = 관제앱이 보낸 더 새 것만 */
+try{var LX=G()['private/lsx'],lv=!!P.__ENG.live,st0=+localStorage.getItem('gi_lsx_at')||0;if(LX&&LX.ls&&typeof LX.ls==='object'&&(!lv||(LX.src==='app'&&(+LX.at||0)>st0))){for(var lk in LX.ls)if(typeof LX.ls[lk]==='string'&&!/^gi_/.test(lk))localStorage.setItem(lk,LX.ls[lk]);if(LX.ss&&typeof LX.ss==='object')for(var sk in LX.ss)if(typeof LX.ss[sk]==='string')sessionStorage.setItem(sk,LX.ss[sk]);localStorage.setItem('gi_lsx_at',String(+LX.at||0));P.__ENG.lsx=+LX.at||0}}catch(e){}}
 if(E()){var CJIN={FEED:1,BF:1,BF2:1,TRKR:1};['FEED','MON','PLAN','HEALTH','FIXACK','HEAL','PIPE','RELOAD','CMD','BF','BF2','BFACK','TRK','TRKR'].forEach(function(n){var k='CJX_'+n,loc;try{Object.defineProperty(window,k,{configurable:true,get:function(){if(loc)return loc;var f;try{f=P[k]}catch(e){}if(typeof f!=='function')return undefined;if(!P.__ENG.live&&!CJIN[n])return function(){return null};return function(){return f.apply(P,arguments)}},set:function(v){loc=v}})}catch(e){}})}
 try{document.documentElement.classList.add('gigsb')}catch(e){}
 /* 바깥 주소 링크를 화면 안에서 열면 관제 화면이 사라진다 → 새 창으로 */
@@ -548,6 +569,13 @@ function giB64(bl){return new Promise(function(r){var f=new FileReader();f.onloa
 function giSave(name,bl,share){if(P.__giSave)return giB64(bl).then(function(d){if(!d)throw new Error('read');P.__giSave(name,bl.type||'image/png',d,!!share)}).catch(function(e){try{P.__giErr&&P.__giErr('저장·공유',String(e&&e.message||e)+' · '+Math.round((bl&&bl.size||0)/1024)+'KB')}catch(x){}throw e});
  var u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},3000);return Promise.resolve()}
 var fls={read:function(p){var ps=String(p&&p.path||p||''),vm=/^archive[/]vault[/]([^/]+)[.]json$/.exec(ps);if(vm&&P.__giVault)return P.__giVault(vm[1]).then(function(b){return{bytes:b}});var m=/^archive[/]bundle[/](cnrows)[.]json[.]gz$/.exec(ps);if(!m||!P.__giFile)return Promise.reject(new Error('files'));return P.__giFile(m[1]).then(function(b){return{bytes:b}})}};
+/* Gi 엔진: 관제앱 mcp(구글 시트·Claude 호출) → Gi 서버 길. 연습 땐 시트 읽기만 진짜, 시트 쓰기·Claude 호출은 한 척(진짜는 관제앱이 함) */
+function ecd(c){var e=new Error(c);e.code=c;return e}
+var mcpE={callTool:function(srv,tool,args){tool=String(tool||'');var lv=!!(P.__ENG&&P.__ENG.live);
+ if(tool==='fire_trigger'){if(!lv)return Promise.resolve({payload:{ok:true,practice:true}});return P.__giFire?P.__giFire(args&&args.trigger_id,args&&args.text):Promise.reject(ecd('server_not_connected'))}
+ if(!/^(get_values|update_values|update_spreadsheet)$/.test(tool))return Promise.reject(ecd('not_granted'));
+ if(tool!=='get_values'&&!lv)return Promise.resolve({payload:{status:'practice'}});
+ return P.__giSheet?P.__giSheet(tool,JSON.parse(JSON.stringify(args||{}))):Promise.reject(ecd('server_not_connected'))}};
 var dls={save:function(o){var d=o&&o.data;return giSave(o&&o.filename||'Gi.png',d instanceof Blob?d:new Blob([d]),false)}};
 if(P.__giSave&&!navigator.share){try{navigator.share=function(o){var f=o&&o.files&&o.files[0];if(f)return giSave(f.name,f,true);if(o&&(o.text||o.url)&&P.__giShareTxt){P.__giShareTxt([o.title,o.text,o.url].filter(Boolean).join(' '));return Promise.resolve()}return Promise.reject(new Error('share'))};navigator.canShare=function(){return true}}catch(e){}}
 try{var _op=window.open;window.open=function(u){try{u=String(u||'');
@@ -555,7 +583,7 @@ try{var _op=window.open;window.open=function(u){try{u=String(u||'');
  if(/^tel:/i.test(u)){if(P.__giTel){P.__giTel(u.slice(4));return{}}return null}
  if(/^https?:/i.test(u))return P.open(u,'_blank');
  return null}catch(e){return null}}}catch(e){}
-window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:s==='downloads'?dls:s==='files'?fls:null)}};
+window.claude={use:function(s){return Promise.resolve(s==='db'?db:s==='user'?user:s==='downloads'?dls:s==='files'?fls:s==='mcp'&&E()?mcpE:null)}};
 window.__giPush=function(ch){subs.slice().forEach(function(s){var hit=ch.some(function(k){return s.d?k===s.c+'/'+s.d:k.indexOf(s.c+'/')===0&&k.slice(s.c.length+1).indexOf('/')<0});if(!hit)return;try{s.f(s.d?sd(s.c,s.d):qs(s.c,s.w))}catch(e){}})};
 var n=0,t=setInterval(function(){if(window.gateOpen){try{window.gateOpen()}catch(e){}clearInterval(t)}else if(++n>200)clearInterval(t)},50);
 setInterval(function(){try{var v=document.getElementById('camv');if(!v||document.getElementById('giTorch'))return;var tr=v.srcObject&&v.srcObject.getVideoTracks()[0];if(!tr||!tr.getCapabilities||!tr.getCapabilities().torch)return;var b=document.createElement('button');b.id='giTorch';b.type='button';b.textContent='플래시 켜기';b.onclick=function(){var on=b.dataset.on!=='1';tr.applyConstraints({advanced:[{torch:on}]}).then(function(){b.dataset.on=on?'1':'0';b.textContent=on?'플래시 끄기':'플래시 켜기'}).catch(function(){})};v.parentNode.appendChild(b)}catch(e){}},1000);
