@@ -1,0 +1,33 @@
+name: bus
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bus.yml','tools/bus_parse.py']
+permissions:
+  contents: write
+concurrency: { group: bus, cancel-in-progress: false }
+jobs:
+  bus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: fetch
+        run: |
+          mkdir -p gi/bus
+          curl -sSL -m 30 -A "Mozilla/5.0 (Linux; Android 14) GiBus" https://cplogis.co.kr/bus -o /tmp/bus.html -w '%{http_code}\n' | tee /tmp/code
+          ls -l /tmp/bus.html
+      - name: parse
+        run: |
+          if [ -f tools/bus_parse.py ]; then python3 -I tools/bus_parse.py /tmp/bus.html gi/bus; else cp /tmp/bus.html gi/bus/raw.html; fi
+      - name: commit
+        run: |
+          git config user.name "gi-bus-bot"; git config user.email "gi-bus-bot@users.noreply.github.com"
+          git add gi/bus
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Gi: 통근버스 자동 갱신"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
