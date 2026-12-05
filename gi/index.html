@@ -539,9 +539,18 @@ const ENG={on:false,live:false,q:{},own:{},tm:0,busy:false,n:0,bad:0,err:'',at:0
 (function(){try{const u=new URLSearchParams(location.search).get('eng');if(u==='1'||u==='live')localStorage.setItem('gi_eng',u);else if(u==='0')localStorage.removeItem('gi_eng')}catch(e){}})();
 function engWant(){try{return localStorage.getItem('gi_eng')||''}catch(e){return''}}
 const engKey=pp=>(ENG.live?'':'eng/')+pp;
-async function engProbe(){ENG.on=false;const w=engWant();if(!w||!ME||!ME.admin)return false;
+/* 한 기기(같은 크롬)에 엔진 하나(12-06 모니터링 방): gi_eng 은 기기 기억이라 업무 창 Gi 탭도 엔진이 됐다 → 탭 자물쇠. 모니터링이 연 탭(cjxmon=1 · sessionStorage cjx-gieng-mon)이 우선, 나머지 탭은 보기만 */
+const ENGL={id:Math.random().toString(36).slice(2,10),tm:0};
+function engMon(){try{if(new URLSearchParams(location.search).get('cjxmon')==='1')sessionStorage.setItem('cjx-gieng-mon','1');return sessionStorage.getItem('cjx-gieng-mon')==='1'}catch(e){return false}}
+function engLk(){try{return JSON.parse(localStorage.getItem('gi_eng_lock')||'null')}catch(e){return null}}
+function engMine(){const l=engLk(),m=engMon();if(!l||l.id===ENGL.id||Date.now()-(+l.at||0)>25000)return true;return m&&!l.mon}
+function engHold(){const put=()=>{try{localStorage.setItem('gi_eng_lock',JSON.stringify({id:ENGL.id,at:Date.now(),mon:engMon()}))}catch(e){}};put();clearInterval(ENGL.tm);
+  ENGL.tm=setInterval(()=>{const l=engLk();if(l&&l.id!==ENGL.id&&Date.now()-(+l.at||0)<25000&&(l.mon||!engMon())){clearInterval(ENGL.tm);ENG.on=false;try{engFlush()}catch(e){}setTimeout(()=>location.reload(),1500);return}put()},8000);
+  addEventListener('pagehide',()=>{try{const l=engLk();l&&l.id===ENGL.id&&localStorage.removeItem('gi_eng_lock')}catch(e){}})}
+function engWait(){if(ENGL.tm)return;ENGL.tm=setInterval(()=>{if(engMine()){clearInterval(ENGL.tm);ENGL.tm=0;location.reload()}},15000)}
+async function engProbe(){ENG.on=false;const w=engWant();if(!w||!ME||!ME.admin)return false;if(!engMine()){ENG.err='other';engWait();return false}
   let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:{}})}catch(e){}if(!j||!j.ok){ENG.err=j&&j.err||'nofn';return false}
-  ENG.live=w==='live';ENG.on=true;
+  if(!engMine()){ENG.err='other';engWait();return false}ENG.live=w==='live';ENG.on=true;engHold();
   if(!ENG.live){let g=null;try{g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/'],p_have:{}})}catch(e){}   // 연습 자리에 전에 쓴 것 이어받기(엔진 기억: 첫 총대수 등)
     if(g&&g.ok)for(const k in g.docs){const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}}
   try{window.__giWT(window)}catch(e){}engBar();engSelfUp();return true}
