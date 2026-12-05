@@ -63,7 +63,7 @@ input:focus,select:focus{border-color:var(--blue)}
 #toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:99px;z-index:9;max-width:90vw;display:none}
 #vLive{position:fixed;left:0;right:0;top:0;bottom:calc(54px + env(safe-area-inset-bottom));z-index:4;background:#fff}
 #vLive:not([hidden]){display:flex;flex-direction:column}#vLive iframe{border:0;width:100%;flex:1 1 auto;min-height:0;display:block}
-#lvBar{flex:none;order:-1;background:#FDECEA;color:#B42318;font-weight:800;font-size:13px;padding:7px 12px;text-align:center;word-break:keep-all}
+#lvBar{flex:none;order:-1;background:#FDECEA;color:#B42318;font-weight:800;font-size:13px;padding:5px 12px;text-align:center;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lvMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-weight:700;font-size:15px;color:var(--navy);background:#fff;word-break:keep-all}
 #lvMsg .giLd{width:200px;height:200px;margin-bottom:4px}
 .giLd{position:relative;width:200px;height:200px;margin:0 auto;animation:giLdIn .6s ease-out both,giLdF 3.6s ease-in-out .6s infinite}.giLd img{display:block;position:absolute;border:0}.giLd .b{inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 71%);mask-image:radial-gradient(circle,#000 60%,transparent 71%)}.giLd .r,.giLd .k{left:41.016%;top:42.578%;width:19.531%;height:19.531%;animation:giLdC 3.6s linear infinite}.giLd .k{animation-name:giLdK}@keyframes giLdIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}@keyframes giLdF{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}@keyframes giLdK{0%,16%{opacity:1}40%,94%{opacity:0}100%{opacity:1}}@keyframes giLdC{0%,50%{opacity:1}76%,94%{opacity:0}100%{opacity:1}}.giLd .f{inset:0;width:100%;height:100%;opacity:0;-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 71%);mask-image:radial-gradient(circle,#000 60%,transparent 71%);animation:giCy 4.5s linear infinite}.giLd .f0{animation-delay:0.0s}.giLd .f1{animation-delay:0.5s}.giLd .f2{animation-delay:1.0s}.giLd .f3{animation-delay:1.5s}.giLd .f4{animation-delay:2.0s}.giLd .f5{animation-delay:2.5s}.giLd .f6{animation-delay:3.0s}.giLd .f7{animation-delay:3.5s}.giLd .f8{animation-delay:4.0s}@keyframes giCy{0%{opacity:0}5.56%{opacity:1}11.11%{opacity:1}16.67%{opacity:0}100%{opacity:0}}
@@ -575,7 +575,7 @@ if(P.GiNative&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){(fun
     catch(x){msg.textContent='사진을 넘기지 못했습니다';b.disabled=false;try{P.__giErr&&P.__giErr('촬영',String(x&&x.message||x))}catch(y){}}},'image/jpeg',0.92)})}
  document.addEventListener('click',function(e){var t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||!t.hasAttribute('capture')||t.dataset.giNat)return;e.preventDefault();e.stopPropagation();shot(t)},true)})()}
 // 음성 입력(27가지 중 18번): 글자 칸을 누르면 오른쪽 위에 마이크 단추가 뜨고, 말한 글자가 그 칸에 들어간다. Gi 앱(APK)에서만.
-if(P.__giListen&&P.__giMicOK&&P.__giMicOK()){(function(){var cur=null,mb=null,ht=0;
+/*12-05 마스터 「마이크 눌러도 반응 없음」 → 단추 숨김(폰 키보드의 마이크 단추로 말하면 됨)*/if(false&&P.__giListen&&P.__giMicOK&&P.__giMicOK()){(function(){var cur=null,mb=null,ht=0;
  function ok(t){return t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'&&/^(text|search|tel|)$/.test(t.getAttribute('type')||''))&&!t.readOnly&&!t.disabled}
  function put(txt){if(!cur||!txt)return;var pr=cur.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,d=Object.getOwnPropertyDescriptor(pr,'value'),v=cur.tagName==='TEXTAREA'&&cur.value?cur.value+' '+txt:txt;d.set.call(cur,v);cur.dispatchEvent(new Event('input',{bubbles:true}));cur.dispatchEvent(new Event('change',{bubbles:true}));try{cur.focus()}catch(e){}}
  function show(){if(!mb){mb=document.createElement('button');mb.id='giMic';mb.type='button';mb.setAttribute('aria-label','말로 넣기');mb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -601,7 +601,7 @@ function offSkip(k){return OFF_SKIP.includes(k)||!!MIR.got[k]||k.indexOf('privat
 /* 빠른 열기: 폰에 남은 지난 자료(하루 안)를 먼저 깔고, 서버에서는 바뀐 문서만 받는다 */
 async function cacheLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return 0;for(const k in c.db){LIVE.db[k]=c.db[k];if(c.have&&c.have[k])LIVE.have[k]=c.have[k]}LIVE.key=c.key;return c.at}
 async function offLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return false;for(const k in c.db)LIVE.db[k]=c.db[k];LIVE.have={};LIVE.key=c.key;OFF.on=true;OFF.at=c.at;return true}
-function offBar(){const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=false;b.textContent='통신이 끊겼습니다 · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'에 받은 마지막 화면입니다'}
+function offBar(){const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=false;b.textContent='통신 끊김 · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' 화면'}
 function offForget(){store.del('gi_me');kvClear()}
 /* 모니터링 PC 가 10분 넘게 조용하면 폰 입력은 받아 줄 곳이 없다(서버 대기 줄은 10분 지나면 버려짐) → 보내지 않고 바로 알린다 */
 function monDead(){return !!LIVE.dead}
@@ -611,7 +611,7 @@ function outGet(){try{return JSON.parse(localStorage.getItem(OUTB.k)||'[]')||[]}
 function outPut(a){try{localStorage.setItem(OUTB.k,JSON.stringify(a))}catch(e){}}
 function outAdd(kind,body,key){const a=outGet().filter(x=>!(key&&x.key===key));a.push({kind,body,key:key||'',at:Date.now()});outPut(a.slice(-200));outBadge();
   toast('PC가 꺼져 있어 이 폰에 저장했습니다 · PC가 켜지면 관제앱에 들어갑니다 (대기 '+outGet().length+'건)')}
-function outBadge(){const n=outGet().length,b=$('lvBar');if(b&&!b.hidden&&n)b.textContent=b.textContent.replace(/ · 폰에 대기 \d+건$/,'')+' · 폰에 대기 '+n+'건'}
+function outBadge(){const n=outGet().length,b=$('lvBar');if(b&&!b.hidden&&n)b.textContent=b.textContent.replace(/ · (폰에 )?대기 \d+건$/,'')+' · 대기 '+n+'건'}
 async function outFlush(){if(OUTB.busy||LIVE.dead||!TOK)return;let a=outGet();if(!a.length)return;OUTB.busy=true;let sent=0;
   try{a=a.filter(x=>Date.now()-x.at<12*3600e3);while(a.length){const x=a[0];let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:x.kind,p_body:x.body})}catch(e){}
       if(!j)break;if(j.ok||j.err==='form'||j.err==='kind'||j.err==='role')a.shift();if(j.ok)sent++;else if(j.err==='busy'||j.err==='login')break}}
@@ -622,7 +622,7 @@ async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&LIVE.akey)&&!(PRV.docs&&PRV.docs[k])&&!MIR.got[k]&&!(ENG.on&&ENG.own[k])){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
   inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];const gk=LIVE.db['people/~gk'];LIVE.akey=ME&&ME.admin?(j.admkey||gk&&gk.k||hw&&hw._gk||LIVE.akey||''):''}mirRe(ch);if(LIVE.akey)await admFill(ch);if(LIVE.key)await provFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);outBadge();outFlush();try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
-  const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
+  const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10)b.textContent='연동 끊김 '+(m>=120?Math.floor(m/60)+'시간':m+'분')/*12-05 마스터: 짧게 한 줄*/}
 // Gi 화면(index.html) 자체가 옛 것이면 새로 받는다: 폰이 화면 파일을 10분쯤 붙들고 있어서, 관제앱 새 묶음과 옛 Gi 화면이 섞이면 새 단추(공유 등)가 안 먹는다(마스터 12-04).
 async function pageFresh(){try{if(OFF.on||!navigator.onLine)return;const u=location.pathname;const [a,b]=await Promise.all([fetch(location.href,{cache:'force-cache'}).then(r=>r.ok?r.text():''),fetch(u+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')]);
   if(!a||!b||a===b||b.indexOf('id="liveF"')<0)return;let n=0;try{n=+sessionStorage.getItem('gi_pf')||0}catch(e){}if(n>=2)return;try{sessionStorage.setItem('gi_pf',String(n+1))}catch(e){}
