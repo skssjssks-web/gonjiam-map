@@ -716,7 +716,12 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
 function frameTouch(){try{const w=$('liveF').contentWindow;return !!(w&&w.__gjBusy&&w.__gjBusy())}catch(e){return false}}
 function frameBusy(){try{const d=$('liveF').contentDocument,a=d.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return true;
   return !!d.querySelector('#giCam,#g15m,#capvw,#rgpop,.sheet:not([hidden]),dialog[open]')}catch(e){return false}}
-async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible'||Date.now()-LIVE.last<18000)return;LIVE.busy=true;
+/* 12-05 마스터 「더 빠르고 신속하게」: 3초마다 서버에 「바뀐 게 있나」(rv_gi_ver, 숫자 하나)만 묻고 바뀌었을 때만 받는다. 서버에 그 함수가 아직 없으면 예전처럼 18초마다. */
+const VER={v:-1,fail:0,off:0,busy:0};
+async function verChanged(){if(VER.off&&Date.now()-VER.off<600000)return null;if(VER.busy)return false;VER.busy=1;let j=null;try{j=await rpc('rv_gi_ver',{p_token:TOK})}catch(e){}finally{VER.busy=0}
+  if(!j||!j.ok){if(++VER.fail>=3){VER.off=Date.now();VER.fail=0}return null}VER.fail=0;VER.off=0;const c=(j.v+':'+j.n)!==VER.v;VER.v=j.v+':'+j.n;return c}
+async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible')return;
+  const age=Date.now()-LIVE.last;if(age<3000)return;const vc=age<60000?await verChanged():null;if(vc===false||(vc===null&&age<18000))return;if(LIVE.busy)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){let lost=false;try{const w=$('liveF').contentWindow;if(!w||typeof w.__giPush!=='function')lost=true;else if(s.ch.length)w.__giPush(s.ch)}catch(x){lost=true}
       /* 관제 화면이 다른 곳으로 넘어가 버렸으면(바깥 주소 열림 등) 다시 띄운다 */
       if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
@@ -724,7 +729,7 @@ async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.vi
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MIR.got={};MIR.x={};for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
-setInterval(liveTick,10000);document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
+setInterval(liveTick,3000);document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
 
 // ── 폰 기능 (APK 안에서만 GiNative 가 있음) ──
