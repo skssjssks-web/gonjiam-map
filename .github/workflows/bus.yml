@@ -23,7 +23,7 @@ jobs:
           ls -l /tmp/bus.html
       - name: parse
         run: |
-          if [ -f tools/bus_parse.py ]; then python3 -I tools/bus_parse.py /tmp/bus.html gi/bus; else cp /tmp/bus.html gi/bus/raw.html; fi
+          rm -f gi/bus/raw.html; if [ -f tools/bus_parse.py ]; then python3 -I tools/bus_parse.py /tmp/bus.html gi/bus || echo "🔴 통근버스 읽기 실패"; else cp /tmp/bus.html gi/bus/raw.html; fi
       - name: commit
         run: |
           git config user.name "gi-bus-bot"; git config user.email "gi-bus-bot@users.noreply.github.com"
