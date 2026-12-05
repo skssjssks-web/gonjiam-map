@@ -206,12 +206,13 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",ini
 /* Gi 조건 입력(마스터 12-05 「Gi 실시간 조건입력 핸드폰으로 조작이 안 돼」): 마스터 계정 + 서버 길(rv_gi_wq_put 'plan')이 있을 때만 켠다.
    관제앱이 「사람이 조건을 바꿨다」고 판단할 때 부르는 plsPush 에 끼운 고리(__giPlsHook)로, 마지막으로 받은 서버 조건(cur/plan)과 다른 칸만 서버에 보낸다.
    초기화는 사람이 누른 것만(14시 자동 초기화 ZD_BUSY 는 이 폰만). 받는 쪽은 모니터링 PC → 관제앱 db private/plan → PC 관제앱이 cur/plan 으로 다시 내보냄. */
-(function(){var P=parent;function on(){try{return !!(P.__GIADM&&P.__GIWP&&window.__giPL)}catch(e){return false}}
+(function(){var P=parent;function on(){try{return !!(P.__GIADM&&P.__GIWP&&window.__giPL&&!(P.__ENG&&P.__ENG.on))}catch(e){return false}}
 var KS=["z","N","M","mu","kon","plt","ich","E","pvIn","pvTxt","txIn","txD","wd","t","hub","dc","dcN","dcSel","st","pex","padd","ex","dec","ovr","decSig","tr","vt","cl","fl","from"],act=0,tm=0,last="";
 ["pointerdown","click","input","change","keydown"].forEach(function(k){document.addEventListener(k,function(e){if(e.isTrusted)act=Date.now()},true)});
 function cls(){try{document.documentElement.classList.toggle("giwp",on());document.documentElement.classList.toggle("giadm",!!(P.__GIADM&&P.__GIAW))}catch(e){}}cls();setInterval(cls,2000);
-function base(){try{return JSON.parse(window.__giPL.S.pubD||"{}")||{}}catch(e){return{}}}
-function diff(){var b=base(),s;try{s=JSON.parse(window.__giPL.snap())}catch(e){return null}var o={},n=0;KS.forEach(function(k){if(JSON.stringify(s[k])!==JSON.stringify(b[k])){o[k]=void 0===s[k]?null:s[k];n++}});return n?o:null}
+/* 기준 = 서버가 받은 PC 조건(cur/plan). 없거나 이 화면이 그 조건을 아직 안 받았으면(관제앱 S.pubD 다름) 보내지 않음 — 12-06 02:34 엔진 탭의 옛 조건(금)이 통째로 실린 사고 */
+function base(){try{var c=(P.__GI_DB||{})["cur/plan"];if(!c||typeof c.d!=="string")return null;if(!window.__giPL.S.pubD)return null;return JSON.parse(c.d)||null}catch(e){return null}}
+function diff(){var b=base(),s;if(!b)return null;try{s=JSON.parse(window.__giPL.snap())}catch(e){return null}var o={},n=0;KS.forEach(function(k){if(JSON.stringify(s[k])!==JSON.stringify(b[k])){o[k]=void 0===s[k]?null:s[k];n++}});return n?o:null}
 function send(){tm=0;if(!on())return;var d=diff();if(!d)return;var g=JSON.stringify(d);if(g===last)return;last=g;P.__giPlan({k:"set",set:d}).catch(function(){last=""})}
 window.__giPlsHook=function(){try{if(on()&&Date.now()-act<8000){clearTimeout(tm);tm=setTimeout(send,700)}}catch(e){}};
 /* 초기화: true = 관제앱 원래 초기화(이 폰 화면) 계속, false = 멈춤(서버에 못 보냄) */
