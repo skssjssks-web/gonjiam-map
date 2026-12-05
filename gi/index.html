@@ -89,6 +89,7 @@ html[data-gi=dark] .menu button.off{background:#101722;color:var(--sub)}
 html[data-gi=dark] .seg3 button.on,html[data-gi=dark] .tg.on{background:#5CA2FF;color:#0B1118}
 html[data-gi=dark] .gate img{box-shadow:none}
 html[data-gi=dark] #lvMsg .giLd .b{-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 66%);mask-image:radial-gradient(circle,#000 52%,transparent 66%)}
+#giBar{position:fixed;inset:0;z-index:2147483400;background:rgba(11,27,58,.38);display:flex;align-items:flex-end;justify-content:center}#giBar .gb-b{width:100%;max-width:480px;max-height:88vh;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}#giBar .gb-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#giBar .gb-h b{font-size:18px;font-weight:800;color:var(--ink)}#giBar .gb-x{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:18px;font-weight:800}#giBar .gb-s{width:100%}#giBar .gb-res{margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:4px}#giBar .gb-res span{font-size:12.5px;font-weight:700;color:var(--sub)}#giBar .gb-res b{font-size:20px;font-weight:800;word-break:break-all}#giBar .gb-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#giBar .gb-btn .btn{flex:1 1 30%;min-width:0;height:46px;font-size:15px}#giBar .gb-m{margin-top:14px}#giBar .gb-m label{display:block;font-size:14px;font-weight:800;margin-bottom:6px}#giBar .gb-mi{display:flex;gap:8px}#giBar .gb-mi input{flex:1;min-width:0;height:46px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;font-weight:700;color:var(--ink);background:var(--card)}#giBar .gb-mi .btn{height:46px;padding:0 16px;font-size:15px}#giBar .gb-f{margin:12px 0 0;padding:10px;background:#fff;border:1.5px solid var(--line);border-radius:12px;text-align:center}#giBar .gb-f img{display:block;width:100%;height:auto;image-rendering:pixelated}#giBar .gb-f.q img{width:min(220px,70%);margin:0 auto}#giBar .gb-f figcaption{margin-top:6px;font-size:15px;font-weight:800;color:#0B1B3A;word-break:break-all}#giBar #gbS{width:100%;margin-top:10px}#giBar .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
 #giInsS .gis-qr{display:block;width:200px;height:200px;margin:4px auto 12px;border:1px solid #E5E8EB;border-radius:12px;padding:6px;background:#fff}#giInsS .gis-u{font-size:12.5px!important;color:#3182F6!important;word-break:break-all!important}#giInsS{position:fixed;inset:0;z-index:2147483500;background:rgba(11,27,58,.38);display:flex;align-items:center;justify-content:center;padding:16px}#giInsS .gis-b{width:100%;max-width:380px;background:#fff;border-radius:18px;padding:18px 18px 14px;box-shadow:0 12px 32px rgba(11,27,58,.3);color:#0B1B3A}#giInsS b{display:block;font-size:17px;margin-bottom:8px}#giInsS p{margin:0 0 8px;font-size:14.5px;line-height:1.5;font-weight:600;color:#1F2A44;word-break:keep-all}#giInsS .gis-r{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}#giInsS button{height:44px;padding:0 16px;border-radius:12px;border:1px solid #D5DBE3;background:#fff;color:#1B64DA;font:800 15px/1 inherit}#giInsS button.pri{background:#3182F6;border-color:#3182F6;color:#fff}#vBus .busH{display:flex;align-items:center;gap:8px;margin:2px 0 12px}#vBus .busH b{flex:1;text-align:center;font-size:17px;font-weight:800}
 .busNew{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:9px;background:#E5484D;color:#fff;font-size:11px;font-weight:800;vertical-align:2px}
 .busTop{font-size:14px;font-weight:800;color:var(--sub);line-height:1.6}.busTop .k{color:var(--blue)}
@@ -202,6 +203,18 @@ function init(){put();setInterval(put,3000)}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",init):init();
 })();
 }catch(e){try{errLog("v958 폰 앱",e)}catch(x){}}</script>
+<script type="text/plain" id="chipBtnSrc">try{/* v3.0 「Gi 칩」 단추(마스터 12-06 04:21 「Gi 상단에 칩으로 전환하는 버튼」): Gi 폰 앱 안에서만 보임. 누르면 Gi 가 작은 칩이 되어 다른 앱 위에 뜬다 */
+(function(){
+if(window.gjChipBtn)return;window.gjChipBtn=1;
+function P(){try{return parent!==window&&parent.__giChipShow&&parent.__giChipShow()?parent:null}catch(e){return null}}
+function css(){if(document.getElementById("gjchipcss"))return;var st=document.createElement("style");st.id="gjchipcss";
+ st.textContent="html body .top .tr.tb6 #gjChip{background:#fff!important}html body .top .tr.tb6 #gjChip>span{display:none!important}html body .top .tr.tb6 #gjChip svg{width:22px!important;height:22px!important;fill:none!important;stroke:#3182F6!important;stroke-width:2.1!important;stroke-linecap:round;stroke-linejoin:round}";document.head.appendChild(st)}
+function put(){var row=document.querySelector(".top .tr.tb6 .tr1"),th=document.getElementById("thb");if(!row||!th)return;var b=document.getElementById("gjChip");
+ if(!P()){b&&b.remove();return}if(b)return;css();b=document.createElement("button");b.type="button";b.className="rfb";b.id="gjChip";b.title="Gi 칩으로";b.setAttribute("aria-label","Gi 칩으로 바꾸기");
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 12h.01M12 3v3M12 18v3"/></svg><span>칩</span>';
+ b.onclick=function(e){e.preventDefault();var p=P();if(p){try{p.__giChip()}catch(x){}}};
+ row.insertBefore(b,th)}
+put();setInterval(put,2000)})()}catch(e){}</script>
 <script type="text/plain" id="giRcSrc"> /* 12-06 Gi 원격 단추: 사람이 누른 시각(20초 안 것만 PC 관제앱에 부탁) */ (function(){function h(){try{parent.__giHumanAt=Date.now()}catch(e){}}document.addEventListener("pointerdown",h,true);document.addEventListener("keydown",h,true)})(); </script>
 <script type="text/plain" id="planInSrc">
 /* Gi 조건 입력(마스터 12-05 「Gi 실시간 조건입력 핸드폰으로 조작이 안 돼」): 마스터 계정 + 서버 길(rv_gi_wq_put 'plan')이 있을 때만 켠다.
@@ -323,7 +336,9 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
     b.onclick=()=>{if(x.ready&&x.v)navGo(x);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
   const mc=document.querySelector('#vHome .card');if(mc)$('vMe').insertBefore(mc,$('vMe').firstChild);
   setUI();updCheck(false);
-  const qv=new URLSearchParams(location.search).get('v');NAVK=qv==='map'?'map':qv==='me'?'me':'live';view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive')}
+  nv('setAdm',!!j.admin);
+  const qv=new URLSearchParams(location.search).get('v');NAVK=qv==='map'?'map':qv==='me'?'me':'live';view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive');
+  if(qv==='bar')setTimeout(()=>barTool(),500);if(qv==='search')setTimeout(giSearch,400)}
 function meText(){const j=ME;$('wn').textContent=j.name+' ('+j.login+')';$('meT').innerHTML='<b>'+esc(j.name)+'</b><br>'+(j.admin?'아이디 ':'사번 ')+esc(j.login)+'<br>등급 '+(j.admin?'마스터':esc(ROLE[j.role]||'멀티'));$('idB').hidden=!j.admin}
 $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za-z0-9가-힣._-]{2,32}$/.test(n)){e.textContent='글자·숫자 2~32자로 넣어 주세요 (띄어쓰기 안 됨)';return}
   if(n===ME.login){e.textContent='지금 아이디와 같습니다';return}
@@ -718,7 +733,7 @@ async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){if(ENG.on&&ENG.own[k]&&(!ENG.live||k in ENG.q||ENG.busy)){LIVE.have[k]=j.docs[k].at;continue}if(k==='private/hbord')ordOver(j.docs[k].body);if(k==='cur/plan')planOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&LIVE.akey)&&!(PRV.docs&&PRV.docs[k])&&!MIR.got[k]&&!(ENG.on&&ENG.own[k])){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
-  inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];const gk=LIVE.db['people/~gk'];LIVE.akey=ME&&ME.admin?(j.admkey||gk&&gk.k||hw&&hw._gk||LIVE.akey||''):''}mirRe(ch);if(LIVE.akey)await admFill(ch);if(LIVE.key)await provFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);outBadge();outFlush();try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
+  inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];const gk=LIVE.db['people/~gk'];LIVE.akey=ME&&ME.admin?(j.admkey||gk&&gk.k||hw&&hw._gk||LIVE.akey||''):''}mirRe(ch);if(LIVE.akey)await admFill(ch);if(LIVE.key)await provFill(ch);try{v30Have(j.list)}catch(e){}LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);outBadge();outFlush();try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10)b.textContent='연동 끊김 '+(m>=120?Math.floor(m/60)+'시간':m+'분')/*12-05 마스터: 짧게 한 줄*/}
 // Gi 화면(index.html) 자체가 옛 것이면 새로 받는다: 폰이 화면 파일을 10분쯤 붙들고 있어서, 관제앱 새 묶음과 옛 Gi 화면이 섞이면 새 단추(공유 등)가 안 먹는다(마스터 12-04).
@@ -843,6 +858,8 @@ async function liveApp(fast){let info=null,buf=null;
   html=html.split('function plsPush(){PLS.ref&&').join('function plsPush(){try{window.__giPlsHook&&window.__giPlsHook()}catch(e){}PLS.ref&&');
   html=html.split('async function plReset(){const s=SYNC.on&&DBX.canW').join('async function plReset(){if(window.__giRst&&!await window.__giRst(ZD_BUSY))return;const s=SYNC.on&&DBX.canW');
   // 12-06 Gi 원격 단추: 시트 동기화·자료입력 저장/🧞·하차완료 손 입력 → parent.__giRC 가 PC 관제앱에 부탁(true 면 여기서 멈춤). 엔진·일반 계정은 false 라 원래대로.
+  // v3.0 운송장 자동촬영 = 폰 카메라 직접(zxing, 가로·세로 바코드 모두). 폰 앱이 아니면 원래대로. __gjTk = Gi 바코드 도구에서 바로 조회
+  html=html.split('async function tkLive(){if(!liveCamOK())').join('window.__gjTk=function(no){try{TK.q=no;tkPaint();tkAsk(no);return!0}catch(e){return!1}};async function tkLive(){if(parent.__giScanOk&&parent.__giScanOk()){if(TK.cur)return void toast("조회 중이에요 · 잠시 뒤 다시 눌러 주세요");const no=await parent.__giScan("tk");if(!no)return;if(!(/^\\d{12}$/.test(no)||tkOk(no)))return void toast("운송장번호가 아니에요 · "+no);TK.q=no;tkPaint();tkAsk(no);return}if(!liveCamOK())');
   html=html.split('async function cbSheetSync(s,a){').join('async function cbSheetSync(s,a){if(s&&!a&&parent.__giRC&&await parent.__giRC("shsync",{}))return;');
   html=html.split('const kd=IS_K[k],d=IN.d,sg=ivHash(t.trim());b&&(b.disabled=!0,b.textContent="저장 중…");').join('if(parent.__giRC&&await parent.__giRC("insave",{k:k,d:IN.d,t:String(IN[k]||"")}))return;const kd=IS_K[k],d=IN.d,sg=ivHash(t.trim());b&&(b.disabled=!0,b.textContent="저장 중…");');
   html=html.split('async function isGeni(k){IN.sugi=sgJoin();const kd=IS_K[k];').join('async function isGeni(k){IN.sugi=sgJoin();const kd=IS_K[k];if(parent.__giRC&&await parent.__giRC("ingeni",{k:k,d:IN.d,t:String(IN[k]||"")}))return;');
@@ -856,7 +873,7 @@ async function liveApp(fast){let info=null,buf=null;
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f0" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f1" src="'+u('ld/ld1.webp')+'" alt=""><img class="f f2" src="'+u('ld/ld2.webp')+'" alt=""><img class="f f3" src="'+u('ld/ld3.webp')+'" alt=""><img class="f f4" src="'+u('ld/ld4.webp')+'" alt=""><img class="f f5" src="'+u('ld/ld5.webp')+'" alt=""><img class="f f6" src="'+u('ld/ld6.webp')+'" alt=""><img class="f f7" src="'+u('ld/ld7.webp')+'" alt=""><img class="f f8" src="'+u('ld/ld8.webp')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
-  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','instBtnSrc','apkBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
+  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','instBtnSrc','apkBtnSrc','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
@@ -909,7 +926,7 @@ const opt={get:k=>store.get('gi_o_'+k)==='1',set:(k,v)=>store.set('gi_o_'+k,v?'1
 function vcmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0}
 function nfcGot(t){t=String(t||'');const m=/[?&]v=(map|live|me)\b/.exec(t);if(m&&/^(gi:\/\/open|https:\/\/skssjssks-web\.github\.io\/gonjiam-map\/gi)/.test(t)){view(m[1]==='map'?'vMap':m[1]==='me'?'vMe':'vLive');toast('NFC 태그로 열었습니다');return}toast('NFC 태그: '+t.slice(0,40))}
 function bgGet(){try{return JSON.parse(nv('getBg')||'null')}catch(e){return null}}
-function bgSet(o){nv('setBg',!!o.bg,!!o.bubble,!!o.tts);setTimeout(setUI,300)}
+function bgSet(o){nv('setBg',!!o.bg,!!o.bubble,false);setTimeout(setUI,300)}
 function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
   if(!NV){const alone=STANDALONE||INSTALLED;
     box.innerHTML='<h2>앱으로 쓰기</h2>'+(alone?'<p>홈 화면 앱으로 열려 있습니다.</p>':and?'<p>안드로이드는 Gi 앱을 받아 설치하면 전체 화면·알림·공유를 쓸 수 있습니다.</p><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="Gi.apk" download>Gi 앱 받기</a>':ios?'<p>아이폰은 사파리 아래 <b>공유 단추 → 「홈 화면에 추가」</b>를 누르면 앱처럼 열립니다.</p>':'<p>PC 에서는 아래 단추로 앱처럼 설치해 쓸 수 있습니다. 바탕 화면에 Gi 그림이 생깁니다.</p><button class="btn" style="width:100%" onclick="__giInstall()">앱 설치</button>');return}
@@ -917,12 +934,13 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
   box.innerHTML='<h2>앱 설정 <span class="chip">판 '+esc(nv('ver')||'')+'</span></h2>'+
    '<div class="srow"><b>글씨 크기</b><span class="seg3" id="zS">'+[[100,'보통'],[115,'크게'],[130,'아주 크게']].map(x=>'<button data-z="'+x[0]+'" class="'+(z===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</span></div>'+
    '<div class="srow"><b>경보 알림 (소리·진동)</b><button class="tg '+(opt.get('noti')?'on':'')+'" data-o="noti">'+(opt.get('noti')?'켜짐':'꺼짐')+'</button></div>'+
-   '<div class="srow"><b>경보 음성으로 읽기</b><button class="tg '+(opt.get('tts')?'on':'')+'" data-o="tts">'+(opt.get('tts')?'켜짐':'꺼짐')+'</button></div>'+
    '<div class="srow"><b>앱 잠금 (지문·얼굴·패턴)</b><button class="tg '+(lock?'on':'')+'" id="lkB">'+(lock?'켜짐':'꺼짐')+'</button></div>'+
    (()=>{const g=bgGet();if(!g)return '<p class="hint">경보 알림과 음성은 Gi 앱이 켜져 있는 동안 울립니다. 앱이 꺼져도 울리게 하려면 새 판(2.2)을 받아 주세요.</p>';
      return '<div class="srow"><b>앱 꺼져도 경보 받기</b><button class="tg '+(g.bg?'on':'')+'" id="bgB">'+(g.bg?'켜짐':'꺼짐')+'</button></div>'+
-      (g.bg?'<div class="srow"><b>꺼져 있을 때 음성으로 읽기</b><button class="tg '+(g.tts?'on':'')+'" id="bgT">'+(g.tts?'켜짐':'꺼짐')+'</button></div>'+
-       '<div class="srow"><b>떠 있는 동그라미 (경보 숫자)</b><button class="tg '+(g.bubble&&g.overlay?'on':'')+'" id="bgO">'+(g.bubble&&g.overlay?'켜짐':'꺼짐')+'</button></div>'+
+      (typeof NV.chip==='function'?'<div class="srow"><b>Gi 칩 (다른 앱 위 작은 칩)</b><button class="tg '+(g.chip&&g.overlay?'on':'')+'" id="chB">'+(g.chip&&g.overlay?'켜짐':'꺼짐')+'</button></div><p class="hint" style="margin:4px 0 8px">칩을 누르면 Gi 로 바로 들어옵니다. 끌어서 옮기고, 꾹 누르면 꺼집니다. 관제판 위쪽 칩 단추로도 바꿉니다.</p>':'')+
+      (typeof NV.setUrgent==='function'?'<p class="hint" style="margin:4px 0 8px">🔔 긴급하차: 관제판 차량 줄의 「알림」을 켠 차는 Gi 를 닫아도 입고되면 푸시·진동·빨간 띠로 알립니다(소리 내어 읽지 않음). 빨간 띠는 「다른 앱 위에 표시」를 허용해야 보입니다.</p>':'')+
+      (typeof NV.pinWidget==='function'?'<div class="srow col"><b>홈 화면 위젯 놓기</b><span class="seg3" id="wpS"><button data-p="board">관제판</button><button data-p="unl">하차 진행</button><button data-p="ban">반별 배차표</button></span></div>':'')+
+      (g.bg?'<div class="srow"><b>떠 있는 동그라미 (경보 숫자)</b><button class="tg '+(g.bubble&&g.overlay?'on':'')+'" id="bgO">'+(g.bubble&&g.overlay?'켜짐':'꺼짐')+'</button></div>'+
        (g.battery?'':'<div class="srow"><b>배터리 절약에서 빼기 (끊기지 않게)</b><button class="tg" id="bgP">설정</button></div>')+
        (typeof NV.getAlertOpt==='function'?(()=>{const o=String(nv('getAlertOpt')||'||').split('|'),ar=(()=>{try{return JSON.parse(nv('getArrive'))}catch(e){return {}}})();
          return '<div class="srow col"><b>조용한 시간 (이 시간엔 안 울림)</b><span class="qt"><input type="time" id="qS" value="'+esc(o[0]||'')+'" aria-label="시작"><i>~</i><input type="time" id="qE" value="'+esc(o[1]||'')+'" aria-label="끝"></span></div>'+
@@ -932,13 +950,14 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
           '<div class="srow"><b>점소 도착 알림</b><button class="tg '+(ar.on&&ar.fine?'on':'')+'" id="arB">'+(ar.on&&ar.fine?'켜짐':'꺼짐')+'</button></div>'+
           (ar.on&&ar.fine&&!ar.always?'<div class="srow"><b>화면을 꺼도 도착 알림 (위치 항상 허용)</b><button class="tg" id="arA">설정</button></div>':'')})():''):'')+
       '<p class="hint">「앱 꺼져도 경보」를 켜면 1분마다 경보만 확인합니다. 알림 줄에 「Gi 관제」가 늘 떠 있고, 홈 화면 위젯도 같이 바뀝니다. 점소 도착 알림의 위치는 폰 안에서만 쓰고 어디에도 보내지 않습니다.</p>'})()+
-   '<div class="grid2"><button class="btn sm ghost" id="tN">알림·음성 시험</button><button class="btn sm ghost" id="tC">화면 찍어 공유</button><button class="btn sm ghost" id="tP">지금 화면 인쇄</button><button class="btn sm ghost" id="tU">새 판 확인</button></div>';
+   '<div class="grid2"><button class="btn sm ghost" id="tN">알림 시험</button><button class="btn sm ghost" id="tC">화면 찍어 공유</button><button class="btn sm ghost" id="tP">지금 화면 인쇄</button><button class="btn sm ghost" id="tU">새 판 확인</button></div>';
   if($('wkS'))$('wkS').onclick=e=>{const b=e.target.closest('button[data-w]');if(!b)return;nv('setWidgetSkin',+b.dataset.w);setTimeout(setUI,150)};
   $('zS').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;nv('setZoom',+b.dataset.z);setTimeout(setUI,150)};
   box.querySelectorAll('.tg[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o,v=!opt.get(k);opt.set(k,v);if(k==='noti'&&v&&nv('notiAllowed')===false)nv('askNoti');setUI()});
   $('lkB').onclick=()=>{if(!can){toast('폰에 화면 잠금(지문·패턴)을 먼저 설정해 주세요');return}nv('setLock',!lock);setTimeout(setUI,150)};
   const g0=bgGet();if(g0){$('bgB').onclick=()=>{if(!g0.bg&&nv('notiAllowed')===false)nv('askNoti');bgSet({bg:!g0.bg,bubble:g0.bubble,tts:g0.tts})};
-    if($('bgT'))$('bgT').onclick=()=>bgSet({bg:true,bubble:g0.bubble,tts:!g0.tts});
+    if($('chB'))$('chB').onclick=()=>{if(g0.chip&&g0.overlay){nv('chip',false);setTimeout(setUI,300)}else window.__giChip()};
+    if($('wpS'))$('wpS').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;if(!nv('pinWidget',b.dataset.p))giSheet('위젯 놓기',['이 폰은 앱에서 바로 놓기가 안 됩니다.','홈 화면 빈 곳을 길게 누름 → 「위젯」 → Gi 에서 「Gi 관제판」·「Gi 하차 진행」·「Gi 반별 실시간 배차표」 중에 골라 끌어다 놓으세요.'])};
     if($('bgO'))$('bgO').onclick=()=>{if(!g0.overlay){nv('askOverlay');toast('「다른 앱 위에 표시」를 허용한 뒤 다시 눌러 주세요');bgSet({bg:true,bubble:true,tts:g0.tts});return}bgSet({bg:true,bubble:!g0.bubble,tts:g0.tts})};
     if($('bgP'))$('bgP').onclick=()=>nv('askBattery');
     if($('qS')){const sv=()=>nv('setAlertOpt',$('qS').value||'',$('qE').value||'',$('qM').value||'');$('qS').onchange=sv;$('qE').onchange=sv;$('qM').onchange=sv;
@@ -949,11 +968,13 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
         nv('setArrive',on);setTimeout(setUI,600)};
       if($('arA'))$('arA').onclick=()=>nv('askAlwaysLocation')}}
   CBS.arr=()=>setUI();
-  $('tN').onclick=()=>{nv('notify','Gi 시험 알림','경보가 오면 이렇게 울립니다',9001);nv('vibrate',400);nv('speak','지 아이 시험 알림입니다')};
+  $('tN').onclick=()=>{nv('notify','Gi 시험 알림','경보가 오면 이렇게 울립니다',9001);nv('vibrate',400)};
   $('tC').onclick=()=>nv('captureShare');$('tP').onclick=()=>nv('print','Gi');$('tU').onclick=()=>updCheck(true)}
 async function updCheck(say){let j=null;try{j=await (await fetch('apk.json',{cache:'no-store'})).json()}catch(e){}
   const cur=nv('ver');if(!j||!cur){if(say)toast('새 판 정보를 못 받았습니다');return}
-  if(vcmp(j.v,cur)>0&&(j.all||ME&&ME.admin)){$('updB').hidden=false;$('updT').textContent='새 판 '+j.v+' 이 나왔습니다'+(j.note?' · '+j.note:'');$('updGo').onclick=()=>nv('update',new URL('Gi.apk?v='+j.v,location.href).href)}
+  if(vcmp(j.v,cur)>0&&(j.all||ME&&ME.admin)){const go=()=>nv('update',new URL('Gi.apk?v='+j.v,location.href).href);$('updB').hidden=false;$('updT').textContent='새 판 '+j.v+' 이 나왔습니다'+(j.note?' · '+j.note:'');$('updGo').onclick=go;
+    /* v3.0 앱 안에서 스스로 업데이트(마스터 12-06 26번): 앱을 열 때 새 판이 있으면 바로 묻는다(판마다 한 번) */
+    if(!say){let k='';try{k=sessionStorage.getItem('gi_updask')||''}catch(e){}if(k!==j.v){try{sessionStorage.setItem('gi_updask',j.v)}catch(e){}giSheet('Gi 새 판 '+j.v,['지금 판은 '+cur+'입니다.'+(j.note?' '+j.note:''),'「새 판 받기」를 누르면 받아서 설치 창이 뜹니다. 「설치」만 누르면 끝납니다.'],[{t:'새 판 받기',pri:1,f:go}])}}}
   else{$('updB').hidden=true;if(say)toast('지금 판('+cur+')이 최신입니다')}}
 // 경보: 관제 자료의 경보 줄이 새로 생기면 알림·음성 (숫자만 바뀐 것은 다시 안 울림)
 const AL={seen:null};
@@ -961,7 +982,53 @@ function liveAlerts(){const L=LIVE.db['private/live'],a=L&&L.snap&&Array.isArray
   const now=new Set(a.map(key));if(AL.seen===null){AL.seen=now;return}
   const fresh=a.filter(s=>!AL.seen.has(key(s)));AL.seen=now;if(!fresh.length||!NV)return;
   if(opt.get('noti')){nv('notify','관제 경보',fresh.join(' / '),9100);nv('vibrate',500)}
-  if(opt.get('tts'))nv('speak','관제 경보. '+fresh.join('. '))}
+  /* v3.0 마스터 12-06: 음성 경보 울리지 않음 */}
+
+/* ── v3.0 폰 앱(마스터 12-06 04:21): 긴급하차 뒤 알림·위젯·바코드·Gi 칩·앱 안 업데이트 ── */
+const V30={hk:'',uk:null};
+/* 서버 문서 이름 목록 → 폰 앱(필요한 문서만 받으려고: 위젯 = private/live, 긴급하차 = private/livecar) */
+function v30Have(list){if(!NV||typeof NV.setHave!=='function'||!list)return;const ks=Object.keys(list).sort(),h=ks.join('\n');if(h===V30.hk)return;V30.hk=h;nv('setHave',JSON.stringify(ks))}
+/* 관제앱 🔔(gj_g15w) → 폰 앱: Gi 를 닫아도 폰이 30초마다 확인해 입고되면 푸시·진동·빨간 띠 */
+function v30Urg(){if(!NV||typeof NV.setUrgent!=='function')return;let s='';try{s=localStorage.getItem('gj_g15w')||''}catch(e){}if(s===V30.uk)return;V30.uk=s;nv('setUrgent',s||'{}')}
+setInterval(v30Urg,4000);
+/* 위젯·칩·알림을 눌러 들어올 때: 화면을 다시 열지 않고 그 칸으로 */
+window.__giNav=v=>{if(!TOK)return;if(v==='map'){const x=MENU.find(m=>m.k==='map');if(x)navGo(x)}else if(v==='me'){NAVK='me';view('vMe')}else if(v==='bar')barTool();else if(v==='search')giSearch();else{if($('vLive').hidden){const x=MENU.find(m=>m.k==='live');if(x)navGo(x)}}};
+/* Gi 칩 */
+window.__giChipShow=()=>!!(NV&&typeof NV.chip==='function'&&TOK);
+window.__giChip=()=>{if(!window.__giChipShow())return false;let c=null;try{c=JSON.parse(nv('getChip'))}catch(e){}
+  if(c&&!c.overlay){giSheet('Gi 칩으로 바꾸기',['Gi 를 작은 칩으로 만들어 다른 앱 위에 늘 띄웁니다. 칩을 누르면 바로 Gi 로 돌아옵니다.','처음 한 번만 「다른 앱 위에 표시」를 허용해 주세요. 허용한 뒤 칩 단추를 다시 누르면 됩니다.','칩은 끌어서 옮기고, 꾹 누르면 꺼집니다.'],[{t:'허용하러 가기',pri:1,f:()=>nv('chip',true)}]);return true}
+  nv('chip',true);return true};
+CBS.chip=null;
+/* 바코드 읽기(폰 카메라 직접) */
+window.__giScanOk=()=>!!(NV&&typeof NV.scan==='function');
+window.__giScan=mode=>new Promise(res=>{if(!window.__giScanOk())return res('');const id='sc'+Date.now();CBS[id]=v=>res(String(v||''));nv('scan',id,mode||'any')});
+async function giTrack(no){const x=MENU.find(m=>m.k==='track');if(x)navGo(x);
+  for(let i=0;i<48;i++){try{const w=$('liveF').contentWindow;if(w&&w.__gjTk&&w.document.getElementById('tk-card')&&w.__gjTk(no))return}catch(e){}await new Promise(r=>setTimeout(r,250))}
+  toast('상품추적 화면을 못 열었습니다 · 상품추적에서 번호를 넣어 주세요')}
+function barImg(t,f){const b=nv('barPng',t,f,f==='qr'?600:900,f==='qr'?600:260);return b?'data:image/png;base64,'+b:''}
+function barTool(start){let d=$('giBar');d&&d.remove();d=document.createElement('div');d.id='giBar';d.setAttribute('role','dialog');d.setAttribute('aria-label','바코드');
+  const can=window.__giScanOk(),mk=NV&&typeof NV.barPng==='function';
+  d.innerHTML='<div class="gb-b"><div class="gb-h"><b>바코드</b><button type="button" class="gb-x" aria-label="닫기">✕</button></div>'+
+    (can?'<button type="button" class="btn gb-s">📷 바코드·QR 읽기</button>':'<p class="hint">바코드 읽기는 Gi 폰 앱(3.0 이상)에서 됩니다.</p>')+
+    '<div class="gb-r" id="gbR"></div>'+
+    '<div class="gb-m"><label for="gbT">번호·글자로 바코드 만들기</label><div class="gb-mi"><input id="gbT" type="text" inputmode="text" maxlength="300" placeholder="예: 운송장번호 12자리"><button type="button" class="btn sm" id="gbG">만들기</button></div></div>'+
+    '<div id="gbO"></div></div>';
+  document.body.appendChild(d);
+  const close=()=>d.remove();d.querySelector('.gb-x').onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});
+  const show=t=>{const R=$('gbR');if(!t){R.innerHTML='';return}const tk=/^\d{12}$/.test(t);
+    R.innerHTML='<div class="gb-res"><span>읽은 글자</span><b class="mono">'+esc(t)+'</b></div><div class="gb-btn">'+(tk?'<button type="button" class="btn pri" id="gbK">운송장 조회</button>':'')+'<button type="button" class="btn ghost" id="gbC">복사</button><button type="button" class="btn ghost" id="gbM">이 글자로 바코드</button></div>';
+    if(tk)$('gbK').onclick=()=>{close();giTrack(t)};
+    $('gbC').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('복사했습니다')}catch(e){toast('복사가 막혔습니다')}};
+    $('gbM').onclick=()=>{$('gbT').value=t;make()}};
+  const make=()=>{const t=$('gbT').value.trim(),O=$('gbO');if(!t){O.innerHTML='';return}if(!mk){O.innerHTML='<p class="hint">바코드 만들기는 Gi 폰 앱(3.0 이상)에서 됩니다.</p>';return}
+    const a=/^[\x20-\x7E]+$/.test(t)?barImg(t,'code128'):'',q=barImg(t,'qr');
+    O.innerHTML=(a?'<figure class="gb-f"><img src="'+a+'" alt="'+esc(t)+' 바코드"><figcaption class="mono">'+esc(t)+'</figcaption></figure>':'<p class="hint">한글이 있으면 1차원 바코드는 못 만들어 QR만 만듭니다.</p>')+(q?'<figure class="gb-f q"><img src="'+q+'" alt="'+esc(t)+' QR"><figcaption>QR</figcaption></figure>':'')+
+      (a||q?'<button type="button" class="btn ghost" id="gbS">그림 저장·공유</button>':'');
+    if($('gbS'))$('gbS').onclick=()=>{const src=a||q;nv('saveFile','Gi_바코드_'+t.replace(/[^\w가-힣-]/g,'').slice(0,30)+'.png','image/png',src.split(',')[1],true)}};
+  $('gbG').onclick=make;$('gbT').onkeydown=e=>{if(e.key==='Enter')make()};
+  const scan=async()=>{const t=await window.__giScan('any');if(t)show(t)};
+  if(can)d.querySelector('.gb-s').onclick=scan;
+  if(can&&start!==false&&!start)scan()}
 
 // ── 계정 관리 (마스터) ──
 function when(t){if(!t)return '아직 안 들어옴';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
