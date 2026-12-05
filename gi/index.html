@@ -569,7 +569,10 @@ function brgErr(c,m){const e=new Error(m||c);e.code=c;return e}
 window.__giSheet=async function(tool,args){if(!ENG.on)throw brgErr('not_granted');const c=await brgCfg();if(!c.url||!c.key)throw brgErr('server_not_connected');
   let r;try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,tool,args}),redirect:'follow'})}catch(e){throw brgErr('timeout','시트 다리 연결 안 됨')}
   let j=null;try{j=await r.json()}catch(e){}if(!j)throw brgErr('http_'+r.status);if(!j.ok){if(j.code==='key'){BRG.c=null}throw brgErr(j.code==='key'?'needs_reauth':j.code||'err',j.msg)}ENG.shAt=Date.now();return{payload:j.payload}};
-window.__giFire=async function(trig,text){if(!ENG.on||!ENG.live)throw brgErr('not_granted');let j=null;try{j=await rpc('rv_gi_fire',{p_token:TOK,p_trig:String(trig||''),p_text:String(text||'')})}catch(e){}
+const GENI_T='trig_011xD86HWsqp4juWpDpMQ6ih';   // 열쇠가 없는 호출(모니터링 해결 등)은 지니 호출 문으로 대신 보냄(요청 글에 원래 문 이름을 붙여서)
+window.__giFire=async function(trig,text){if(!ENG.on||!ENG.live)throw brgErr('not_granted');trig=String(trig||'');text=String(text||'');
+  try{const c=await brgCfg();if(trig!==GENI_T&&Array.isArray(c.fire)&&c.fire.indexOf(trig)<0&&c.fire.indexOf(GENI_T)>=0){text='[원래 부를 곳: '+trig+(trig==='trig_01Sg4jAe95DkXsS2drETTzw7'?' 「모니터링 해결 요청 받기」':'')+' · 그 문 열쇠가 없어 지니 호출 문으로 대신 보냄. 모니터링 관련이면 「실시간 모니터링 관제 노선에 맞추기」 방에 넘겨 처리] '+text;trig=GENI_T}}catch(e){}
+  let j=null;try{j=await rpc('rv_gi_fire',{p_token:TOK,p_trig:trig,p_text:text})}catch(e){}
   if(!j||!j.ok)throw brgErr(j&&j.err||'timeout');for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,1000));let s=null;try{s=await rpc('rv_gi_fire_st',{p_token:TOK,p_id:j.id})}catch(e){}
     if(s&&s.ok&&!s.wait){if(s.status>=200&&s.status<300)return{payload:{ok:true}};throw brgErr(s.status===429?'rate_limited':s.status===401||s.status===403?'needs_reauth':'http_'+(s.status||0),s.err||s.body)}}throw brgErr('timeout')};
 /* 엔진 탭이 뒤에 가도 안 멈추게: 크롬은 뒤 탭의 타이머를 1분에 한 번으로 묶는다(12-05 19:08~19:30 엔진 멈춤). 뒤에 있을 때 거는 타이머는 Worker 시계로 돌린다 */
