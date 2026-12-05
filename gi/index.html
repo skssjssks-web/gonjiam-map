@@ -937,7 +937,7 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
    '<div class="srow"><b>앱 잠금 (지문·얼굴·패턴)</b><button class="tg '+(lock?'on':'')+'" id="lkB">'+(lock?'켜짐':'꺼짐')+'</button></div>'+
    (()=>{const g=bgGet();if(!g)return '<p class="hint">경보 알림과 음성은 Gi 앱이 켜져 있는 동안 울립니다. 앱이 꺼져도 울리게 하려면 새 판(2.2)을 받아 주세요.</p>';
      return '<div class="srow"><b>앱 꺼져도 경보 받기</b><button class="tg '+(g.bg?'on':'')+'" id="bgB">'+(g.bg?'켜짐':'꺼짐')+'</button></div>'+
-      (typeof NV.chip==='function'?'<div class="srow"><b>Gi 칩 (다른 앱 위 작은 칩)</b><button class="tg '+(g.chip&&g.overlay?'on':'')+'" id="chB">'+(g.chip&&g.overlay?'켜짐':'꺼짐')+'</button></div><p class="hint" style="margin:4px 0 8px">칩을 누르면 Gi 로 바로 들어옵니다. 끌어서 옮기고, 꾹 누르면 꺼집니다. 관제판 위쪽 칩 단추로도 바꿉니다.</p>':'')+
+      (typeof NV.chip==='function'?'<div class="srow"><b>Gi 칩 (다른 앱 위 작은 칩)</b><button class="tg '+(g.chip&&g.overlay?'on':'')+'" id="chB">'+(g.chip&&g.overlay?'켜짐':'꺼짐')+'</button></div><p class="hint" style="margin:4px 0 8px">칩을 누르면 Gi 로 바로 들어옵니다. 끌어서 옮기고(놓으면 옆에 붙음), 끄기 = 칩의 ✕ · 꾹 누르기 · 아래 「✕ 끄기」로 끌기 · 알림 「Gi 칩 끄기」 · 이 단추.</p>':'')+
       (typeof NV.setUrgent==='function'?'<p class="hint" style="margin:4px 0 8px">🔔 긴급하차: 관제판 차량 줄의 「알림」을 켠 차는 Gi 를 닫아도 입고되면 푸시·진동·빨간 띠로 알립니다(소리 내어 읽지 않음). 빨간 띠는 「다른 앱 위에 표시」를 허용해야 보입니다.</p>':'')+
       (typeof NV.pinWidget==='function'?'<div class="srow col"><b>홈 화면 위젯 놓기</b><span class="seg3" id="wpS"><button data-p="board">관제판</button><button data-p="unl">하차 진행</button><button data-p="ban">반별 배차표</button></span></div>':'')+
       (g.bg?'<div class="srow"><b>떠 있는 동그라미 (경보 숫자)</b><button class="tg '+(g.bubble&&g.overlay?'on':'')+'" id="bgO">'+(g.bubble&&g.overlay?'켜짐':'꺼짐')+'</button></div>'+
@@ -997,6 +997,7 @@ window.__giNav=v=>{if(!TOK)return;if(v==='map'){const x=MENU.find(m=>m.k==='map'
 window.__giChipShow=()=>!!(NV&&typeof NV.chip==='function'&&TOK);
 window.__giChip=()=>{if(!window.__giChipShow())return false;let c=null;try{c=JSON.parse(nv('getChip'))}catch(e){}
   if(c&&!c.overlay){giSheet('Gi 칩으로 바꾸기',['Gi 를 작은 칩으로 만들어 다른 앱 위에 늘 띄웁니다. 칩을 누르면 바로 Gi 로 돌아옵니다.','처음 한 번만 「다른 앱 위에 표시」를 허용해 주세요. 허용한 뒤 칩 단추를 다시 누르면 됩니다.','칩은 끌어서 옮기고, 꾹 누르면 꺼집니다.'],[{t:'허용하러 가기',pri:1,f:()=>nv('chip',true)}]);return true}
+  if(c&&c.on){giSheet('Gi 칩',['지금 Gi 칩이 켜져 있어요.','칩 끄기 = 다른 앱 위 칩이 사라집니다. 칩에 붙은 ✕, 꾹 누르기, 아래 「✕ 끄기」로 끌기, 알림의 「Gi 칩 끄기」로도 끌 수 있어요.'],[{t:'칩 끄기',pri:1,f:()=>nv('chip',false)},{t:'칩으로 보내기',f:()=>nv('chip',true)}]);return true}
   nv('chip',true);return true};
 CBS.chip=null;
 /* 바코드 읽기(폰 카메라 직접) */
