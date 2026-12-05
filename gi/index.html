@@ -202,6 +202,7 @@ function init(){put();setInterval(put,3000)}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",init):init();
 })();
 }catch(e){try{errLog("v958 폰 앱",e)}catch(x){}}</script>
+<script type="text/plain" id="giRcSrc"> /* 12-06 Gi 원격 단추: 사람이 누른 시각(20초 안 것만 PC 관제앱에 부탁) */ (function(){function h(){try{parent.__giHumanAt=Date.now()}catch(e){}}document.addEventListener("pointerdown",h,true);document.addEventListener("keydown",h,true)})(); </script>
 <script type="text/plain" id="planInSrc">
 /* Gi 조건 입력(마스터 12-05 「Gi 실시간 조건입력 핸드폰으로 조작이 안 돼」): 마스터 계정 + 서버 길(rv_gi_wq_put 'plan')이 있을 때만 켠다.
    관제앱이 「사람이 조건을 바꿨다」고 판단할 때 부르는 plsPush 에 끼운 고리(__giPlsHook)로, 마지막으로 받은 서버 조건(cur/plan)과 다른 칸만 서버에 보낸다.
@@ -729,14 +730,31 @@ window.__giFile=async function(name,akey){if(!/^(vehdoc|cnrows|adm|prov)$/.test(
 const ADM={p:null,docs:null};async function admFill(ch){if(!LIVE.akey)return;try{if(!ADM.p)ADM.p=window.__giFile('adm',LIVE.akey).then(async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(e=>{ADM.p=null;throw e});ADM.docs=await ADM.p}catch(e){return}
   for(const k in ADM.docs||{}){const c=LIVE.db[k];if(!c||c._gk){LIVE.db[k]=ADM.docs[k];ch&&ch.push(k)}}}
 /* 마스터가 Gi 에서 고친 문서(지금은 링고벨): 서버에 바로 저장 → 모니터링 PC 가 켜지면 관제앱에도 넣는다. PC 가 꺼져 있어도 Gi 에는 남는다. */
-window.__GIAW=false;function admProbe(){return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'x',p_body:{}}).then(j=>{window.__GIAW=!!(j&&j.err==='path')}).catch(()=>{})}
+window.__GIAW=false;function admProbe(){return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'x',p_body:{}}).then(j=>{window.__GIAW=!!(j&&j.err==='path');if(window.__GIAW)return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'private/gicmd',p_body:[]}).then(k=>{window.__GIRC=!!(k&&k.err==='form')})}).catch(()=>{})}
 /* 12-05 「Gi 입력 전부」: 마스터 계정이 고칠 수 있는 문서(서버 rv_gi_adm_set 과 모니터링 ADMK 가 같은 목록). o=null 이면 지우기 */
-const ADM_RX=/^((people|equip|pcal|clean|notice)\/[A-Za-z0-9_-]{1,40}|ringo\/\d{4}-\d\d-\d\d|contacts\/phones|private\/(phones|tmp|hwork|gjstf))$/;
+const ADM_RX=/^((people|equip|pcal|clean|notice)\/[A-Za-z0-9_-]{1,40}|ringo\/\d{4}-\d\d-\d\d|contacts\/phones|private\/(phones|tmp|hwork|gjstf|gicmd))$/;
 window.__giAdmOk=pp=>!!(window.__GIAW&&ME&&ME.admin&&ADM_RX.test(String(pp||'')));
 window.__giAdm=async function(pp,o){if(!window.__GIAW||o===undefined||!ADM_RX.test(String(pp||'')))throw new Error('off');let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}
   if(!j||!j.ok){toast(j&&j.err==='role'?'마스터 계정만 고칠 수 있습니다':j&&j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j&&j.err==='form'?'저장할 수 없는 모양입니다 (너무 큼)':'저장하지 못했습니다 · 통신을 확인해 주세요');throw new Error('save')}
   if(o===null){delete LIVE.db[pp];LIVE.have[pp]=Date.now()}else LIVE.db[pp]=o;ADMS.n++;ADMS.at=Date.now();return true};
 const ADMS={n:0,at:0};
+/* 12-06 Gi 원격 단추(마스터 「PC 관제앱에서만 되던 입력 3가지 Gi 에서」): 시트 동기화·자료입력 저장/🧞·하차완료 손 입력은 폰 화면 상태로 직접 쓰면 시트·기록을 잘못 덮을 수 있어
+   private/gicmd {q:[{id,cmd,at,a}]} 에 「부탁」만 넣는다 → 모니터링 → 관제앱 db → PC 관제앱(v973, 나중엔 Gi 엔진)이 같은 함수로 실행 → private/gicmdack 로 결과. 사람이 20초 안에 누른 것만. */
+const GRC={w:{},tm:null};window.__giHumanAt=0;
+window.__GIRC=false;window.__giRC=async function(cmd,a){try{if(!window.__GIAW||!window.__GIRC||!ME||!ME.admin||(window.__ENG&&window.__ENG.on))return false}catch(e){return false}
+  if(Date.now()-(window.__giHumanAt||0)>20000)return cmd==='unl';
+  if((cmd==='insave'||cmd==='ingeni')&&a&&a.k==='rl'){toast('📷 사진 칸은 아직 PC 관제앱에서만 됩니다 · 글 칸은 Gi 에서 됩니다');return true}
+  const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),cmd:String(cmd),at:Date.now(),a:a||{}};
+  const cur=LIVE.db['private/gicmd'],q=((cur&&Array.isArray(cur.q))?cur.q:[]).filter(x=>x&&Date.now()-(+x.at||0)<6e5).concat([it]).slice(-10);
+  if(JSON.stringify(q).length>190000){toast('글이 너무 커서 못 보냅니다 · PC 관제앱에서 해 주세요');return true}
+  try{await window.__giAdm('private/gicmd',{q:q,at:Date.now()})}catch(e){return true}
+  const nm={shsync:'시트 동기화',insave:'자료 저장',ingeni:'지니에게 맡기기',unl:'하차완료 기록'}[cmd]||cmd;
+  if(cmd!=='unl'||!GRC.lastUnl||Date.now()-GRC.lastUnl>30000)toast(nm+' 부탁을 PC 관제앱에 보냈습니다 · 결과를 기다리는 중');if(cmd==='unl')GRC.lastUnl=Date.now();
+  GRC.w[it.id]={nm:nm,at:Date.now()};grcWatch();return true};
+function grcWatch(){if(GRC.tm)return;GRC.tm=setInterval(()=>{const ids=Object.keys(GRC.w);if(!ids.length){clearInterval(GRC.tm);GRC.tm=null;return}
+  const L=((LIVE.db['private/gicmdack']||{}).L)||[];ids.forEach(id=>{const w=GRC.w[id],r=L.find(x=>x&&x.id===id);
+   if(r){delete GRC.w[id];toast((r.ok?'✅ ':'')+w.nm+' · '+String(r.how||'').slice(0,80))}
+   else if(Date.now()-w.at>240000){delete GRC.w[id];toast('🔴 '+w.nm+' · 4분 안에 PC 관제앱 확인이 없습니다 · 모니터링 PC 관제앱 탭을 확인해 주세요')}})},3000)}
 /* 출고분 묶음(arch/prov.bin, 앱 열쇠): 모니터링 PC 가 꺼져 서버에 아직 없는 날짜별 출고분(prov/<날짜>, 숫자만)을 채운다. 서버에 같은 날짜가 오면 서버 것이 이긴다. */
 const PRV={p:null,docs:null};async function provFill(ch){try{if(!PRV.p)PRV.p=window.__giFile('prov').then(async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(e=>{PRV.p=null;throw e});PRV.docs=await PRV.p}catch(e){return}
   for(const k in PRV.docs||{}){if(!(k in LIVE.have)&&LIVE.db[k]!==PRV.docs[k]){LIVE.db[k]=PRV.docs[k];ch&&ch.push(k)}}}
@@ -817,6 +835,11 @@ async function liveApp(fast){let info=null,buf=null;
   html=html.split('PL_DEF=JSON.parse(planSnap());let PL_LAST=null;').join('PL_DEF=JSON.parse(planSnap());try{window.__giPL={S:S,snap:planSnap,def:PL_DEF,od:function(){var w=String(wd(opDate()));return{wd:w,t:wdT(w)}}}}catch(e){}let PL_LAST=null;');
   html=html.split('function plsPush(){PLS.ref&&').join('function plsPush(){try{window.__giPlsHook&&window.__giPlsHook()}catch(e){}PLS.ref&&');
   html=html.split('async function plReset(){const s=SYNC.on&&DBX.canW').join('async function plReset(){if(window.__giRst&&!await window.__giRst(ZD_BUSY))return;const s=SYNC.on&&DBX.canW');
+  // 12-06 Gi 원격 단추: 시트 동기화·자료입력 저장/🧞·하차완료 손 입력 → parent.__giRC 가 PC 관제앱에 부탁(true 면 여기서 멈춤). 엔진·일반 계정은 false 라 원래대로.
+  html=html.split('async function cbSheetSync(s,a){').join('async function cbSheetSync(s,a){if(s&&!a&&parent.__giRC&&await parent.__giRC("shsync",{}))return;');
+  html=html.split('const kd=IS_K[k],d=IN.d,sg=ivHash(t.trim());b&&(b.disabled=!0,b.textContent="저장 중…");').join('if(parent.__giRC&&await parent.__giRC("insave",{k:k,d:IN.d,t:String(IN[k]||"")}))return;const kd=IS_K[k],d=IN.d,sg=ivHash(t.trim());b&&(b.disabled=!0,b.textContent="저장 중…");');
+  html=html.split('async function isGeni(k){IN.sugi=sgJoin();const kd=IS_K[k];').join('async function isGeni(k){IN.sugi=sgJoin();const kd=IS_K[k];if(parent.__giRC&&await parent.__giRC("ingeni",{k:k,d:IN.d,t:String(IN[k]||"")}))return;');
+  html=html.split('unlKeep=()=>{try{localStorage.setItem(UNK,JSON.stringify(S.unl))}catch(s){}').join('unlKeep=()=>{try{localStorage.setItem(UNK,JSON.stringify(S.unl))}catch(s){}try{parent.__giRC&&S.unl&&parent.__giRC("unl",{u:JSON.parse(JSON.stringify(S.unl))})}catch(s){}');
   html=html.split('function uiReload(){try{sessionStorage.setItem("gj_ui",JSON.stringify(uiSnap()))}catch(e){}location.reload()}').join('function uiReload(){try{sessionStorage.setItem("gj_ui",JSON.stringify(uiSnap()))}catch(e){}if(parent.__giRe)parent.__giRe();else location.reload()}');
   // 📞 전화: 관제앱은 claude 화면 안이라 번호 복사만 한다 → Gi 는 바로 전화 앱을 연다(마스터 12-04 「전화가 안 걸리고 복사만 된다」). 번호 글자는 화면에 안 보임.
   html=html.split('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;').join('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;if(parent.__giTel){parent.__giTel(n);return}');
@@ -826,7 +849,7 @@ async function liveApp(fast){let info=null,buf=null;
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f0" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f1" src="'+u('ld/ld1.webp')+'" alt=""><img class="f f2" src="'+u('ld/ld2.webp')+'" alt=""><img class="f f3" src="'+u('ld/ld3.webp')+'" alt=""><img class="f f4" src="'+u('ld/ld4.webp')+'" alt=""><img class="f f5" src="'+u('ld/ld5.webp')+'" alt=""><img class="f f6" src="'+u('ld/ld6.webp')+'" alt=""><img class="f f7" src="'+u('ld/ld7.webp')+'" alt=""><img class="f f8" src="'+u('ld/ld8.webp')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
-  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','tabSrchSrc','instBtnSrc','apkBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
+  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','instBtnSrc','apkBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
