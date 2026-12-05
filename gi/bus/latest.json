@@ -13,335 +13,10 @@
   {
    "shift": "1",
    "shift_n": "야간1",
-   "date": "2026-12-05",
-   "date_n": "12/5 (토) 오늘",
-   "start": "19:00",
-   "start_state": "확정",
-   "head": "야간1 · 12/5 (토) · 작업시작 19:00 기준",
-   "stops": [
-    {
-     "id": "1",
-     "name": "의정부",
-     "via": false,
-     "live": "운행 중",
-     "loc": "GS25의정부신흥로점 앞(의정부역 3번출구, 경전철역 2번출구)",
-     "times": [],
-     "path": [],
-     "link": "https://map.kakao.com/?map_type=TYPE_MAP&itemId=770652907&q=GS25+%EC%9D%98%EC%A0%95%EC%8B%A0%ED%9D%A5%EB%A1%9C%EC%A0%90&urlLevel=1&urlX=509418&urlY=1177838",
-     "lat": 37.739926,
-     "lng": 127.042803
-    },
-    {
-     "id": "6",
-     "name": "안산",
-     "via": false,
-     "live": "운행 중",
-     "loc": "안산중앙역 1번 출구 지하보도 입구 앞(서울예술대학교 버스정류장)",
-     "times": [
-      {
-       "bk": "6:1",
-       "car": "1호차",
-       "t": "16:50",
-       "em": "경유운행",
-       "st": ""
-      }
-     ],
-     "path": [
-      {
-       "car": "1호차",
-       "msg": "여기서 출발해 군포을(를) 거쳐 갑니다",
-       "path": [
-        {
-         "t": "16:50",
-         "n": "안산",
-         "here": true
-        },
-        {
-         "t": "17:20",
-         "n": "군포",
-         "here": false
-        }
-       ]
-      }
-     ],
-     "link": "https://kko.to/1LhWXz8ZvA",
-     "lat": 37.316227,
-     "lng": 126.840276
-    },
-    {
-     "id": "10",
-     "name": "군포",
-     "via": true,
-     "live": "운행 중",
-     "loc": "군포역입구 사거리 세계로약국 앞",
-     "times": [
-      {
-       "bk": "6:1",
-       "car": "1호차",
-       "t": "17:20",
-       "em": "경유운행",
-       "st": ""
-      }
-     ],
-     "path": [
-      {
-       "car": "1호차",
-       "msg": "안산에서 출발해 여기를 거쳐 갑니다",
-       "path": [
-        {
-         "t": "16:50",
-         "n": "안산",
-         "here": false
-        },
-        {
-         "t": "17:20",
-         "n": "군포",
-         "here": true
-        }
-       ]
-      }
-     ],
-     "link": "https://map.kakao.com/?map_type=TYPE_MAP&q=%EA%B2%BD%EA%B8%B0%EB%8F%84+%EA%B5%B0%ED%8F%AC%EC%8B%9C+%EA%B5%B0%ED%8F%AC%EB%A1%9C+530&urlLevel=2&urlX=488083&urlY=1070536",
-     "lat": 37.353193,
-     "lng": 126.946243
-    },
-    {
-     "id": "11",
-     "name": "창동",
-     "via": false,
-     "live": "운행 중",
-     "loc": "창동역 하나로마트 북쪽 출입구",
-     "times": [
-      {
-       "bk": "11:1",
-       "car": "1호차",
-       "t": "16:50",
-       "em": "경유운행",
-       "st": ""
-      }
-     ],
-     "path": [
-      {
-       "car": "1호차",
-       "msg": "여기서 출발해 석계을(를) 거쳐 갑니다",
-       "path": [
-        {
-         "t": "16:50",
-         "n": "창동",
-         "here": true
-        },
-        {
-         "t": "17:10",
-         "n": "석계",
-         "here": false
-        }
-       ]
-      }
-     ],
-     "link": "https://kko.to/yfuq3ldg4h",
-     "lat": 37.655602,
-     "lng": 127.051435
-    },
-    {
-     "id": "12",
-     "name": "광주이마트",
-     "via": true,
-     "live": "운행 중",
-     "loc": "이마트 경기광주점(역전국밥 앞)",
-     "times": [
-      {
-       "bk": "2:1",
-       "car": "1호차",
-       "t": "17:40",
-       "em": "경유운행",
-       "st": ""
-      }
-     ],
-     "path": [
-      {
-       "car": "1호차",
-       "msg": "성남에서 출발해 여기를 거쳐 갑니다",
-       "path": [
-        {
-         "t": "17:20",
-         "n": "성남",
-         "here": false
-        },
-        {
-         "t": "17:40",
-         "n": "광주이마트",
-         "here": true
-        }
-       ]
-      }
-     ],
-     "link": "https://map.kakao.com/?map_type=TYPE_MAP&map_attribute=ROADVIEW&q=%EA%B2%BD%EA%B8%B0%EB%8F%84+%EA%B4%91%EC%A3%BC%EC%8B%9C+%EA%B4%91%EC%A3%BC%EB%8C%80%EB%A1%9C+30&urlLevel=2&urlX=557798&urlY=1086144",
-     "lat": 37.4088,
-     "lng": 127.26093
-    },
-    {
-     "id": "2",
-     "name": "성남",
-     "via": false,
-     "live": "운행 중",
-     "loc": "모란역 9번출구 성모윌병원 앞",
-     "times": [
-      {
-       "bk": "2:1",
-       "car": "1호차",
-       "t": "17:20",
-       "em": "경유운행",
-       "st": ""
-      }
-     ],
-     "path": [
-      {
-       "car": "1호차",
-       "msg": "여기서 출발해 광주이마트을(를) 거쳐 갑니다",
-       "path": [
-        {
-         "t": "17:20",
-         "n": "성남",
-         "here": true
-        },
-        {
-         "t": "17:40",
-         "n": "광주이마트",
-         "here": false
-        }
-       ]
-      }
-     ],
-     "link": "https://map.kakao.com/?map_type=TYPE_MAP&itemId=370240057&q=%EC%84%B1%EB%AA%A8%EC%9C%8C%EB%B3%91%EC%9B%90&urlLevel=3&urlX=528383&urlY=1093090",
-     "lat": 37.434622,
-     "lng": 127.128219
-    },
-    {
-     "id": "4",
-     "name": "부평",
-     "via": false,
-     "live": "운행 중",
-     "loc": "부평역 8번출구 피자스쿨 앞",
-     "times": [
-      {
-       "bk": "4:1",
-       "car": "1호차",
-       "t": "16:25",
-       "em": "",
-       "st": ""
-      }
-     ],
-     "path": [],
-     "link": "https://map.kakao.com/?map_type=TYPE_MAP&itemId=27602134&q=%ED%94%BC%EC%9E%90%EC%8A%A4%EC%BF%A8+%EB%B6%80%ED%8F%89%EC%97%AD%EC%A0%90&urlLevel=6&urlX=438192&urlY=1115366",
-     "lat": 37.490977,
-     "lng": 126.724435
-    },
-    {
-     "id": "5",
-     "name": "천호",
-     "via": false,
-     "live": "운행 중",
-     "loc": "천호역 9번출구 광성교회 앞",
-     "times": [
-      {
-       "bk": "5:1",
-       "car": "1호차",
-       "t": "17:20",
-       "em": "",
-       "st": ""
-      }
-     ],
-     "path": [],
-     "link": "https://map.kakao.com/?map_type=TYPE_MAP&q=%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C+%EC%86%A1%ED%8C%8C%EA%B5%AC+%EC%98%AC%EB%A6%BC%ED%94%BD%EB%A1%9C+625&urlLevel=2&urlX=527120&urlY=1121770",
-     "lat": 37.537807,
-     "lng": 127.122969
-    },
-    {
-     "id": "7",
-     "name": "석계",
-     "via": true,
-     "live": "운행 중",
-     "loc": "석계역 4번 출구 뒤 버스정류장(삼육대학교 버스정류장)",
-     "times": [
-      {
-       "bk": "11:1",
-       "car": "1호차",
-       "t": "17:10",
-       "em": "경유운행",
-       "st": ""
-      }
-     ],
-     "path": [
-      {
-       "car": "1호차",
-       "msg": "창동에서 출발해 여기를 거쳐 갑니다",
-       "path": [
-        {
-         "t": "16:50",
-         "n": "창동",
-         "here": false
-        },
-        {
-         "t": "17:10",
-         "n": "석계",
-         "here": true
-        }
-       ]
-      }
-     ],
-     "link": "https://kko.to/p4-n-LoVs1",
-     "lat": 37.615126,
-     "lng": 127.066639
-    },
-    {
-     "id": "8",
-     "name": "사당",
-     "via": false,
-     "live": "운행 중",
-     "loc": "홈플러스 서울남현점 옆 강남순환도로 진입고가 아래 보도",
-     "times": [
-      {
-       "bk": "8:2",
-       "car": "1호차",
-       "t": "16:40",
-       "em": "",
-       "st": ""
-      }
-     ],
-     "path": [],
-     "link": "https://map.kakao.com/?map_type=TYPE_MAP&q=%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C+%EA%B4%80%EC%95%85%EA%B5%AC+%EA%B3%BC%EC%B2%9C%EB%8C%80%EB%A1%9C+899&urlLevel=2&urlX=496291&urlY=1103160",
-     "lat": 37.47134,
-     "lng": 126.983122
-    },
-    {
-     "id": "9",
-     "name": "수원",
-     "via": false,
-     "live": "운행 중",
-     "loc": "수원고등 LH 인근공터 (고등동 332)",
-     "times": [
-      {
-       "bk": "9:1",
-       "car": "1호차",
-       "t": "17:10",
-       "em": "",
-       "st": ""
-      }
-     ],
-     "path": [],
-     "link": "https://map.naver.com/p/entry/address/14137500.9581939,4477087.2758888,%EA%B2%BD%EA%B8%B0%20%EC%88%98%EC%9B%90%EC%8B%9C%20%ED%8C%94%EB%8B%AC%EA%B5%AC%20%EA%B3%A0%EB%93%B1%EB%8F%99%20226-82?c=14137535.9037047%2C4477025.4869253%2C18.15%2C0%2C0%2C0%2Cadh",
-     "lat": 37.272121,
-     "lng": 126.999356
-    }
-   ]
-  },
-  {
-   "shift": "1",
-   "shift_n": "야간1",
    "date": "2026-12-07",
-   "date_n": "12/7 (월)",
+   "date_n": "12/7 (월) 내일",
    "start": "18:00",
-   "start_state": "예정 · 변경될 수 있음",
+   "start_state": "확정",
    "head": "야간1 · 12/7 (월) · 작업시작 18:00 기준",
    "stops": [
     {
@@ -737,10 +412,415 @@
      "lng": 126.999356
     }
    ]
+  },
+  {
+   "shift": "1",
+   "shift_n": "야간1",
+   "date": "2026-12-08",
+   "date_n": "12/8 (화)",
+   "start": "20:00",
+   "start_state": "예정 · 변경될 수 있음",
+   "head": "야간1 · 12/8 (화) · 작업시작 20:00 기준",
+   "stops": [
+    {
+     "id": "1",
+     "name": "의정부",
+     "via": false,
+     "live": "운행 중",
+     "loc": "GS25의정부신흥로점 앞(의정부역 3번출구, 경전철역 2번출구)",
+     "times": [
+      {
+       "bk": "1:1",
+       "car": "1호차",
+       "t": "17:30",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "1:2",
+       "car": "2호차",
+       "t": "17:40",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "1:3",
+       "car": "3호차",
+       "t": "17:50",
+       "em": "",
+       "st": ""
+      }
+     ],
+     "path": [],
+     "link": "https://map.kakao.com/?map_type=TYPE_MAP&itemId=770652907&q=GS25+%EC%9D%98%EC%A0%95%EC%8B%A0%ED%9D%A5%EB%A1%9C%EC%A0%90&urlLevel=1&urlX=509418&urlY=1177838",
+     "lat": 37.739926,
+     "lng": 127.042803
+    },
+    {
+     "id": "6",
+     "name": "안산",
+     "via": false,
+     "live": "운행 중",
+     "loc": "안산중앙역 1번 출구 지하보도 입구 앞(서울예술대학교 버스정류장)",
+     "times": [
+      {
+       "bk": "6:1",
+       "car": "1호차",
+       "t": "17:40",
+       "em": "",
+       "st": ""
+      }
+     ],
+     "path": [],
+     "link": "https://kko.to/1LhWXz8ZvA",
+     "lat": 37.316227,
+     "lng": 126.840276
+    },
+    {
+     "id": "10",
+     "name": "군포",
+     "via": false,
+     "live": "운행 중",
+     "loc": "군포역입구 사거리 세계로약국 앞",
+     "times": [
+      {
+       "bk": "10:1",
+       "car": "1호차",
+       "t": "17:50",
+       "em": "",
+       "st": ""
+      }
+     ],
+     "path": [],
+     "link": "https://map.kakao.com/?map_type=TYPE_MAP&q=%EA%B2%BD%EA%B8%B0%EB%8F%84+%EA%B5%B0%ED%8F%AC%EC%8B%9C+%EA%B5%B0%ED%8F%AC%EB%A1%9C+530&urlLevel=2&urlX=488083&urlY=1070536",
+     "lat": 37.353193,
+     "lng": 126.946243
+    },
+    {
+     "id": "11",
+     "name": "창동",
+     "via": false,
+     "live": "운행 중",
+     "loc": "창동역 하나로마트 북쪽 출입구",
+     "times": [
+      {
+       "bk": "11:1",
+       "car": "1호차",
+       "t": "17:40",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "11:2",
+       "car": "2호차",
+       "t": "18:00",
+       "em": "경유운행",
+       "st": ""
+      }
+     ],
+     "path": [
+      {
+       "car": "2호차",
+       "msg": "여기서 출발해 석계을(를) 거쳐 갑니다",
+       "path": [
+        {
+         "t": "18:00",
+         "n": "창동",
+         "here": true
+        },
+        {
+         "t": "18:20",
+         "n": "석계",
+         "here": false
+        }
+       ]
+      }
+     ],
+     "link": "https://kko.to/yfuq3ldg4h",
+     "lat": 37.655602,
+     "lng": 127.051435
+    },
+    {
+     "id": "12",
+     "name": "광주이마트",
+     "via": true,
+     "live": "운행 중",
+     "loc": "이마트 경기광주점(역전국밥 앞)",
+     "times": [
+      {
+       "bk": "2:2",
+       "car": "1호차",
+       "t": "18:30",
+       "em": "경유운행",
+       "st": ""
+      }
+     ],
+     "path": [
+      {
+       "car": "1호차",
+       "msg": "성남에서 출발해 여기를 거쳐 갑니다",
+       "path": [
+        {
+         "t": "18:10",
+         "n": "성남",
+         "here": false
+        },
+        {
+         "t": "18:30",
+         "n": "광주이마트",
+         "here": true
+        }
+       ]
+      }
+     ],
+     "link": "https://map.kakao.com/?map_type=TYPE_MAP&map_attribute=ROADVIEW&q=%EA%B2%BD%EA%B8%B0%EB%8F%84+%EA%B4%91%EC%A3%BC%EC%8B%9C+%EA%B4%91%EC%A3%BC%EB%8C%80%EB%A1%9C+30&urlLevel=2&urlX=557798&urlY=1086144",
+     "lat": 37.4088,
+     "lng": 127.26093
+    },
+    {
+     "id": "2",
+     "name": "성남",
+     "via": false,
+     "live": "운행 중",
+     "loc": "모란역 9번출구 성모윌병원 앞",
+     "times": [
+      {
+       "bk": "2:1",
+       "car": "1호차",
+       "t": "18:10",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "2:2",
+       "car": "2호차",
+       "t": "18:10",
+       "em": "경유운행",
+       "st": ""
+      }
+     ],
+     "path": [
+      {
+       "car": "2호차",
+       "msg": "여기서 출발해 광주이마트을(를) 거쳐 갑니다",
+       "path": [
+        {
+         "t": "18:10",
+         "n": "성남",
+         "here": true
+        },
+        {
+         "t": "18:30",
+         "n": "광주이마트",
+         "here": false
+        }
+       ]
+      }
+     ],
+     "link": "https://map.kakao.com/?map_type=TYPE_MAP&itemId=370240057&q=%EC%84%B1%EB%AA%A8%EC%9C%8C%EB%B3%91%EC%9B%90&urlLevel=3&urlX=528383&urlY=1093090",
+     "lat": 37.434622,
+     "lng": 127.128219
+    },
+    {
+     "id": "3",
+     "name": "사가정",
+     "via": false,
+     "live": "운행 중",
+     "loc": "사가정역 4번출구 용마터널방향 약 70m 직진 (뿜헤어 메이크업샵 앞)",
+     "times": [
+      {
+       "bk": "3:1",
+       "car": "1호차",
+       "t": "18:30",
+       "em": "",
+       "st": ""
+      }
+     ],
+     "path": [],
+     "link": "https://kko.to/MyqXFVMwht",
+     "lat": 37.580319,
+     "lng": 127.089588
+    },
+    {
+     "id": "4",
+     "name": "부평",
+     "via": false,
+     "live": "운행 중",
+     "loc": "부평역 8번출구 피자스쿨 앞",
+     "times": [
+      {
+       "bk": "4:1",
+       "car": "1호차",
+       "t": "17:10",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "4:2",
+       "car": "2호차",
+       "t": "17:20",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "4:3",
+       "car": "3호차",
+       "t": "17:30",
+       "em": "",
+       "st": ""
+      }
+     ],
+     "path": [],
+     "link": "https://map.kakao.com/?map_type=TYPE_MAP&itemId=27602134&q=%ED%94%BC%EC%9E%90%EC%8A%A4%EC%BF%A8+%EB%B6%80%ED%8F%89%EC%97%AD%EC%A0%90&urlLevel=6&urlX=438192&urlY=1115366",
+     "lat": 37.490977,
+     "lng": 126.724435
+    },
+    {
+     "id": "5",
+     "name": "천호",
+     "via": false,
+     "live": "운행 중",
+     "loc": "천호역 9번출구 광성교회 앞",
+     "times": [
+      {
+       "bk": "5:1",
+       "car": "1호차",
+       "t": "17:50",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "5:2",
+       "car": "2호차",
+       "t": "18:20",
+       "em": "",
+       "st": ""
+      }
+     ],
+     "path": [],
+     "link": "https://map.kakao.com/?map_type=TYPE_MAP&q=%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C+%EC%86%A1%ED%8C%8C%EA%B5%AC+%EC%98%AC%EB%A6%BC%ED%94%BD%EB%A1%9C+625&urlLevel=2&urlX=527120&urlY=1121770",
+     "lat": 37.537807,
+     "lng": 127.122969
+    },
+    {
+     "id": "7",
+     "name": "석계",
+     "via": false,
+     "live": "운행 중",
+     "loc": "석계역 4번 출구 뒤 버스정류장(삼육대학교 버스정류장)",
+     "times": [
+      {
+       "bk": "7:1",
+       "car": "1호차",
+       "t": "18:10",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "11:2",
+       "car": "2호차",
+       "t": "18:20",
+       "em": "경유운행",
+       "st": ""
+      }
+     ],
+     "path": [
+      {
+       "car": "2호차",
+       "msg": "창동에서 출발해 여기를 거쳐 갑니다",
+       "path": [
+        {
+         "t": "18:00",
+         "n": "창동",
+         "here": false
+        },
+        {
+         "t": "18:20",
+         "n": "석계",
+         "here": true
+        }
+       ]
+      }
+     ],
+     "link": "https://kko.to/p4-n-LoVs1",
+     "lat": 37.615126,
+     "lng": 127.066639
+    },
+    {
+     "id": "8",
+     "name": "사당",
+     "via": false,
+     "live": "운행 중",
+     "loc": "홈플러스 서울남현점 옆 강남순환도로 진입고가 아래 보도",
+     "times": [
+      {
+       "bk": "8:1",
+       "car": "1호차",
+       "t": "17:25",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "8:2",
+       "car": "2호차",
+       "t": "17:35",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "8:3",
+       "car": "3호차",
+       "t": "17:45",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "8:4",
+       "car": "4호차",
+       "t": "18:00",
+       "em": "",
+       "st": ""
+      }
+     ],
+     "path": [],
+     "link": "https://map.kakao.com/?map_type=TYPE_MAP&q=%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C+%EA%B4%80%EC%95%85%EA%B5%AC+%EA%B3%BC%EC%B2%9C%EB%8C%80%EB%A1%9C+899&urlLevel=2&urlX=496291&urlY=1103160",
+     "lat": 37.47134,
+     "lng": 126.983122
+    },
+    {
+     "id": "9",
+     "name": "수원",
+     "via": false,
+     "live": "운행 중",
+     "loc": "수원고등 LH 인근공터 (고등동 332)",
+     "times": [
+      {
+       "bk": "9:1",
+       "car": "1호차",
+       "t": "17:40",
+       "em": "",
+       "st": ""
+      },
+      {
+       "bk": "9:2",
+       "car": "2호차",
+       "t": "17:55",
+       "em": "",
+       "st": ""
+      }
+     ],
+     "path": [],
+     "link": "https://map.naver.com/p/entry/address/14137500.9581939,4477087.2758888,%EA%B2%BD%EA%B8%B0%20%EC%88%98%EC%9B%90%EC%8B%9C%20%ED%8C%94%EB%8B%AC%EA%B5%AC%20%EA%B3%A0%EB%93%B1%EB%8F%99%20226-82?c=14137535.9037047%2C4477025.4869253%2C18.15%2C0%2C0%2C0%2Cadh",
+     "lat": 37.272121,
+     "lng": 126.999356
+    }
+   ]
   }
  ],
- "fp": "b1ee0b3f8ea4",
- "changed": "2026-12-05 17:03",
- "prev_fp": "db23907f6d04",
- "new_dates": []
+ "fp": "f3c11e44e34e",
+ "changed": "2026-12-06 02:09",
+ "prev_fp": "b1ee0b3f8ea4",
+ "new_dates": [
+  "2026-12-08"
+ ]
 }
