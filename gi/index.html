@@ -572,7 +572,7 @@ var fls={read:function(p){var ps=String(p&&p.path||p||''),vm=/^archive[/]vault[/
 /* Gi 엔진: 관제앱 mcp(구글 시트·Claude 호출) → Gi 서버 길. 연습 땐 시트 읽기만 진짜, 시트 쓰기·Claude 호출은 한 척(진짜는 관제앱이 함) */
 function ecd(c){var e=new Error(c);e.code=c;return e}
 var mcpE={callTool:function(srv,tool,args){tool=String(tool||'');var lv=!!(P.__ENG&&P.__ENG.live);
- if(tool==='fire_trigger'){if(!lv)return Promise.resolve({payload:{ok:true,practice:true}});return P.__giFire?P.__giFire(args&&args.trigger_id,args&&args.text):Promise.reject(ecd('server_not_connected'))}
+ if(tool==='fire_trigger'){if(!lv)return Promise.resolve({payload:{ok:true,practice:true}});var tx=args&&args.text;if(!tx){try{var gd=G(),rq={};['private/geni_q','private/geni','private/fixq','private/monfix'].forEach(function(k){if(gd[k])rq[k]=gd[k]});tx='[Gi 엔진이 부름 · 요청 문서는 서버 rv_private.gi_docs 에도 있음] '+JSON.stringify(rq).slice(0,50000)}catch(e){}}return P.__giFire?P.__giFire(args&&args.trigger_id,tx):Promise.reject(ecd('server_not_connected'))}
  if(!/^(get_values|update_values|update_spreadsheet)$/.test(tool))return Promise.reject(ecd('not_granted'));
  if(tool!=='get_values'&&!lv)return Promise.resolve({payload:{status:'practice'}});
  return P.__giSheet?P.__giSheet(tool,JSON.parse(JSON.stringify(args||{}))):Promise.reject(ecd('server_not_connected'))}};
