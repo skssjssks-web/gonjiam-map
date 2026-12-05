@@ -38,7 +38,8 @@ def parse(page):
     if not out["start"]:  # 확정 전(예정) 날은 모양이 다름 → 작업시작 줄 글에서 시각만
         row = one(r'<span class="cpbus-clabel">작업시작</span>(.*?)</div>', page)
         row = re.sub(r'<span class="cpbus-state">.*?</span>\s*</span>', '', row, flags=re.S)
-        out["start"] = one(r'(\d{1,2}:\d{2})', txt(row)) or one(r'작업시작\s*(\d{1,2}:\d{2})', out.get("head", "") or "")
+        # 「탑승 시간 … 작업시작 HH:MM 기준」 머리글이 실제 고른 값 → 먼저 씀(작업시작 줄엔 선택지 여러 개가 섞임)
+        out["start"] = one(r'작업시작\s*(\d{1,2}:\d{2})', out.get("head", "") or "") or one(r'(\d{1,2}:\d{2})', txt(row))
     out["start_state"] = txt(one(r'<span class="cpbus-state">(.*?)</span>', page))
     # 공지
     nots = []
