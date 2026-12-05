@@ -83,13 +83,52 @@ def parse(page):
     out["stops"] = stops
     return out
 
+def kst_now():
+    return datetime.now(KST)
+
+def cycle_key(now, start_hm):
+    """읽기 주기 = 매일 start_hm(KST)부터 다음 날 start_hm 전까지. 그 시작 날짜가 열쇠."""
+    h, m = map(int, start_hm.split(":"))
+    st = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    if now < st:
+        st -= timedelta(days=1)
+    return st.strftime("%Y-%m-%d")
+
 def main():
-    first, odir = sys.argv[1], sys.argv[2]
+    # 사용: bus_parse.py --auto <출력 폴더> [--force]   (예전: bus_parse.py <html> <폴더>)
+    args = sys.argv[1:]
+    force = "--force" in args
+    args = [a for a in args if a != "--force"]
+    if args[0] == "--auto":
+        odir, first = args[1], None
+    else:
+        first, odir = args[0], args[1]
     os.makedirs(odir, exist_ok=True)
-    page0 = open(first, encoding="utf-8").read()
+    cfgp, stp, lp = (os.path.join(odir, n) for n in ("config.json", "state.json", "latest.json"))
+    cfg = {"start": "07:00", "stop_on_new_date": True}
+    try: cfg.update(json.load(open(cfgp, encoding="utf-8")))
+    except Exception: pass
+    state = {}
+    try: state = json.load(open(stp, encoding="utf-8"))
+    except Exception: pass
+    old = {}
+    try: old = json.load(open(lp, encoding="utf-8"))
+    except Exception: pass
+    now = kst_now(); ck = cycle_key(now, cfg["start"])
+    # 그날(주기) 이미 새 날짜를 반영했으면 더 안 읽음
+    if not force and state.get("cycle") == ck and state.get("done"):
+        print("오늘 주기", ck, "이미 반영 끝 → 안 읽음"); return
+    if state.get("cycle") != ck:
+        state = {"cycle": ck, "done": False, "first_read": ""}
+    if first:
+        page0 = open(first, encoding="utf-8").read()
+    else:
+        try: page0 = get(URL)
+        except Exception as e:
+            print("🔴 받기 실패", e); return
     p0 = parse(page0)
     if not p0["stops"] and not p0["dates"]:
-        print("🔴 탑승지·날짜를 하나도 못 읽음 — 페이지 모양이 바뀌었거나 막힘"); sys.exit(2)
+        print("🔴 탑승지·날짜를 하나도 못 읽음 — 페이지 모양이 바뀌었거나 막힘"); return
     boards = []
     shifts = p0["shifts"] or [{"v": p0["shift_sel"], "n": ""}]
     for sh in shifts:
@@ -104,27 +143,29 @@ def main():
                     print("받기 실패", q, e); continue
             boards.append({"shift": sh["v"], "shift_n": sh["n"] or p.get("head", ""), "date": p["base_date"] or dt["d"], "date_n": dt["n"],
                            "start": p["start"], "start_state": p["start_state"], "head": p["head"], "stops": p["stops"]})
+    stamp = now.strftime("%Y-%m-%d %H:%M")
+    if not state.get("first_read"): state["first_read"] = stamp
+    # 날짜 바뀜 = 지난번에 없던 출근일이 새로 생김(출근 시각은 같을 수 있어서 날짜로 봄)
+    olddates = sorted({b.get("date") for b in old.get("boards", []) if b.get("date")})
+    newdates = sorted({b["date"] for b in boards if b["date"]})
+    added = [d for d in newdates if d not in olddates]
     body = {"src": URL, "notice": p0["notice"], "boards": boards}
-    # 공지 사진 주소는 서명값이 매번 바뀔 수 있어 지문에서 뺌
     fp_src = json.dumps({"n": [(n["t"], n["d"]) for n in p0["notice"]], "b": boards}, ensure_ascii=False, sort_keys=True)
     fp = hashlib.sha1(fp_src.encode()).hexdigest()[:12]
-    lp = os.path.join(odir, "latest.json")
-    old = {}
-    if os.path.exists(lp):
-        try: old = json.load(open(lp, encoding="utf-8"))
-        except Exception: old = {}
+    if added and olddates:
+        state.update({"done": bool(cfg.get("stop_on_new_date", True)), "done_at": stamp, "new_dates": added})
+        print("새 출근일", added, "→ 반영하고 이번 주기 그만 읽음")
+    json.dump(state, open(stp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if old.get("fp") == fp:
         print("바뀐 것 없음", fp); return
-    now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
-    body.update({"fp": fp, "changed": now, "prev_fp": old.get("fp", "")})
+    body.update({"fp": fp, "changed": stamp, "prev_fp": old.get("fp", ""), "new_dates": added if olddates else []})
     json.dump(body, open(lp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    # 날짜별 보관(출근일 기준, 같은 날 바뀌면 덮어씀 → 마지막 판)
     for b in boards:
         if not b["date"]: continue
         hp = os.path.join(odir, "d", b["date"] + ".json")
         os.makedirs(os.path.dirname(hp), exist_ok=True)
-        json.dump({"src": URL, "changed": now, "board": b}, open(hp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print("갱신", fp, now, "보드", len(boards), "탑승지", [len(b["stops"]) for b in boards])
+        json.dump({"src": URL, "changed": stamp, "board": b}, open(hp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("갱신", fp, stamp, "보드", len(boards), "탑승지", [len(b["stops"]) for b in boards])
 
 if __name__ == "__main__":
     main()

@@ -338,10 +338,13 @@ $('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}of
 const BUS={d:null,sel:'',tm:0};
 async function busFetch(){try{const r=await fetch('bus/latest.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 function busSum(d){if(!d||!d.boards||!d.boards.length)return '아직 읽은 시간표가 없습니다';const b=d.boards[0];return esc((b.shift_n||'')+' · '+(b.date_n||b.date)+' · 작업시작 '+(b.start||'미정')+(b.start_state?' '+b.start_state:''))+' · 탑승지 '+b.stops.length+'곳<br>바뀐 시각 '+esc(d.changed||'')}
-async function busCheck(){const d=await busFetch();if(!d)return;BUS.d=d;const seen=store.get('gi_bus_fp');$('busS').innerHTML=busSum(d);
+async function busState(){try{const r=await fetch('bus/state.json?'+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
+const busMD=x=>{const m=/^\d{4}-(\d\d)-(\d\d)/.exec(x||'');return m?(+m[1])+'/'+(+m[2]):x};
+async function busCheck(){const d=await busFetch();if(!d)return;BUS.d=d;const seen=store.get('gi_bus_fp');const S=await busState();BUS.st=S;
+  $('busS').innerHTML=busSum(d)+(S?'<br>'+(S.done?'✅ '+esc((S.new_dates||[]).map(busMD).join('·'))+' 시간표 반영 끝('+esc((S.done_at||'').slice(11))+') · 내일 07:00 다시 확인':'🔎 새 출근일이 올라올 때까지 10분마다 확인 중'):'');
   const nw=!!(d.fp&&seen&&seen!==d.fp);if(!seen&&d.fp)store.set('gi_bus_fp',d.fp);$('busNew').hidden=!nw;
   const me=document.querySelector('.nav button[data-k="me"]');if(me)me.classList.toggle('busDot',nw);
-  if(nw&&store.get('gi_bus_told')!==d.fp){store.set('gi_bus_told',d.fp);toast('통근버스 시간표가 새로 올라왔습니다 · 내정보에서 보기')}
+  if(nw&&store.get('gi_bus_told')!==d.fp){store.set('gi_bus_told',d.fp);toast(((d.new_dates||[]).length?d.new_dates.map(busMD).join('·')+' ':'')+'통근버스 시간표가 새로 올라왔습니다 · 내정보에서 보기')}
   if(!$('vBus').hidden)busDraw()}
 function busDraw(){const d=BUS.d,el=$('busB');if(!d||!d.boards||!d.boards.length){el.innerHTML='<div class="card">아직 읽은 시간표가 없습니다. 10분 안에 다시 확인합니다.</div>';return}
   if(d.fp)store.set('gi_bus_fp',d.fp);$('busNew').hidden=true;const me=document.querySelector('.nav button[data-k="me"]');if(me)me.classList.remove('busDot');

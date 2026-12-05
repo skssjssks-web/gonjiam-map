@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/bus.yml','tools/bus_parse.py']
+    paths: ['.github/workflows/bus.yml','tools/bus_parse.py','gi/bus/config.json']
 permissions:
   contents: write
 concurrency: { group: bus, cancel-in-progress: false }
@@ -16,14 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 1 }
-      - name: fetch
+      - name: read
         run: |
-          mkdir -p gi/bus
-          curl -sSL -m 30 -A "Mozilla/5.0 (Linux; Android 14) GiBus" https://cplogis.co.kr/bus -o /tmp/bus.html -w '%{http_code}\n' | tee /tmp/code
-          ls -l /tmp/bus.html
-      - name: parse
-        run: |
-          rm -f gi/bus/raw.html; if [ -f tools/bus_parse.py ]; then python3 -I tools/bus_parse.py /tmp/bus.html gi/bus || echo "🔴 통근버스 읽기 실패"; else cp /tmp/bus.html gi/bus/raw.html; fi
+          F=""; [ "${{ github.event_name }}" = "workflow_dispatch" ] && F="--force"
+          python3 -I tools/bus_parse.py --auto gi/bus $F || echo "🔴 통근버스 읽기 실패"
       - name: commit
         run: |
           git config user.name "gi-bus-bot"; git config user.email "gi-bus-bot@users.noreply.github.com"
