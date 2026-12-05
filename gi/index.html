@@ -505,7 +505,9 @@ async function engProbe(){ENG.on=false;const w=engWant();if(!w||!ME||!ME.admin)r
   ENG.live=w==='live';ENG.on=true;
   if(!ENG.live){let g=null;try{g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/'],p_have:{}})}catch(e){}   // 연습 자리에 전에 쓴 것 이어받기(엔진 기억: 첫 총대수 등)
     if(g&&g.ok)for(const k in g.docs){const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}}
-  try{window.__giWT(window)}catch(e){}engBar();return true}
+  try{window.__giWT(window)}catch(e){}engBar();engSelfUp();return true}
+function engSelfUp(){if(window.__engUp)return;window.__engUp=1;let H0='';const hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};   // 엔진 탭: Gi 새 판이 올라오면 스스로 새로고침(마스터 F5 없이)
+  const ck=async()=>{try{const t=await (await fetch(location.pathname+'?gv='+Date.now(),{cache:'no-store'})).text();if(t.length<1000)return;const h=hs(t);if(!H0){H0=h;return}if(h!==H0){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;try{await engFlush()}catch(e){}location.reload()}}catch(e){}};ck();setInterval(ck,6e5)}
 window.__engW=function(pp,o){if(!ENG.on)return Promise.resolve();ENG.own[pp]=1;if(o==null)delete LIVE.db[pp];else LIVE.db[pp]=o;ENG.q[pp]=o==null?null:o;
   clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,1500);return Promise.resolve()};
 /* Gi 엔진: 관제앱이 claude.ai 연결로 하던 구글 시트·Claude 호출을 서버 길로(12-05 마스터 「다 Gi가 맡게」). 주소·열쇠는 서버가 마스터 계정에만 줌 */
