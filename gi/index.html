@@ -430,6 +430,10 @@ function giSheet(title,lines,btns,img){let d=$('giInsS');d&&d.remove();d=documen
   d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d)}
 window.__giInstall=async function(){
   const u=navigator.userAgent||'',and=/Android/.test(u),ios=/iPhone|iPad/.test(u);
+  /* 0) 윈도우 PC(마스터 12-06 02:30 「크롬 아이콘 말고 아예 프로그램으로」): Gi-PC.exe 바로 받기. 이미 Gi PC 프로그램 안이면 안내만 */
+  if(window.GiWin)return giSheet('지금 이 창이 Gi PC 프로그램입니다',['바탕화면·시작 메뉴의 Gi 아이콘으로 여시면 됩니다.','지우려면 윈도우 설정 → 앱 → 「Gi (곤지암 관제)」 제거.'],[{t:'주소 보내기',f:giShareUrl},{t:'폰 앱 받기',pri:1,f:()=>window.__giPhoneApk()}]);
+  if(/Windows NT/.test(u)&&!window.GiNative){const dl=()=>{const a=document.createElement('a');a.href='Gi-PC.exe?v='+Date.now();a.download='Gi-PC.exe';document.body.appendChild(a);a.click();a.remove()};dl();
+    return giSheet('Gi PC 프로그램 받는 중',['① 다 받으면 아래(또는 오른쪽 위)의 Gi-PC.exe 를 눌러 실행하세요. 관리자 권한 없이 깔리고 바탕화면·시작 메뉴에 Gi 아이콘이 생깁니다.','② 파란 창 「Windows의 PC 보호」가 뜨면 「추가 정보」→「실행」. 크롬이 「흔하지 않은 파일」이라고 하면 「유지」. (무료로 만든 프로그램이라 서명이 없어서 나오는 경고입니다)','③ 회사 PC 가 프로그램 실행을 막으면 「크롬 앱으로 설치」를 누르세요.'],[{t:'다시 받기',f:dl},{t:'크롬 앱으로 설치',f:async()=>{if(DIP){const e=DIP;DIP=null;try{e.prompt();await e.userChoice}catch(x){}try{setUI()}catch(x){}}else giSheet('크롬 앱으로 설치',['주소창 오른쪽 설치 그림(모니터에 화살표)을 누르세요.','그림이 없으면 ⋮ → 「전송, 저장, 공유」→「페이지를 앱으로 설치」.'])}}])}
   /* 1) 크롬이 설치 창을 줄 수 있으면 바로 띄운다(한 번 누르면 설치) */
   if(!DIP&&!window.GiNative&&!STANDALONE)for(let i=0;i<10&&!DIP;i++)await new Promise(r=>setTimeout(r,150));
   if(DIP){const e=DIP;DIP=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){INSTALLED=true;toast('설치했습니다 · 바탕화면(폰은 홈 화면)의 Gi 아이콘으로 여세요')}}catch(x){}try{setUI()}catch(x){}return}
