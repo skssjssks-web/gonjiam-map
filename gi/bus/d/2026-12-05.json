@@ -1,6 +1,6 @@
 {
  "src": "https://cplogis.co.kr/bus",
- "changed": "2026-12-05 09:17",
+ "changed": "2026-12-05 17:03",
  "board": {
   "shift": "1",
   "shift_n": "야간1",
@@ -16,15 +16,7 @@
     "via": false,
     "live": "운행 중",
     "loc": "GS25의정부신흥로점 앞(의정부역 3번출구, 경전철역 2번출구)",
-    "times": [
-     {
-      "bk": "1:1",
-      "car": "1호차",
-      "t": "16:55",
-      "em": "",
-      "st": ""
-     }
-    ],
+    "times": [],
     "path": [],
     "link": "https://map.kakao.com/?map_type=TYPE_MAP&itemId=770652907&q=GS25+%EC%9D%98%EC%A0%95%EC%8B%A0%ED%9D%A5%EB%A1%9C%EC%A0%90&urlLevel=1&urlX=509418&urlY=1177838",
     "lat": 37.739926,
