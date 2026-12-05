@@ -362,7 +362,7 @@ function busSum(d){if(!d||!d.boards||!d.boards.length)return '아직 읽은 시�
 async function busState(){try{const r=await fetch('bus/state.json?'+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
 const busMD=x=>{const m=/^\d{4}-(\d\d)-(\d\d)/.exec(x||'');return m?(+m[1])+'/'+(+m[2]):x};
 async function busCheck(){const d=await busFetch();if(!d)return;BUS.d=d;const seen=store.get('gi_bus_fp');const S=await busState();BUS.st=S;
-  $('busS').innerHTML=busSum(d)+(S?'<br>'+(S.done?'✅ '+esc((S.new_dates||[]).map(busMD).join('·'))+' 시간표 반영 끝('+esc((S.done_at||'').slice(11))+') · 내일 07:00 다시 확인':'🔎 새 출근일이 올라올 때까지 10분마다 확인 중'):'');
+  $('busS').innerHTML=busSum(d)+(S?'<br>'+(S.done?'✅ '+esc((S.new_dates||[]).map(busMD).join('·'))+' 시간표 반영 끝('+esc((S.done_at||'').slice(11))+') · 내일 06:00 다시 확인':'🔎 새 출근일이 올라올 때까지 10분마다 확인 중'):'');
   const nw=!!(d.fp&&seen&&seen!==d.fp);if(!seen&&d.fp)store.set('gi_bus_fp',d.fp);$('busNew').hidden=!nw;
   const me=document.querySelector('.nav button[data-k="me"]');if(me)me.classList.toggle('busDot',nw);
   if(nw&&store.get('gi_bus_told')!==d.fp){store.set('gi_bus_told',d.fp);toast(((d.new_dates||[]).length?d.new_dates.map(busMD).join('·')+' ':'')+'통근버스 시간표가 새로 올라왔습니다 · 내정보에서 보기')}

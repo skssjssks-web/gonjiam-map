@@ -105,7 +105,7 @@ def main():
         first, odir = args[0], args[1]
     os.makedirs(odir, exist_ok=True)
     cfgp, stp, lp = (os.path.join(odir, n) for n in ("config.json", "state.json", "latest.json"))
-    cfg = {"start": "07:00", "stop_on_new_date": True}
+    cfg = {"start": "06:00", "stop_on_new_date": True}
     try: cfg.update(json.load(open(cfgp, encoding="utf-8")))
     except Exception: pass
     state = {}
