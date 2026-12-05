@@ -491,7 +491,39 @@ window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;const dead=mo
   for(const k of ch){if(dead){ORD.pend[k]={l:o.m[k],d:o.opDay,at:Date.now()+12*3600e3};outAdd('hbord',{opDay:o.opDay,route:k,list:o.m[k]},'hbord|'+o.opDay+'|'+k);continue}ORD.pend[k]={l:o.m[k],d:o.opDay,at:Date.now()};let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'hbord',p_body:{opDay:o.opDay,route:k,list:o.m[k]}})}catch(e){}
     if(!j||!j.ok){delete ORD.pend[k];if(cur)LIVE.db['private/hbord']=cur;else delete LIVE.db['private/hbord'];
       toast(!j?'순번을 못 보냈습니다 · 인터넷을 확인해 주세요':j.err==='busy'?'순번을 너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j.err==='login'?'다시 로그인해 주세요':'순번을 못 보냈습니다');return}}};
+/* ===== Gi 엔진(12-05 마스터 「관제앱 없이 Gi 가 모든 걸 이어받게, 규칙 글자 하나 숫자 하나까지」) =====
+   관제앱과 똑같은 코드(이 안쪽 화면)를 「쓰기 켠」 상태로 돌려 관제앱이 하던 계산·저장을 그대로 한다. 새로 짠 계산이 아니라서 규칙이 같다.
+   켜는 법: 마스터 계정 + 주소 끝 ?eng=1 (한 번 열면 이 기기에 기억, ?eng=0 으로 끔) + 서버 rv_gi_eng_put 이 있을 때.
+   연습(기본): 결과를 서버 eng/<원래 이름> 에만 써서 관제앱 결과와 글자 대조. 실전(?eng=live, 대조 0건 뒤 마스터 승인): 원래 이름에 씀.
+   모니터링 스크립트 연결: 이 창에 window.CJX_FEED 등을 두면 안쪽 화면이 그대로 받음. 연습 중엔 안쪽이 스크립트로 내보내는 것(저장 확인·명령 등)을 막음. */
+const ENG={on:false,live:false,q:{},own:{},tm:0,busy:false,n:0,bad:0,err:'',at:0,okAt:0};window.__ENG=ENG;
+(function(){try{const u=new URLSearchParams(location.search).get('eng');if(u==='1'||u==='live')localStorage.setItem('gi_eng',u);else if(u==='0')localStorage.removeItem('gi_eng')}catch(e){}})();
+function engWant(){try{return localStorage.getItem('gi_eng')||''}catch(e){return''}}
+const engKey=pp=>(ENG.live?'':'eng/')+pp;
+async function engProbe(){ENG.on=false;const w=engWant();if(!w||!ME||!ME.admin)return false;
+  let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:{}})}catch(e){}if(!j||!j.ok){ENG.err=j&&j.err||'nofn';return false}
+  ENG.live=w==='live';ENG.on=true;
+  if(!ENG.live){let g=null;try{g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/'],p_have:{}})}catch(e){}   // 연습 자리에 전에 쓴 것 이어받기(엔진 기억: 첫 총대수 등)
+    if(g&&g.ok)for(const k in g.docs){const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}}
+  engBar();return true}
+window.__engW=function(pp,o){if(!ENG.on)return Promise.resolve();ENG.own[pp]=1;if(o==null)delete LIVE.db[pp];else LIVE.db[pp]=o;ENG.q[pp]=o==null?null:o;
+  clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,1500);return Promise.resolve()};
+async function engFlush(){if(ENG.busy){clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,1000);return}const ks=Object.keys(ENG.q);if(!ks.length)return;ENG.busy=true;
+  try{let part={},sz=0;const send=async()=>{if(!Object.keys(part).length)return;let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:part})}catch(e){}
+      if(!j||!j.ok){for(const k in part){const pp=ENG.live?k:k.slice(4);if(!(pp in ENG.q))ENG.q[pp]=part[k]}ENG.err=j&&j.err||'net';clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,10000)}
+      else{ENG.n+=j.n||0;ENG.bad+=j.bad||0;ENG.okAt=Date.now();ENG.err=''}part={};sz=0};
+    for(const pp of ks){const o=ENG.q[pp];delete ENG.q[pp];const l=o==null?4:JSON.stringify(o).length;if(sz+l>4500000)await send();part[engKey(pp)]=o;sz+=l}
+    await send()}finally{ENG.busy=false;ENG.at=Date.now();engBar()}}
+function engBar(){let b=$('engBar');if(!ENG.on){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='engBar';b.style.cssText='position:fixed;left:8px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:2147483000;background:#0B1F4D;color:#fff;font:800 12px/1.3 sans-serif;padding:5px 9px;border-radius:9px;pointer-events:none;opacity:.88';document.body.appendChild(b)}
+  const f=(()=>{try{return typeof window.CJX_FEED==='function'}catch(e){return false}})();
+  b.textContent=(ENG.live?'Gi 엔진 실전':'Gi 엔진 연습')+' · 모니터링 '+(f?'연결':'없음')+' · 저장 '+ENG.n+(ENG.err?' · 🔴 '+ENG.err:'')}
+setInterval(()=>{ENG.on&&engBar()},15000);
+// 스크립트 → 안쪽 화면: 이 창으로 온 cjx- 글은 안쪽으로 넘김(안쪽이 보낸 건 다시 안 넘김)
+window.addEventListener('message',e=>{try{const m=e.data;if(!ENG.on||!m||typeof m.cjx!=='string'||m.cjx.indexOf('cjx-')!==0)return;const w=$('liveF')&&$('liveF').contentWindow;if(!w||e.source===w)return;w.postMessage(m,'*')}catch(x){}});
 const SHIM=`(function(){var P=parent,G=function(){return P.__GI_DB||{}},subs=[];
+/* Gi 엔진: 쓰기를 서버로(P.__engW), 모니터링 스크립트 함수(CJX_*)는 바깥 창 것을 씀. 연습 중엔 내보내는 함수는 빈 함수 */
+var E=function(){return !!(P.__ENG&&P.__ENG.on)};function ew(pp,o){return P.__engW(pp,o==null?null:JSON.parse(JSON.stringify(o))).then(function(){try{window.__giPush&&window.__giPush([pp])}catch(e){}})}
+if(E()){var CJIN={FEED:1,BF:1,BF2:1,TRKR:1};['FEED','MON','PLAN','HEALTH','FIXACK','HEAL','PIPE','RELOAD','CMD','BF','BF2','BFACK','TRK','TRKR'].forEach(function(n){var k='CJX_'+n,loc;try{Object.defineProperty(window,k,{configurable:true,get:function(){if(loc)return loc;var f;try{f=P[k]}catch(e){}if(typeof f!=='function')return undefined;if(!P.__ENG.live&&!CJIN[n])return function(){return null};return function(){return f.apply(P,arguments)}},set:function(v){loc=v}})}catch(e){}})}
 try{document.documentElement.classList.add('gigsb')}catch(e){}
 /* 바깥 주소 링크를 화면 안에서 열면 관제 화면이 사라진다 → 새 창으로 */
 document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!t)return;var h=t.getAttribute('href')||'';if(!/^https?:/i.test(h))return;e.preventDefault();P.open(h,'_blank')}catch(x){}},true);
@@ -504,12 +536,12 @@ function qs(path,W){var docs=ids(path).map(function(i){return sd(path,i)});if(W&
 var no=function(){return Promise.resolve()};
 function Q(path,W){W=W||[];var q={where:function(a,o,v){return Q(path,W.concat([[a,o,v]]))},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){var m=mw(path,1);return m?m.then(function(){return qs(path,W)},function(){return qs(path,W)}):Promise.resolve(qs(path,W))},
  onSnapshot:function(f){var s={c:path,f:f,w:W};subs.push(s);mw(path,1);setTimeout(function(){try{f(qs(path,W))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
-function D(path,id){return{id:id,path:path+'/'+id,get:function(){if(path==='vehx'&&id==='idx'&&!G()['vehx/idx']&&P.__giVeh)return P.__giVeh('*').then(function(d){return{id:id,exists:true,ref:{id:id,path:'vehx/idx'},data:function(){return cp(d)}}},function(){return sd(path,id)});if(path==='veh'&&!G()['veh/'+id]&&P.__giVeh)return P.__giVeh(id).then(function(d){return d?{id:id,exists:true,ref:{id:id,path:'veh/'+id},data:function(){return cp(d)}}:sd(path,id)},function(){return sd(path,id)});var m=mw(path+'/'+id);return m?m.then(function(){return sd(path,id)},function(){return sd(path,id)}):Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}if(path==='ringo'&&P.__giAdm){var o2=cp(o);return P.__giAdm(pp,o2).then(function(){G()[pp]=o2})}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:no,acquire:function(){return Promise.resolve({release:no})},
+function D(path,id){return{id:id,path:path+'/'+id,get:function(){if(path==='vehx'&&id==='idx'&&!G()['vehx/idx']&&P.__giVeh)return P.__giVeh('*').then(function(d){return{id:id,exists:true,ref:{id:id,path:'vehx/idx'},data:function(){return cp(d)}}},function(){return sd(path,id)});if(path==='veh'&&!G()['veh/'+id]&&P.__giVeh)return P.__giVeh(id).then(function(d){return d?{id:id,exists:true,ref:{id:id,path:'veh/'+id},data:function(){return cp(d)}}:sd(path,id)},function(){return sd(path,id)});var m=mw(path+'/'+id);return m?m.then(function(){return sd(path,id)},function(){return sd(path,id)}):Promise.resolve(sd(path,id))},set:function(o){var pp=path+'/'+id;if(E())return ew(pp,o);if(path==='private/g15/q'){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}if(path==='ringo'&&P.__giAdm){var o2=cp(o);return P.__giAdm(pp,o2).then(function(){G()[pp]=o2})}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(E()){var d0=G()[pp];if(!d0)return Promise.reject(new Error('not-found'));var d1=JSON.parse(JSON.stringify(d0));for(var k0 in o)d1[k0]=o[k0];return ew(pp,d1)}if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:function(){return E()?ew(path+'/'+id,null):no()},acquire:function(){return Promise.resolve({release:no})},
  onSnapshot:function(f){var s={c:path,d:id,f:f};subs.push(s);mw(path+'/'+id);setTimeout(function(){try{f(sd(path,id))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}},collection:function(p){return C(path+'/'+id+'/'+p)}}}
-function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(){return Promise.resolve(D(path,'x'))};return q}
-var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){return{set:function(){},update:function(){},delete:function(){},commit:no}},
- runTransaction:function(f){return Promise.resolve(f({get:function(r){return r.get()},set:function(){},update:function(){},delete:function(){}}))}};
-var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve(false)},get:function(){return Promise.resolve({id:'gi',name:P.__GI_NAME||'',isOwner:false})}};
+function C(path){var q=Q(path);q.id=path.split('/').pop();q.path=path;q.doc=function(i){return D(path,i||'x')};q.add=function(o){if(E()){var i=Date.now().toString(36)+Math.random().toString(36).slice(2,8);return ew(path+'/'+i,o).then(function(){return D(path,i)})}return Promise.resolve(D(path,'x'))};return q}
+var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.join('/'),id)},batch:function(){var a=[],b={set:function(r,o){a.push(function(){return r.set(o)});return b},update:function(r,o){a.push(function(){return r.update(o)});return b},delete:function(r){a.push(function(){return r.delete()});return b},commit:function(){if(!E())return no();return a.reduce(function(p,f){return p.then(f)},Promise.resolve())}};return b},
+ runTransaction:function(f){var a=[];return Promise.resolve(f({get:function(r){return r.get()},set:function(r,o){E()&&a.push(function(){return r.set(o)})},update:function(r,o){E()&&a.push(function(){return r.update(o)})},delete:function(r){E()&&a.push(function(){return r.delete()})}})).then(function(v){return a.reduce(function(p,g){return p.then(g)},Promise.resolve()).then(function(){return v})})}};
+var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve(E())},get:function(){return Promise.resolve({id:'gi',name:P.__GI_NAME||'',isOwner:E()})}};
 // 캡처(저장)·공유: 관제앱은 navigator.share → claude downloads 차례로 쓴다. 앱(APK) 화면에는 둘 다 없어 안내 글만 떴다(마스터 12-04) → Gi 가 둘 다 채운다.
 // 캡처 = claude.use('downloads').save({filename,data}) → 폰 사진첩·내려받기에 저장 / 공유 = navigator.share({files}) → 저장 뒤 공유 창(카톡 등)
 function giB64(bl){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(String(f.result).split(',')[1]||'')};f.onerror=function(){r('')};f.readAsDataURL(bl)})}
@@ -586,8 +618,8 @@ async function outFlush(){if(OUTB.busy||LIVE.dead||!TOK)return;let a=outGet();if
   finally{outPut(a);OUTB.busy=false}if(sent){const now=Date.now();for(const pp in INP.pend)for(const k in INP.pend[pp])if(INP.pend[pp][k].at>now)INP.pend[pp][k].at=now;for(const k in ORD.pend)if(ORD.pend[k].at>now)ORD.pend[k].at=now}if(sent)toast('PC가 켜져서 폰에 모아 둔 입력 '+sent+'건을 관제앱으로 보냈습니다')}
 async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
-  for(const k in j.docs){if(k==='private/hbord')ordOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
-  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&LIVE.akey)&&!(PRV.docs&&PRV.docs[k])&&!MIR.got[k]){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
+  for(const k in j.docs){if(ENG.on&&ENG.own[k]&&(!ENG.live||k in ENG.q||ENG.busy)){LIVE.have[k]=j.docs[k].at;continue}if(k==='private/hbord')ordOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
+  for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&LIVE.akey)&&!(PRV.docs&&PRV.docs[k])&&!MIR.got[k]&&!(ENG.on&&ENG.own[k])){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
   inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];const gk=LIVE.db['people/~gk'];LIVE.akey=ME&&ME.admin?(j.admkey||gk&&gk.k||hw&&hw._gk||LIVE.akey||''):''}mirRe(ch);if(LIVE.akey)await admFill(ch);if(LIVE.key)await provFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);outBadge();outFlush();try{offSave()}catch(e){}try{liveAlerts()}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10)b.textContent='자료가 '+(m>=120?Math.floor(m/60)+'시간':m+'분')+' 전 것입니다 · 모니터링 PC가 꺼졌거나 끊겼습니다'}
@@ -700,7 +732,7 @@ async function liveApp(fast){let info=null,buf=null;
 const LERR={net:'연결이 안 됩니다. 잠시 뒤 다시 열어 주세요',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
 async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관제판을 여는 중입니다');
   try{window.__GI_NAME=ME&&ME.name||'';window.__GIADM=!!(ME&&ME.admin);
-    const cAt=await cacheLoad();const pS=liveSync(),pP=Promise.all([ordProbe(),admProbe()]).catch(()=>{});
+    try{await engProbe()}catch(e){}const cAt=await cacheLoad();const pS=liveSync(),pP=Promise.all([ordProbe(),admProbe()]).catch(()=>{});
     // 빠른 길: 폰에 남은 자료·화면 묶음으로 바로 띄우고, 서버 자료는 오는 대로 끼워 넣는다(일부러 기다리는 시간 없음)
     let fast=false;if(cAt&&LIVE.key&&LIVE.db['private/live']){try{fast=await liveApp(true)}catch(e){fast=false}}
     if(fast){LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
