@@ -675,7 +675,7 @@ async function brgSrv(tool,args){let q=null;try{q=await rpc('rv_gi_sheet_q',{p_t
   for(let i=0;i<85;i++){await new Promise(r=>setTimeout(r,i<5?600:1000));let t=null;try{t=await rpc('rv_gi_sheet_st',{p_token:TOK,p_id:q.id})}catch(e){}
     if(t&&t.ok&&!t.wait){if(t.status!==200)throw brgErr(t.status?'http_'+t.status:'timeout',t.err||'시트 다리 답 없음');let j=null;try{j=JSON.parse(t.body)}catch(e){}if(!j)throw brgErr('err','시트 다리 답 모양 다름');return j}}
   throw brgErr('timeout','시트 다리 답 늦음(85초)')}
-window.__giSheet=async function(tool,args,ph){if(!ENG.on&&!(ph&&tool==='get_values'&&ME&&ME.admin&&Date.now()-(window.__giHumanAt||0)<8000))throw brgErr('not_granted');const c=await brgCfg();if(!c.url||!c.key)throw brgErr('server_not_connected');
+window.__giSheet=async function(tool,args,ph){if(!ENG.on&&!(ph&&ME&&ME.admin&&((tool==='get_values'&&(Date.now()-(window.__giHumanAt||0)<8000||window.__giSW&&window.__giSW()))||(/^(update_values|update_spreadsheet)$/.test(tool)&&window.__giSW&&window.__giSW()))))throw brgErr('not_granted');const c=await brgCfg();if(!c.url||!c.key)throw brgErr('server_not_connected');
   // 12-06 회사 PC 는 script.google.com 이 막힘(03:32 엔진 탭 「시트 다리 연결 안 됨」) → 바로 못 가면 서버(rv_gi_sheet_q)가 대신 부르고 결과만 물어봄. 한 번 막히면 30분 서버 길.
   let j=null;if(!(BRG.srv&&Date.now()-BRG.srv<18e5)){let r=null;try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,tool,args}),redirect:'follow'})}catch(e){BRG.srv=Date.now()}
     if(r){try{j=await r.json()}catch(e){}if(!j)throw brgErr('http_'+r.status)}}
@@ -749,7 +749,7 @@ var mcpE={callTool:function(srv,tool,args){tool=String(tool||'');var lv=!!(P.__E
  if(tool!=='get_values'&&!lv)return Promise.resolve({payload:{status:'practice'}});
  return P.__giSheet?P.__giSheet(tool,JSON.parse(JSON.stringify(args||{}))):Promise.reject(ecd('server_not_connected'))}};
 /* 12-08 「Gi가 못 하는 것」 2·3·6: 폰 마스터도 사람이 막 누른 시트 읽기(직원현황·추천 비교 최신화 등)·지니 부르기는 서버 길로. 시트 쓰기는 PC/엔진 부탁(cbwrite·shsync)만 */
-var mcpP={callTool:function(srv,tool,args){tool=String(tool||'');if(tool==='get_values')return P.__giSheet?P.__giSheet(tool,JSON.parse(JSON.stringify(args||{})),1):Promise.reject(ecd('server_not_connected'));if(tool==='fire_trigger'){var tx=String(args&&args.text||'');try{var gd=G(),rq={};['private/geni_q','private/geni','private/fixq','private/monfix'].forEach(function(k){if(gd[k])rq[k]=gd[k]});tx+=' [Gi 폰 마스터가 부름 · 요청 문서] '+JSON.stringify(rq).slice(0,50000)}catch(e){}return P.__giFire?P.__giFire(args&&args.trigger_id,tx,1):Promise.reject(ecd('server_not_connected'))}return Promise.reject(ecd('not_granted'))}};
+var mcpP={callTool:function(srv,tool,args){tool=String(tool||'');if(tool==='get_values'||(/^(update_values|update_spreadsheet)$/.test(tool)&&P.__giSW&&P.__giSW()))return P.__giSheet?P.__giSheet(tool,JSON.parse(JSON.stringify(args||{})),1):Promise.reject(ecd('server_not_connected'));if(tool==='fire_trigger'){var tx=String(args&&args.text||'');try{var gd=G(),rq={};['private/geni_q','private/geni','private/fixq','private/monfix'].forEach(function(k){if(gd[k])rq[k]=gd[k]});tx+=' [Gi 폰 마스터가 부름 · 요청 문서] '+JSON.stringify(rq).slice(0,50000)}catch(e){}return P.__giFire?P.__giFire(args&&args.trigger_id,tx,1):Promise.reject(ecd('server_not_connected'))}return Promise.reject(ecd('not_granted'))}};
 var dls={save:function(o){var d=o&&o.data;return giSave(o&&o.filename||'Gi.png',d instanceof Blob?d:new Blob([d]),false)}};
 if(P.__giSave&&!navigator.share){try{navigator.share=function(o){var f=o&&o.files&&o.files[0];if(f)return giSave(f.name,f,true);if(o&&(o.text||o.url)&&P.__giShareTxt){P.__giShareTxt([o.title,o.text,o.url].filter(Boolean).join(' '));return Promise.resolve()}return Promise.reject(new Error('share'))};navigator.canShare=function(){return true}}catch(e){}}
 try{var _op=window.open;window.open=function(u){try{u=String(u||'');
@@ -855,7 +855,7 @@ window.__giFile=async function(name,akey){if(!/^(vehdoc|cnrows|adm|prov)$/.test(
 const ADM={p:null,docs:null};async function admFill(ch){if(!LIVE.akey)return;try{if(!ADM.p)ADM.p=window.__giFile('adm',LIVE.akey).then(async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(e=>{ADM.p=null;throw e});ADM.docs=await ADM.p}catch(e){return}
   for(const k in ADM.docs||{}){const c=LIVE.db[k];if(!c||c._gk){LIVE.db[k]=ADM.docs[k];ch&&ch.push(k)}}}
 /* 마스터가 Gi 에서 고친 문서(지금은 링고벨): 서버에 바로 저장 → 모니터링 PC 가 켜지면 관제앱에도 넣는다. PC 가 꺼져 있어도 Gi 에는 남는다. */
-window.__GIAW=false;function admProbe(){return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'x',p_body:{}}).then(j=>{window.__GIAW=!!(j&&j.err==='path');if(window.__GIAW)return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'private/gicmd',p_body:[]}).then(k=>{window.__GIRC=!!(k&&k.err==='form')})}).catch(()=>{})}
+window.__GIAW=false;function admProbe(){return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'x',p_body:{}}).then(j=>{window.__GIAW=!!(j&&j.err==='path');if(window.__GIAW)return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'private/gicmd',p_body:[]}).then(k=>{window.__GIRC=!!(k&&k.err==='form')}).then(()=>rpc('rv_gi_adm_set',{p_token:TOK,p_path:'cur/today',p_body:[]})).then(k=>{window.__GIDIR=!!(k&&k.err==='form')})}).catch(()=>{})}
 /* 12-05 「Gi 입력 전부」: 마스터 계정이 고칠 수 있는 문서(서버 rv_gi_adm_set 과 모니터링 ADMK 가 같은 목록). o=null 이면 지우기 */
 const ADM_RX=/^((people|equip|pcal|clean|notice)\/[A-Za-z0-9_-]{1,40}|ringo\/\d{4}-\d\d-\d\d|private\/(tmp|hwork|gjstf|gicmd))$/;/* 12-07 전화 문서 2개(contacts/phones·private/phones)는 통째 덮어쓰기로 다른 직원 칸이 지워질 수 있어 gi_ph_safe 서버 길이 생길 때까지 Gi 에서 쓰지 않음 */
 window.__giAdmOk=pp=>!!(window.__GIAW&&ME&&ME.admin&&ADM_RX.test(String(pp||'')));
@@ -866,26 +866,48 @@ const ADMS={n:0,at:0};
 /* 12-06 Gi 원격 단추(마스터 「PC 관제앱에서만 되던 입력 3가지 Gi 에서」): 시트 동기화·자료입력 저장/🧞·하차완료 손 입력은 폰 화면 상태로 직접 쓰면 시트·기록을 잘못 덮을 수 있어
    private/gicmd {q:[{id,cmd,at,a}]} 에 「부탁」만 넣는다 → 모니터링 → 관제앱 db → PC 관제앱(v973, 나중엔 Gi 엔진)이 같은 함수로 실행 → private/gicmdack 로 결과. 사람이 20초 안에 누른 것만. */
 const GRC={w:{},tm:null,done:{}};window.__giHumanAt=0;
-window.__GIRC=false;window.__giRC=async function(cmd,a){try{if(!window.__GIAW||!window.__GIRC||!ME||!ME.admin||(window.__ENG&&window.__ENG.on))return false}catch(e){return false}
+window.__GIRC=false;window.__giRC=async function(cmd,a,cpy){try{if(!window.__GIAW||!window.__GIRC||!ME||!ME.admin||(window.__ENG&&window.__ENG.on))return false}catch(e){return false}
   if(Date.now()-(window.__giHumanAt||0)>(cmd==='dbw'?60000:20000))return cmd==='unl';
   if((cmd==='insave'||cmd==='ingeni')&&a&&a.k==='rl'){toast('📷 사진 칸은 아직 PC 관제앱에서만 됩니다 · 글 칸은 Gi 에서 됩니다');return true}
   const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),cmd:String(cmd),at:Date.now(),a:a||{}};
   const cur=LIVE.db['private/gicmd'],q=((cur&&Array.isArray(cur.q))?cur.q:[]).filter(x=>x&&Date.now()-(+x.at||0)<6e5&&!(cmd==='dbw'&&x.cmd==='dbw'&&x.a&&a&&x.a.p===a.p&&!GRC.done[x.id])).concat([it]).slice(-10);
   if(JSON.stringify(q).length>190000){toast('글이 너무 커서 못 보냅니다 · PC 관제앱에서 해 주세요');return true}
   try{await window.__giAdm('private/gicmd',{q:q,at:Date.now()})}catch(e){return true}
-  const nm={shsync:'시트 동기화',insave:'자료 저장',ingeni:'지니에게 맡기기',unl:'하차완료 기록',cbwrite:'배차 시트 쓰기',dbw:'저장',vput:'보관함 저장',vph:'기사 전화 저장'}[cmd]||cmd;if(cmd==='dbw'){GRC.w[it.id]={nm:nm,at:Date.now(),q:1};grcWatch();return true}
+  const nm={shsync:'시트 동기화',insave:'자료 저장',ingeni:'지니에게 맡기기',unl:'하차완료 기록',cbwrite:'배차 시트 쓰기',dbw:'저장',vput:'보관함 저장',vph:'기사 전화 저장'}[cmd]||cmd;if(cpy){GRC.w[it.id]={nm:nm,at:Date.now(),q:1,cp:1};grcWatch();return true}if(cmd==='dbw'){GRC.w[it.id]={nm:nm,at:Date.now(),q:1};grcWatch();return true}
   if(cmd!=='unl'||!GRC.lastUnl||Date.now()-GRC.lastUnl>30000)toast(nm+' 부탁을 PC 관제앱에 보냈습니다 · 결과를 기다리는 중');if(cmd==='unl')GRC.lastUnl=Date.now();
   GRC.w[it.id]={nm:nm,at:Date.now()};grcWatch();return true};
 /* 12-08 「Gi가 못 하는 것」: 배차 입력(cur/today)·모니터링 명령(private/cmd)·바코드 목록(private/bcm)·스캔율 손 저장(scan/날짜)은 폰에서 쓰면 사라졌음 → PC 관제앱(v989+, 나중엔 Gi 엔진)이 gicTick dbw 로 대신 씀 */
 /* 보관함 직접 저장(사진 빼고): 폰은 못 쓰니 PC 관제앱 v990(나중엔 엔진)에 vput 부탁. undefined = 원래대로(엔진·다른 계정) */
 window.__giVput=async function(id,o){try{if(window.__ENG&&window.__ENG.on)return void 0;if(!o||JSON.stringify(o).length>180000)return void 0;return await window.__giRC('vput',{id:String(id),o:JSON.parse(JSON.stringify(o))})?true:void 0}catch(e){return void 0}};
 /* 기사 전화(차번→번호만, 이름 없음·마스터 12-08 「전화 버튼 누를 때만」) 손 저장 → vph 부탁 */
-window.__giVph=async function(k,v){try{if(window.__ENG&&window.__ENG.on)return false;return !!(await window.__giRC('vph',{k:String(k||''),v:String(v||'').replace(/\D/g,'')}))}catch(e){return false}};
-window.__giDbw=async function(pp,o){if(!(await window.__giRC('dbw',{p:pp,o:o})))throw new Error('off')};
+window.__giVph=async function(k,v){try{if(window.__ENG&&window.__ENG.on)return false;k=String(k||'');v=String(v||'').replace(/\D/g,'');
+  if(window.__giDirOk&&window.__giDirOk()&&k&&k.length<=24&&(!v||/^0\d{8,10}$/.test(v))){const val=v?{t:v,man:1,at:Date.now()}:null;let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:'private/vphone',p_body:{m:{[k]:val}}})}catch(e){}
+    if(j&&j.ok){const d=LIVE.db['private/vphone']||{},m=Object.assign({},d.m||{});if(val)m[k]=val;else delete m[k];LIVE.db['private/vphone']=Object.assign({},d,{m:m,at:Date.now()});try{window.__giRC('vph',{k:k,v:v},1)}catch(e){}return true}}
+  return !!(await window.__giRC('vph',{k:k,v:v}))}catch(e){return false}};
+/* 12-08 마스터 「관제앱을 통하지 않고 Gi 앱이 할 수 있게」: 배차 입력·모니터링 명령·바코드 목록·스캔율 손 저장·학습 항목·기사 전화·직원 전화는 Gi 서버에 바로(서버 gi_direct_1208).
+   관제앱 탭이 켜져 있으면 같은 내용을 사본 부탁(gicmd)으로도 보내 관제앱도 같게(꺼져 있으면 조용히 끝). 서버가 아직 옛 판이면 예전처럼 부탁만. */
+window.__GIDIR=false;const DIR_RX=/^(cur\/today|private\/(cmd|bcm|in_check|apply_\d{4}-\d\d-\d\d|learn\/items\/[A-Za-z0-9]{6,24})|scan\/\d{4}-\d\d-\d\d)$/;
+function dirOk(){try{return !!(window.__GIDIR&&ME&&ME.admin&&!(window.__ENG&&window.__ENG.on)&&Date.now()-(window.__giHumanAt||0)<90000)}catch(e){return false}}
+function dirPush(pp){try{const w=$('liveF')&&$('liveF').contentWindow;w&&w.__giPush&&w.__giPush([pp])}catch(e){}}
+async function dirPut(pp,o){let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}return j}
+window.__giDirOk=dirOk;
+window.__giDbw=async function(pp,o){if(dirOk()&&DIR_RX.test(String(pp||''))){const j=await dirPut(pp,o);
+    if(!j||!j.ok){toast(j&&j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j&&j.err==='form'?'저장할 수 없는 모양입니다 (너무 큼)':'🔴 Gi 서버에 저장하지 못했습니다 · 통신을 확인해 주세요');throw new Error('save')}
+    LIVE.db[pp]=o;LIVE.have[pp]=Date.now();ADMS.n++;ADMS.at=Date.now();try{window.__giRC('dbw',{p:pp,o:o},1)}catch(e){}return}
+  if(!(await window.__giRC('dbw',{p:pp,o:o})))throw new Error('off')};
+/* 직원 전화(관제앱 v994 pvViaPeople 이 people 로 보낼 때 같이): Gi 서버 private/phones·contacts/phones 에 그 사람 칸만 합침(번호·버스만, 빈 글자는 안 지움) */
+window.__giPh=async function(a){try{if(!dirOk()||!a||typeof a!=='object')return;for(const id in a){const f=a[id]||{};if(!/^[A-Za-z0-9_-]{1,40}$/.test(id))continue;const ph=String(f.ph||'').replace(/\D/g,''),bus=f.bus==null?'':String(f.bus);if(!ph&&!bus)continue;
+    const o={};if(ph)o.ph=ph;if(bus)o.bus=bus;const j=await dirPut('private/phones',{[id]:o});if(j&&j.ok){const d=Object.assign({},LIVE.db['private/phones']||{});d[id]=Object.assign({},d[id]||{},o);LIVE.db['private/phones']=d;dirPush('private/phones')}
+    const ct=LIVE.db['contacts/phones']||{};if(ph&&(f.__ct||ct[id])){const c={ph:ph};if(bus)c.bus=bus;const k=await dirPut('contacts/phones',{[id]:c});if(k&&k.ok){const e=Object.assign({},ct);e[id]=Object.assign({},e[id]||{},c);LIVE.db['contacts/phones']=e;dirPush('contacts/phones')}}}}catch(e){}};
+/* 배차 시트 쓰기: 폰 마스터가 누른 뒤 90초 동안은 폰이 시트 다리로 바로 읽고 씀(관제앱 cbSheetWrite 그대로) */
+/* 한 번 누름(arm) = 한 번 쓰기(beg~end). 쓰는 동안만 시트 쓰기 허용, 그동안 폰 자동 동기화는 쉼 */
+const SW={arm:0,act:0};window.__giSWarm=function(){if(dirOk())SW.arm=Date.now()+90000;return Date.now()<SW.arm};
+window.__giSWbeg=function(btn){if(btn)window.__giSWarm();if(Date.now()<SW.arm&&window.__GIDIR){SW.arm=0;SW.act++;return 1}return 0};window.__giSWend=function(){SW.act=Math.max(0,SW.act-1)};
+window.__giSW=function(){return !!(SW.act>0&&window.__GIDIR&&ME&&ME.admin&&!(window.__ENG&&window.__ENG.on))};
 function grcWatch(){if(GRC.tm)return;GRC.tm=setInterval(()=>{const ids=Object.keys(GRC.w);if(!ids.length){clearInterval(GRC.tm);GRC.tm=null;return}
   const L=((LIVE.db['private/gicmdack']||{}).L)||[];ids.forEach(id=>{const w=GRC.w[id],r=L.find(x=>x&&x.id===id);
-   if(r){delete GRC.w[id];GRC.done[id]=1;if(!w.q||!r.ok)toast((r.ok?'✅ ':'🔴 ')+w.nm+' · '+String(r.how||'').slice(0,80))}
-   else if(Date.now()-w.at>240000){delete GRC.w[id];toast('🔴 '+w.nm+' · 4분 안에 PC 관제앱 확인이 없습니다 · 모니터링 PC 관제앱 탭을 확인해 주세요')}})},3000)}
+   if(r){delete GRC.w[id];GRC.done[id]=1;if(!w.cp&&(!w.q||!r.ok))toast((r.ok?'✅ ':'🔴 ')+w.nm+' · '+String(r.how||'').slice(0,80))}
+   else if(Date.now()-w.at>240000){delete GRC.w[id];if(!w.cp)toast('🔴 '+w.nm+' · 4분 안에 PC 관제앱 확인이 없습니다 · 모니터링 PC 관제앱 탭을 확인해 주세요')}})},3000)}
 /* 출고분 묶음(arch/prov.bin, 앱 열쇠): 모니터링 PC 가 꺼져 서버에 아직 없는 날짜별 출고분(prov/<날짜>, 숫자만)을 채운다. 서버에 같은 날짜가 오면 서버 것이 이긴다. */
 const PRV={p:null,docs:null};async function provFill(ch){try{if(!PRV.p)PRV.p=window.__giFile('prov').then(async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(e=>{PRV.p=null;throw e});PRV.docs=await PRV.p}catch(e){return}
   for(const k in PRV.docs||{}){if(!(k in LIVE.have)&&LIVE.db[k]!==PRV.docs[k]){LIVE.db[k]=PRV.docs[k];ch&&ch.push(k)}}}
@@ -975,8 +997,13 @@ async function liveApp(fast){let info=null,buf=null;
   // 12-06 Gi 원격 단추: 시트 동기화·자료입력 저장/🧞·하차완료 손 입력 → parent.__giRC 가 PC 관제앱에 부탁(true 면 여기서 멈춤). 엔진·일반 계정은 false 라 원래대로.
   // v3.0 운송장 자동촬영 = 폰 카메라 직접(zxing, 가로·세로 바코드 모두). 폰 앱이 아니면 원래대로. __gjTk = Gi 바코드 도구에서 바로 조회
   html=html.split('async function tkLive(){if(!liveCamOK())').join('window.__gjTk=function(no){try{TK.q=no;tkPaint();tkAsk(no);return!0}catch(e){return!1}};async function tkLive(){if(parent.__giScanOk&&parent.__giScanOk()){if(TK.cur)return void toast("조회 중이에요 · 잠시 뒤 다시 눌러 주세요");const no=await parent.__giScan("tk");if(!no)return;if(!(/^\\d{12}$/.test(no)||tkOk(no)))return void toast("운송장번호가 아니에요 · "+no);TK.q=no;tkPaint();tkAsk(no);return}if(!liveCamOK())');
-  html=html.split('const o=await useCap("mcp");if(!o)return done(),void(a||toast("이 화면에서는 구글 시트 연결을 쓸 수 없어요",5e3));const i=S.cur&&S.cur.rows||{};').join('if(!a&&parent.__giRC&&await parent.__giRC("cbwrite",{}))return done();const o=await useCap("mcp");if(!o)return done(),void(a||toast("이 화면에서는 구글 시트 연결을 쓸 수 없어요",5e3));const i=S.cur&&S.cur.rows||{};');
+  html=html.split('const o=await useCap("mcp");if(!o)return done(),void(a||toast("이 화면에서는 구글 시트 연결을 쓸 수 없어요",5e3));const i=S.cur&&S.cur.rows||{};').join('if(!DBX.canW&&!(parent.__giSW&&parent.__giSW())&&!a&&parent.__giRC&&await parent.__giRC("cbwrite",{}))return done();const o=await useCap("mcp");if(!o)return done(),void(a||toast("이 화면에서는 구글 시트 연결을 쓸 수 없어요",5e3));const i=S.cur&&S.cur.rows||{};');
   html=html.split('async function vaultPut(s,a,e){if(!DBX.db||!DBX.canW)return!1;').join('async function vaultPut(s,a,e){if(!DBX.db||!DBX.canW)return!1;if(!(e&&e.length)&&parent.__giVput){const r=await parent.__giVput(s,a);if(r!==void 0)return r}');
+  html=html.split('async function cbSheetWrite(s,a,e){if(!DBX.canW)return').join('async function cbSheetWrite(s,a,e){if(!DBX.canW&&!(parent.__giSW&&parent.__giSW()))return');
+  html=html.split('{const _w=cbSheetWrite;cbSheetWrite=async function(s,a,e){const r=await _w.apply(this,arguments);').join('{const _w=cbSheetWrite;cbSheetWrite=async function(s,a,e){const __g=!DBX.canW&&parent.__giSWbeg?parent.__giSWbeg(s):0;try{return await __w2.apply(this,arguments)}finally{__g&&parent.__giSWend()}};const __w2=async function(s,a,e){const r=await _w.apply(this,arguments);');
+  html=html.split('async function cbSheetSync(s,a){').join('async function cbSheetSync(s,a){if(!DBX.canW&&parent.__giSW&&parent.__giSW())return;');
+  html=html.split('DBX.canW&&["lw","sheet","rt","cv"].includes(a)&&!1!==S.shAuto&&setTimeout(()=>cbSheetWrite(null,!0),400)').join('(DBX.canW||parent.__giSWarm&&parent.__giSWarm())&&["lw","sheet","rt","cv"].includes(a)&&!1!==S.shAuto&&setTimeout(()=>cbSheetWrite(null,!0),400)');
+  html=html.split('async function pvViaPeople(a){').join('async function pvViaPeople(a){try{parent.__giPh&&parent.__giPh(JSON.parse(JSON.stringify(a)))}catch(_){}');
   html=html.split('const ok=await vphSave(m);').join('const ok=(parent.__giVph&&await parent.__giVph(vk,d||""))||await vphSave(m);');
   html=html.split('async function cbSheetSync(s,a){').join('async function cbSheetSync(s,a){if(s&&!a&&parent.__giRC&&await parent.__giRC("shsync",{}))return;');
   html=html.split('const kd=IS_K[k],d=IN.d,sg=ivHash(t.trim());b&&(b.disabled=!0,b.textContent="저장 중…");').join('if(parent.__giRC&&await parent.__giRC("insave",{k:k,d:IN.d,t:String(IN[k]||"")}))return;const kd=IS_K[k],d=IN.d,sg=ivHash(t.trim());b&&(b.disabled=!0,b.textContent="저장 중…");');
