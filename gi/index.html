@@ -635,7 +635,8 @@ function engWant(){try{return localStorage.getItem('gi_eng')||''}catch(e){return
 const engSw=pp=>{try{return !!(ENG.ownRe&&ENG.ownRe.test(pp))}catch(e){return false}};
 const engKey=pp=>(ENG.live||engSw(pp)?'':'eng/')+pp;
 function engOwnSet(o){o=typeof o==='string'?o:'';if(o===(ENG.ownSrc||''))return;ENG.ownSrc=o;try{ENG.ownRe=o?new RegExp(o):null}catch(e){ENG.ownRe=null}}
-setInterval(async()=>{if(!ENG.on||ENG.live)return;try{const g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/~none'],p_have:{}});if(g&&g.ok&&'own' in g)engOwnSet(g.own)}catch(e){}},60000);
+async function engPull(){if(!ENG.on||ENG.live)return;try{const g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['cur/plan'],p_have:{}});if(!g||!g.ok)return;if('own' in g)engOwnSet(g.own);const c=g.docs&&g.docs['cur/plan'];if(c&&c.body&&!engSw('cur/plan')&&engPlanIn(c.body)){try{const w=$('liveF')&&$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(['private/plan'])}catch(e){}}}catch(e){}}
+setInterval(engPull,60000);
 /* 한 기기(같은 크롬)에 엔진 하나(12-06 모니터링 방): gi_eng 은 기기 기억이라 업무 창 Gi 탭도 엔진이 됐다 → 탭 자물쇠. 모니터링이 연 탭(cjxmon=1 · sessionStorage cjx-gieng-mon)이 우선, 나머지 탭은 보기만 */
 const ENGL={id:Math.random().toString(36).slice(2,10),tm:0};
 function engMon(){try{if(new URLSearchParams(location.search).get('cjxmon')==='1')sessionStorage.setItem('cjx-gieng-mon','1');return sessionStorage.getItem('cjx-gieng-mon')==='1'}catch(e){return false}}
@@ -649,7 +650,7 @@ async function engProbe(){ENG.on=false;const w=engWant();if(!w||!ME||!ME.admin)r
   let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:{}})}catch(e){}if(!j||!j.ok){ENG.err=j&&j.err||'nofn';return false}
   if(!engMine()){ENG.err='other';engWait();return false}ENG.live=w==='live';ENG.on=true;engHold();
   if(!ENG.live){let g=null;try{g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/'],p_have:{}})}catch(e){}   // 연습 자리에 전에 쓴 것 이어받기(엔진 기억: 첫 총대수 등)
-    if(g&&g.ok&&'own' in g)engOwnSet(g.own);if(g&&g.ok)for(const k in g.docs){if(k==='eng/~hb')continue;const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}}
+    if(g&&g.ok&&'own' in g)engOwnSet(g.own);if(g&&g.ok)for(const k in g.docs){if(k==='eng/~hb')continue;const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}try{await engPull()}catch(e){}}
   try{window.__giWT(window)}catch(e){}engBar();engSelfUp();return true}
 function engSelfUp(){if(window.__engUp)return;window.__engUp=1;let H0='';const hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};   // 엔진 탭: Gi 새 판이 올라오면 스스로 새로고침(마스터 F5 없이)
   const ck=async()=>{try{const t=await (await fetch(location.pathname+'?gv='+Date.now(),{cache:'no-store'})).text();if(t.length<1000)return;const h=hs(t);if(!H0){H0=h;return}if(h!==H0){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;try{await engFlush()}catch(e){}location.reload()}}catch(e){}};ck();setInterval(ck,6e5)}
