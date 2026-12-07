@@ -631,7 +631,11 @@ window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;const dead=mo
 const ENG={on:false,live:false,q:{},own:{},tm:0,busy:false,n:0,bad:0,err:'',at:0,okAt:0};window.__ENG=ENG;
 (function(){try{const u=new URLSearchParams(location.search).get('eng');if(u==='1'||u==='live')localStorage.setItem('gi_eng',u);else if(u==='0')localStorage.removeItem('gi_eng')}catch(e){}})();
 function engWant(){try{return localStorage.getItem('gi_eng')||''}catch(e){return''}}
-const engKey=pp=>(ENG.live?'':'eng/')+pp;
+/* 12-07 넘겨받기 스위치: 서버 cfg eng_own(정규식)에 든 문서는 연습 중에도 원래 이름으로 써서 Gi 정본이 된다(서버가 그동안 관제앱 사본으로 안 덮음, 엔진 3분 멈추면 자동으로 관제앱 사본 복귀). eng/ 에도 같이 써서 엔진 기억·대조용으로 남김. */
+const engSw=pp=>{try{return !!(ENG.ownRe&&ENG.ownRe.test(pp))}catch(e){return false}};
+const engKey=pp=>(ENG.live||engSw(pp)?'':'eng/')+pp;
+function engOwnSet(o){o=typeof o==='string'?o:'';if(o===(ENG.ownSrc||''))return;ENG.ownSrc=o;try{ENG.ownRe=o?new RegExp(o):null}catch(e){ENG.ownRe=null}}
+setInterval(async()=>{if(!ENG.on||ENG.live)return;try{const g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/~none'],p_have:{}});if(g&&g.ok&&'own' in g)engOwnSet(g.own)}catch(e){}},60000);
 /* 한 기기(같은 크롬)에 엔진 하나(12-06 모니터링 방): gi_eng 은 기기 기억이라 업무 창 Gi 탭도 엔진이 됐다 → 탭 자물쇠. 모니터링이 연 탭(cjxmon=1 · sessionStorage cjx-gieng-mon)이 우선, 나머지 탭은 보기만 */
 const ENGL={id:Math.random().toString(36).slice(2,10),tm:0};
 function engMon(){try{if(new URLSearchParams(location.search).get('cjxmon')==='1')sessionStorage.setItem('cjx-gieng-mon','1');return sessionStorage.getItem('cjx-gieng-mon')==='1'}catch(e){return false}}
@@ -645,7 +649,7 @@ async function engProbe(){ENG.on=false;const w=engWant();if(!w||!ME||!ME.admin)r
   let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:{}})}catch(e){}if(!j||!j.ok){ENG.err=j&&j.err||'nofn';return false}
   if(!engMine()){ENG.err='other';engWait();return false}ENG.live=w==='live';ENG.on=true;engHold();
   if(!ENG.live){let g=null;try{g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/'],p_have:{}})}catch(e){}   // 연습 자리에 전에 쓴 것 이어받기(엔진 기억: 첫 총대수 등)
-    if(g&&g.ok)for(const k in g.docs){const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}}
+    if(g&&g.ok&&'own' in g)engOwnSet(g.own);if(g&&g.ok)for(const k in g.docs){if(k==='eng/~hb')continue;const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}}
   try{window.__giWT(window)}catch(e){}engBar();engSelfUp();return true}
 function engSelfUp(){if(window.__engUp)return;window.__engUp=1;let H0='';const hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};   // 엔진 탭: Gi 새 판이 올라오면 스스로 새로고침(마스터 F5 없이)
   const ck=async()=>{try{const t=await (await fetch(location.pathname+'?gv='+Date.now(),{cache:'no-store'})).text();if(t.length<1000)return;const h=hs(t);if(!H0){H0=h;return}if(h!==H0){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;try{await engFlush()}catch(e){}location.reload()}}catch(e){}};ck();setInterval(ck,6e5)}
@@ -681,9 +685,9 @@ window.__giWT=function(W){try{if(W.__wt)return;const src='var T={};onmessage=fun
   try{W.navigator.locks&&W.navigator.locks.request('gi-engine-'+Math.random(),()=>new Promise(()=>{}))}catch(e){}}catch(e){}};
 async function engFlush(){if(ENG.busy){clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,1000);return}const ks=Object.keys(ENG.q);if(!ks.length)return;ENG.busy=true;
   try{let part={},sz=0;const send=async()=>{if(!Object.keys(part).length)return;let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:part})}catch(e){}
-      if(!j||!j.ok){for(const k in part){const pp=ENG.live?k:k.slice(4);if(!(pp in ENG.q))ENG.q[pp]=part[k]}ENG.err=j&&j.err||'net';clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,10000)}
+      if(!j||!j.ok){for(const k in part){const pp=k.indexOf('eng/')===0?k.slice(4):k;if(!(pp in ENG.q))ENG.q[pp]=part[k]}ENG.err=j&&j.err||'net';clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,10000)}
       else{ENG.n+=j.n||0;ENG.bad+=j.bad||0;ENG.okAt=Date.now();ENG.err=''}part={};sz=0};
-    for(const pp of ks){const o=ENG.q[pp];delete ENG.q[pp];const l=o==null?4:JSON.stringify(o).length;if(sz+l>4500000)await send();part[engKey(pp)]=o;sz+=l}
+    for(const pp of ks){const o=ENG.q[pp];delete ENG.q[pp];const l=o==null?4:JSON.stringify(o).length;if(sz+l>4500000)await send();part[engKey(pp)]=o;if(!ENG.live&&engSw(pp)){part['eng/'+pp]=o;sz+=l}sz+=l}
     await send()}finally{ENG.busy=false;ENG.at=Date.now();engBar()}}
 function engBar(){let b=$('engBar');if(!ENG.on){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='engBar';b.style.cssText='position:fixed;left:8px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:2147483000;background:#0B1F4D;color:#fff;font:800 12px/1.3 sans-serif;padding:5px 9px;border-radius:9px;pointer-events:none;opacity:.88';document.body.appendChild(b)}
   const f=(()=>{try{return typeof window.CJX_FEED==='function'}catch(e){return false}})();
