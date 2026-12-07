@@ -684,7 +684,7 @@ async function brgCfg(){if(BRG.c&&Date.now()-BRG.at<6e5)return BRG.c;let j=null;
 function brgErr(c,m){const e=new Error(m||c);e.code=c;return e}
 async function brgSrv(tool,args){let q=null;try{q=await rpc('rv_gi_sheet_q',{p_token:TOK,p_tool:tool,p_args:args||{}})}catch(e){}
   if(!q||!q.ok)throw brgErr(q&&q.err==='role'?'not_granted':'timeout','시트 다리 연결 안 됨(이 PC 는 구글 주소가 막혀 서버 길이 필요)');
-  for(let i=0;i<85;i++){await new Promise(r=>setTimeout(r,i<5?600:1000));let t=null;try{t=await rpc('rv_gi_sheet_st',{p_token:TOK,p_id:q.id})}catch(e){}
+  for(let i=0,w=0;i<85&&w<86e3;i++){const d=i<2?900:Math.min(2500,900+i*250);w+=d;await new Promise(r=>setTimeout(r,d));let t=null;try{t=await rpc('rv_gi_sheet_st',{p_token:TOK,p_id:q.id})}catch(e){}
     if(t&&t.ok&&!t.wait){if(t.status!==200)throw brgErr(t.status?'http_'+t.status:'timeout',t.err||'시트 다리 답 없음');let j=null;try{j=JSON.parse(t.body)}catch(e){}if(!j)throw brgErr('err','시트 다리 답 모양 다름');return j}}
   throw brgErr('timeout','시트 다리 답 늦음(85초)')}
 window.__giSheet=async function(tool,args,ph){if(!ENG.on&&!(ph&&ME&&ME.admin&&((tool==='get_values'&&(Date.now()-(window.__giHumanAt||0)<8000||window.__giSW&&window.__giSW()))||(/^(update_values|update_spreadsheet)$/.test(tool)&&window.__giSW&&window.__giSW()))))throw brgErr('not_granted');const c=await brgCfg();if(!c.url||!c.key)throw brgErr('server_not_connected');
@@ -692,6 +692,8 @@ window.__giSheet=async function(tool,args,ph){if(!ENG.on&&!(ph&&ME&&ME.admin&&((
   let j=null;if(!(BRG.srv&&Date.now()-BRG.srv<18e5)){let r=null;try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,tool,args}),redirect:'follow'})}catch(e){BRG.srv=Date.now()}
     if(r){try{j=await r.json()}catch(e){}if(!j)throw brgErr('http_'+r.status)}}
   if(!j)j=await brgSrv(tool,args);if(!j.ok){if(j.code==='key'){BRG.c=null}throw brgErr(j.code==='key'?'needs_reauth':j.code||'err',j.msg)}ENG.shAt=Date.now();return{payload:j.payload}};
+/* 12-08 모니터링 방 실측: 엔진 탭이 rv_gi_sheet_q 분당 14번·_st 44번 → 같은 시트 읽기는 20초 묶음(같은 요청 동시면 하나만), 쓰기 뒤엔 바로 비움 */
+(function(){const raw=window.__giSheet,C={};window.__giSheetN={hit:0,miss:0};window.__giSheet=function(tool,args,ph){if(tool!=='get_values'){for(const k in C)delete C[k];return raw(tool,args,ph)}const k=JSON.stringify(args||{}),c=C[k],now=Date.now();if(c&&(!c.done||now-c.at<2e4)){window.__giSheetN.hit++;return c.p}window.__giSheetN.miss++;const p=raw(tool,args,ph);const o=C[k]={p,at:now};p.then(()=>{o.done=1;o.at=Date.now()},()=>{if(C[k]===o)delete C[k]});return p}})();
 const GENI_T='trig_011xD86HWsqp4juWpDpMQ6ih';   // 열쇠가 없는 호출(모니터링 해결 등)은 지니 호출 문으로 대신 보냄(요청 글에 원래 문 이름을 붙여서)
 window.__giFire=async function(trig,text,ph){if(!(ENG.on&&ENG.live)&&!(ph&&ME&&ME.admin&&Date.now()-(window.__giHumanAt||0)<20000))throw brgErr('not_granted');trig=String(trig||'');text=String(text||'');
   try{const c=await brgCfg();if(trig!==GENI_T&&Array.isArray(c.fire)&&c.fire.indexOf(trig)<0&&c.fire.indexOf(GENI_T)>=0){text='[원래 부를 곳: '+trig+(trig==='trig_01Sg4jAe95DkXsS2drETTzw7'?' 「모니터링 해결 요청 받기」':'')+' · 그 문 열쇠가 없어 지니 호출 문으로 대신 보냄. 모니터링 관련이면 「실시간 모니터링 관제 노선에 맞추기」 방에 넘겨 처리] '+text;trig=GENI_T}}catch(e){}
