@@ -974,11 +974,11 @@ async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.vi
       /* 관제 화면이 다른 곳으로 넘어가 버렸으면(바깥 주소 열림 등) 다시 띄운다 */
       if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
       /* 12-07 마스터: 보는 중엔 새 판으로 바꿔 끼우지 않음(2분마다 → 없앰). 앱을 30초 넘게 내려 뒀다 돌아올 때만 새 판 확인 */
-      else if(!lost&&LIVE.resume&&!frameBusy()&&!frameTouch()){LIVE.resume=false;try{if(await liveApp())liveTab()}catch(e){}}}
+      else if(!lost&&(LIVE.resume||(document.visibilityState==='visible'&&Date.now()-(LIVE.useAt||Date.now())>3600000))&&!frameBusy()&&!frameTouch()){LIVE.resume=false;LIVE.useAt=Date.now();try{if(await liveApp())liveTab()}catch(e){}}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MIR.got={};MIR.x={};for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
-setInterval(liveTick,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')LIVE.hidAt=Date.now();else if(LIVE.hidAt&&Date.now()-LIVE.hidAt>30000)LIVE.resume=true});document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
+LIVE.useAt=Date.now();function giUse(){LIVE.useAt=Date.now()}['pointerdown','keydown','wheel'].forEach(e=>document.addEventListener(e,giUse,{capture:true,passive:true}));setInterval(()=>{try{const w=$('liveF').contentWindow;if(w&&!w.__giUse){w.__giUse=1;['pointerdown','keydown','wheel','touchmove'].forEach(e=>w.document.addEventListener(e,giUse,{capture:true,passive:true}))}}catch(e){}},5000);setInterval(liveTick,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-LIVE.useAt>3600000)LIVE.resume=true});document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
 
 // ── 폰 기능 (APK 안에서만 GiNative 가 있음) ──
