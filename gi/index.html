@@ -576,8 +576,19 @@ async function gackPull(){if(!TOK||!GACK.d||GACK.busy)return;GACK.busy=1;const d
   GACK.busy=0;if(!j||!j.ok){if(put.length&&(!j||j.err!=='many'))GACK.q=put.concat(GACK.q);return}
   if(d===GACK.d&&Array.isArray(j.k)){j.k.forEach(k=>GACK.s.add(String(k)));GACK.at=Date.now();gackKeep()}if(GACK.q.length)setTimeout(gackPull,300)}
 window.__giAck={has:(d,k)=>{gackDay(d);return GACK.s.has(k)},list:d=>{gackDay(d);return [...GACK.s]},
-  put:(d,ks)=>{gackDay(d);(ks||[]).forEach(k=>{k=String(k||'');if(k){GACK.s.add(k);GACK.q.includes(k)||GACK.q.push(k)}});gackKeep();gackPull()}};
-setInterval(()=>{if(!document.hidden&&GACK.d&&(GACK.q.length||Date.now()-GACK.at>20000))gackPull()},5000);
+  put:(d,ks)=>{gackDay(d);const nw=[];(ks||[]).forEach(k=>{k=String(k||'');if(k){GACK.s.add(k);nw.push(k);GACK.q.includes(k)||GACK.q.push(k)}});gackKeep();gackPull();gackToApp(d,nw)}};
+/* 12-07 20:34 마스터 「Gi 와 관제앱 둘 다 같은 내 계정인데 왜 안 이어져」: 마스터 계정이면
+   ① Gi 에서 누른 확인 → private/gicmd 「ack」 부탁 → 모니터링 → 관제앱 db private/gack (관제앱 v982 가 넣음)
+   ② 관제앱에서 누른 확인 → 관제앱 PC 탭이 private/gicmdack.gack 에 실음 → 거울로 Gi 에 옴 → 여기서 합치고 서버에도 남김 */
+const GAPP={q:[],tm:null};
+function gackToApp(d,ks){if(!ks.length||!ME||!ME.admin)return;GAPP.q.push({d,ks});if(GAPP.tm)return;GAPP.tm=setTimeout(async()=>{GAPP.tm=null;const L=GAPP.q.splice(0);if(!window.__GIAW||!window.__GIRC||!window.__giAdm)return;
+  const by={};L.forEach(x=>{(by[x.d]=by[x.d]||[]).push(...x.ks)});
+  const cur=LIVE.db['private/gicmd'];let q=((cur&&Array.isArray(cur.q))?cur.q:[]).filter(x=>x&&Date.now()-(+x.at||0)<6e5);
+  Object.keys(by).forEach(d=>{const k=[...new Set(by[d])].slice(0,50);q.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),cmd:'ack',at:Date.now(),a:{d,k}})});
+  try{await window.__giAdm('private/gicmd',{q:q.slice(-10),at:Date.now()})}catch(e){}},1500)}
+function gackFromApp(){try{if(!ME||!ME.admin||!GACK.d||typeof LIVE==='undefined')return;const g=LIVE.db['private/gicmdack'],a=g&&g.gack;if(!a||a.d!==GACK.d||!Array.isArray(a.k))return;let n=0;
+  a.k.forEach(k=>{k=String(k||'');if(k&&k.length<=160&&!GACK.s.has(k)){GACK.s.add(k);GACK.q.includes(k)||GACK.q.push(k);n++}});if(n){gackKeep();gackPull()}}catch(e){}}
+setInterval(()=>{gackFromApp();if(!document.hidden&&GACK.d&&(GACK.q.length||Date.now()-GACK.at>20000))gackPull()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GACK.d)gackPull()});
 window.__giTel=function(n){n=String(n||'').replace(/[^\d+]/g,'');if(!n)return;try{const l=document.createElement('a');l.href='tel:'+n;l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){location.href='tel:'+n}};
 if(window.GiNative&&GiNative.saveFile){window.__giSave=(n,m,d,sh)=>GiNative.saveFile(String(n),String(m),d,!!sh);window.__giShareTxt=t=>GiNative.share(String(t))}
