@@ -1,0 +1,53 @@
+name: gi-bk
+# 12-08 마스터 「창고에도 자동 저장, 데이터 저장 두세 번 일하는 일 없도록」
+# Gi 창고 정본 = Gi 서버(rv_private.gi_docs). 매일 두 번 최근 4일치 날짜 자료를 잠긴 사본으로 가지 gi-bk 에 쌓음(사람 손 없음).
+# 잠금 = 서버 열쇠(gi_store_key, 서버에만). 풀기 = apk/tools/gi_store.py 의 dec 와 같음.
+on:
+  schedule:
+    - cron: '40 12 * * *'   # 21:40 KST (로이스 입출고·스캔 저장 뒤)
+    - cron: '10 23 * * *'   # 08:10 KST (마대누락 확정·밤 자료 뒤)
+  workflow_dispatch:
+    inputs:
+      days: { description: '며칠 전까지(기본 4)', required: false, default: '4' }
+permissions:
+  contents: write
+concurrency: { group: gi-bk, cancel-in-progress: false }
+jobs:
+  bk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      URL: https://dzizyirxriqkqtxqmjcj.supabase.co/rest/v1/rpc
+      PK: sb_publishable_wQtMV2rQSfdn1u_g4Fii4g_IUvl7bxS
+      DAYS: "${{ github.event.inputs.days || '4' }}"
+    steps:
+      - name: get
+        run: |
+          set -e
+          git clone -q -b gi-bk "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" bk 2>/dev/null || { mkdir bk; cd bk; git init -q -b gi-bk; cd ..; }
+          cd bk; git config user.name gi-bk-bot; git config user.email gi-bk-bot@users.noreply.github.com
+          export TZ=Asia/Seoul; export STAMP=$(date +%Y-%m-%d_%H%M); mkdir -p bk
+          python3 -I - <<'PY'
+          import json,os,datetime,subprocess,time
+          n=int(os.environ.get('DAYS') or 4); n=max(1,min(n,40))
+          today=datetime.date.today(); ds=[(today-datetime.timedelta(days=i)) for i in range(n+1)]
+          groups=[['private/vault_index','private/cnday_idx']]
+          for d in ds:
+              a=d.isoformat(); b=a.replace('-','')
+              groups.append({'pre':['private/vault/items/'+a]})
+              groups.append({'pre':['bf/'+a]})
+              groups.append({'paths':['scan/'+a,'prov/'+a,'private/cnday_'+b,'daily/'+a,'jday/'+a,'veh/'+a,'unl/'+a,'hbmemo/'+a,'private/hbday_'+b,'jc5/'+a,'jc22/'+a,'jck/'+a]})
+          out={}
+          for i,g in enumerate(groups):
+              req=g if isinstance(g,dict) else {'paths':g}
+              json.dump({'p_req':req},open('/tmp/b.json','w'))
+              for t in range(3):
+                  r=subprocess.run(['curl','-sS','-m','120','-o','/tmp/r.json','-w','%{http_code}','-X','POST',os.environ['URL']+'/rv_gi_store_get','-H','apikey: '+os.environ['PK'],'-H','Authorization: Bearer '+os.environ['PK'],'-H','Content-Type: application/json','--data-binary','@/tmp/b.json'],capture_output=True,text=True)
+                  if r.stdout=='200': break
+                  time.sleep(5)
+              if r.stdout!='200': print('실패',req,r.stdout,open('/tmp/r.json').read()[:200]); raise SystemExit(1)
+              out[str(i)]=json.load(open('/tmp/r.json'))
+          json.dump(out,open("bk/"+os.environ["STAMP"]+".json","w"))
+          print('묶음',len(out))
+          PY
+          git add -A && git commit -qm "Gi 창고 자동 사본 $STAMP" && git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gi-bk
