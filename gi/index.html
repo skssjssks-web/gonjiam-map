@@ -841,6 +841,8 @@ async function liveApp(fast){let info=null,buf=null;
   html=html.split('if(!DBX.db||!DBX.canW)return void toast("관리자(편집 권한)로 열었을 때만 조회할 수 있어요");').join('if(!DBX.db)return;');
   // 일반 사원 전화(private/phones): 서버가 마스터·상위관리자에게만 내려 준다. 받은 사람 화면에서만 보이게 조건을 푼다.
   html=html.split('pvOf=s=>{const a=PV();return a&&a.phones&&a.phones[s]||null}').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"];return a&&a.phones&&a.phones[s]||g&&g[s]||null}');
+  // v978(12-07): pvOf 가 people pv 칸까지 합쳐 보이게 바뀜 → 같은 뜻으로 서버 사본(번호)도 보이게
+  html=html.split('pvOf=s=>{const a=PV(),b=a&&a.phones&&a.phones[s]||null,').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"],b=a&&a.phones&&a.phones[s]||g&&g[s]||null,');
   // 차량 순번 옮기기: 마스터 12-03 결정 = 멀티까지 모두. 서버 칸(rv_gi_wq_put)이 있을 때만(parent.__GIW) 조건을 푼다.
   html=html.split('mvOK=DBX.canW&&"all"===f&&!q').join('mvOK=(DBX.canW||parent.__GIW)&&"all"===f&&!q');
   html=html.split('if(!DBX.canW)return void toast("관리자만 순번을 옮길 수 있어요");').join('if(!DBX.canW&&!parent.__GIW)return void toast("지금은 순번을 옮길 수 없어요");');
