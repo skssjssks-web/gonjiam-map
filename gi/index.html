@@ -974,10 +974,28 @@ async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.vi
       /* 관제 화면이 다른 곳으로 넘어가 버렸으면(바깥 주소 열림 등) 다시 띄운다 */
       if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
       /* 12-07 마스터: 보는 중엔 새 판으로 바꿔 끼우지 않음(2분마다 → 없앰). 앱을 30초 넘게 내려 뒀다 돌아올 때만 새 판 확인 */
-      else if(!lost&&(LIVE.resume||(document.visibilityState==='visible'&&Date.now()-(LIVE.useAt||Date.now())>3600000))&&!frameBusy()&&!frameTouch()){LIVE.resume=false;LIVE.useAt=Date.now();try{if(await liveApp())liveTab()}catch(e){}}}
+      else if(!lost&&(LIVE.resume||(document.visibilityState==='visible'&&Date.now()-(LIVE.useAt||Date.now())>3600000))&&!frameBusy()&&!frameTouch()){LIVE.resume=false;LIVE.useAt=Date.now();NEWV.on=false;NEWV.ask='';giNewDot();try{if(await liveApp())liveTab()}catch(e){}}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MIR.got={};MIR.x={};for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
+/* 12-07 마스터 「새판이 나오면 새로고침에 알림표시나 화면 중앙에 새판설치 알림창」: 새 화면이 나오면 바로 바꾸지 않고 ↻ 단추에 빨간 점 + 가운데 알림창(지금 적용 / 나중에). 확인은 작은 app.json·index 머리(ETag)만 — 앱으로 돌아올 때와 켜 둔 동안 10분마다. 화면은 안 건드림 */
+const NEWV={on:false,ask:'',et:''};
+async function giNewChk(){try{if(OFF.on||!navigator.onLine||!LIVE.ok||!LIVE.h)return;let nw=false,why='';
+  try{const j=await (await fetch('app.json?t='+Date.now(),{cache:'no-store'})).json();if(j&&j.h&&j.h!==LIVE.h){nw=true;why='a'+j.h}}catch(e){}
+  try{const r=await fetch(location.pathname+'?_h='+Date.now(),{method:'HEAD',cache:'no-store'});const t=r.headers.get('etag')||r.headers.get('last-modified')||'';if(t){if(!NEWV.et)NEWV.et=t;else if(t!==NEWV.et){nw=true;NEWV.pg=1;why+='p'+t}}}catch(e){}
+  if(nw)giNewShow(why)}catch(e){}}
+function giNewApply(){NEWV.on=false;giNewDot();if(NEWV.pg){try{sessionStorage.removeItem('gi_pf')}catch(e){}location.replace(location.pathname+'?_='+Date.now());return}
+  (async()=>{try{if(await liveApp())liveTab()}catch(e){}})()}
+function giNewDot(){const on=NEWV.on;try{const b=$('rfb');if(b){b.classList.toggle('giNew',on);if(on)b.textContent='🔴 새 화면 적용하기';else b.textContent='새로고침 (새 화면 받기)';b.onclick=on?giNewApply:()=>location.reload()}}catch(e){}
+  try{const w=$('liveF').contentWindow,d=w.document,b=d.getElementById('rfb');if(!d.getElementById('giNewCss')){const st=d.createElement('style');st.id='giNewCss';st.textContent='#rfb{position:relative}#rfb .giNewDot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#F04452;border:2px solid #fff;box-shadow:0 0 0 1px rgba(240,68,82,.35)}';d.head.appendChild(st)}
+    if(b){let dot=b.querySelector('.giNewDot');if(on&&!dot){dot=d.createElement('span');dot.className='giNewDot';dot.setAttribute('aria-label','새 화면 있음');b.appendChild(dot)}else if(!on&&dot)dot.remove();b.title=on?'새 화면이 나왔습니다 · 누르면 적용':''}
+    w.__rf=on?function(){giNewApply()}:undefined}catch(e){}}
+function giNewShow(why){NEWV.on=true;giNewDot();if(NEWV.ask===why||(typeof engWant==='function'&&engWant()))return;
+  if(document.visibilityState!=='visible'||frameBusy()){setTimeout(()=>{if(NEWV.on)giNewShow(why)},20000);return}
+  NEWV.ask=why;giSheet('Gi 새 화면이 나왔습니다',['지금 적용하면 화면을 한 번 새로 그립니다.','「나중에」를 누르면 지금 화면 그대로 쓰고, ↻ 단추의 빨간 점을 누르면 그때 적용됩니다.'],[{t:'지금 적용',pri:1,f:giNewApply}]);
+  try{const bs=$('giInsS').querySelectorAll('.gis-r button');bs[bs.length-1].textContent='나중에'}catch(e){}}
+setInterval(()=>{if(document.visibilityState==='visible')giNewChk()},600000);setInterval(()=>{if(NEWV.on)giNewDot()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(giNewChk,1500)});setTimeout(giNewChk,8000);
 LIVE.useAt=Date.now();function giUse(){LIVE.useAt=Date.now()}['pointerdown','keydown','wheel'].forEach(e=>document.addEventListener(e,giUse,{capture:true,passive:true}));setInterval(()=>{try{const w=$('liveF').contentWindow;if(w&&!w.__giUse){w.__giUse=1;['pointerdown','keydown','wheel','touchmove'].forEach(e=>w.document.addEventListener(e,giUse,{capture:true,passive:true}))}}catch(e){}},5000);setInterval(liveTick,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-LIVE.useAt>3600000)LIVE.resume=true});document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
 
