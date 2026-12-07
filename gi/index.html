@@ -1017,6 +1017,9 @@ function v30Have(list){if(!NV||typeof NV.setHave!=='function'||!list)return;cons
 /* 관제앱 🔔(gj_g15w) → 폰 앱: Gi 를 닫아도 폰이 30초마다 확인해 입고되면 푸시·진동·빨간 띠 */
 function v30Urg(){if(!NV||typeof NV.setUrgent!=='function')return;let s='';try{s=localStorage.getItem('gj_g15w')||''}catch(e){}if(s===V30.uk)return;V30.uk=s;nv('setUrgent',s||'{}')}
 setInterval(v30Urg,4000);
+/* v3.7 위젯 = Gi 관제판 기준(마스터 12-07 「관제앱이 아니라 Gi 어플 기준」): Gi 화면 관제판이 그린 하차·상차 칸 글자(관제앱 wgOf)를 그대로 폰 위젯에. PC 관제앱 F5 필요 없음 */
+const V37={k:''};function v37Wg(){try{if(!NV||typeof NV.setWg!=='function'||!TOK)return;const L=LIVE.db['private/live'];if(!L)return;const f=$('liveF')&&$('liveF').contentWindow;if(!f||typeof f.__wgTest!=='function')return;const w=f.__wgTest(L);if(!w||!w.r||!w.r.length)return;const s=JSON.stringify({r:w.r,rc:w.rc||{},at:+L.at||Date.parse(L.at)||Date.now()});if(s===V37.k)return;V37.k=s;nv('setWg',s)}catch(e){}}
+setInterval(v37Wg,15000);
 /* 위젯·칩·알림을 눌러 들어올 때: 화면을 다시 열지 않고 그 칸으로 */
 window.__giNav=v=>{if(!TOK)return;if(v==='map'){const x=MENU.find(m=>m.k==='map');if(x)navGo(x)}else if(v==='me'){NAVK='me';view('vMe')}else if(v==='bar')barTool();else if(v==='search')giSearch();else{if($('vLive').hidden){const x=MENU.find(m=>m.k==='live');if(x)navGo(x)}}};
 /* Gi 칩 */
