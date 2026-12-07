@@ -968,6 +968,9 @@ async function liveApp(fast){let info=null,buf=null;
   html=html.split('pvOf=s=>{const a=PV(),b=a&&a.phones&&a.phones[s]||null,').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"],b=a&&a.phones&&a.phones[s]||g&&g[s]||null,');
   // 12-07 20:12 엔진 탭 「시트 get_values 실패」 = 관제앱이 시트 답을 20초만 기다림. 회사 PC 는 서버 대신 길(줄 서서 부름)이라 켤 때 몰리면 20초를 넘김 → Gi 안에서는 읽기 60초·쓰기 90초 기다림
   html=html.split('const i=/^(update|append|batch|fire)/.test(String(e))?4e4:2e4;').join('const i=/^(update|append|batch|fire)/.test(String(e))?9e4:6e4;');
+  // 12-08 Gi 창고 정본: 보관함 원문 읽기(vaultGet) — ① 항목 문서가 거울에 없으면 창고 원문(gi/m/v)에서 바로 ② 창고 원문은 기사 이름 지운 판(nn)이라 지문이 달라도 받음
+  html=html.split('async function vaultGet(s){const a=await DBX.db.doc(`private/vault/items/${s}`).get(),e0=a&&a.exists?a.data():null;if(!e0)return null;').join('async function vaultGet(s){const a=await DBX.db.doc(`private/vault/items/${s}`).get();let e0=a&&a.exists?a.data():null;if(!e0){try{const F=await claude.use("files"),r=F&&await F.read("archive/vault/"+s+".json"),j=r&&JSON.parse(new TextDecoder().decode(r.bytes));if(j&&j.gz)e0=Object.assign({},j,{fromArch:1})}catch(_){}}if(!e0)return null;');
+  html=html.split('if(j&&j.gz&&(!e.sha||!j.sha||j.sha===e.sha)){e.text=await gunB64(j.gz);e.fromArch=1}').join('if(j&&j.gz&&(!e.sha||!j.sha||j.sha===e.sha||j.nn)){e.text=await gunB64(j.gz);e.fromArch=1}');
   // 차량 순번 옮기기: 마스터 12-03 결정 = 멀티까지 모두. 서버 칸(rv_gi_wq_put)이 있을 때만(parent.__GIW) 조건을 푼다.
   html=html.split('mvOK=DBX.canW&&"all"===f&&!q').join('mvOK=(DBX.canW||parent.__GIW)&&"all"===f&&!q');
   html=html.split('if(!DBX.canW)return void toast("관리자만 순번을 옮길 수 있어요");').join('if(!DBX.canW&&!parent.__GIW)return void toast("지금은 순번을 옮길 수 없어요");');
