@@ -998,13 +998,16 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
   CBS.arr=()=>setUI();
   $('tN').onclick=()=>{nv('notify','Gi 시험 알림','경보가 오면 이렇게 울립니다',9001);nv('vibrate',400)};
   $('tC').onclick=()=>nv('captureShare');$('tP').onclick=()=>nv('print','Gi');$('tU').onclick=()=>updCheck(true)}
-async function updCheck(say){let j=null;try{j=await (await fetch('apk.json',{cache:'no-store'})).json()}catch(e){}
+async function updCheck(say){let j=null;try{j=await (await fetch('apk.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}
   const cur=nv('ver');if(!j||!cur){if(say)toast('새 판 정보를 못 받았습니다');return}
   if(vcmp(j.v,cur)>0&&(j.all||ME&&ME.admin)){const go=()=>nv('update',new URL('Gi.apk?v='+j.v,location.href).href);$('updB').hidden=false;$('updT').textContent='새 판 '+j.v+' 이 나왔습니다'+(j.note?' · '+j.note:'');$('updGo').onclick=go;
     /* v3.0 앱 안에서 스스로 업데이트(마스터 12-06 26번): 앱을 열 때 새 판이 있으면 바로 묻는다(판마다 한 번) */
     if(!say){let k='';try{k=sessionStorage.getItem('gi_updask')||''}catch(e){}if(k!==j.v){try{sessionStorage.setItem('gi_updask',j.v)}catch(e){}giSheet('Gi 새 판 '+j.v,['지금 판은 '+cur+'입니다.'+(j.note?' '+j.note:''),'「새 판 받기」를 누르면 받아서 설치 창이 뜹니다. 「설치」만 누르면 끝납니다.'],[{t:'새 판 받기',pri:1,f:go}])}}}
   else{$('updB').hidden=true;if(say)toast('지금 판('+cur+')이 최신입니다')}}
 // 경보: 관제 자료의 경보 줄이 새로 생기면 알림·음성 (숫자만 바뀐 것은 다시 안 울림)
+/* 12-07 마스터 「새 판 설치 문구가 안 뜬다」: 로그인할 때 한 번만 보던 것을 → 앱으로 돌아올 때마다·10분마다 다시 확인(서버 캐시 피해 ?t=) */
+let UPD_AT=0;function updAgain(){if(!ME||!window.GiNative||Date.now()-UPD_AT<60000)return;UPD_AT=Date.now();updCheck(false)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updAgain()});setInterval(updAgain,600000);
 const AL={seen:null};
 function liveAlerts(){const L=LIVE.db['private/live'],a=L&&L.snap&&Array.isArray(L.snap.alerts)?L.snap.alerts.map(String):[];const key=s=>s.replace(/\d+/g,'#');
   const now=new Set(a.map(key));if(AL.seen===null){AL.seen=now;return}
