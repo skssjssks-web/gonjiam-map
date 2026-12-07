@@ -776,7 +776,18 @@ async function outFlush(){if(OUTB.busy||LIVE.dead||!TOK)return;let a=outGet();if
   try{a=a.filter(x=>Date.now()-x.at<12*3600e3);while(a.length){const x=a[0];let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:x.kind,p_body:x.body})}catch(e){}
       if(!j)break;if(j.ok||j.err==='form'||j.err==='kind'||j.err==='role')a.shift();if(j.ok)sent++;else if(j.err==='busy'||j.err==='login')break}}
   finally{outPut(a);OUTB.busy=false}if(sent){const now=Date.now();for(const pp in INP.pend)for(const k in INP.pend[pp])if(INP.pend[pp][k].at>now)INP.pend[pp][k].at=now;for(const k in ORD.pend)if(ORD.pend[k].at>now)ORD.pend[k].at=now}if(sent)toast('PC가 켜져서 폰에 모아 둔 입력 '+sent+'건을 관제앱으로 보냈습니다')}
-async function liveSync(){let j=null;try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}catch(e){}
+/* 12-07 19:1x 엔진 탭 첫 열기 실패(첫 받기 약 12MB 한 번에 → 서버 시간 한도): 받은 게 거의 없을 때는 이름·크기 목록(rv_gi_list)을 먼저 받고 약 1.5MB씩 나눠 받는다. 한 덩어리는 3번까지 다시 시도 */
+async function giGetSplit(){if(Object.keys(LIVE.have).length>20)return rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have});
+  let L=null;try{L=await rpc('rv_gi_list',{p_token:TOK})}catch(e){}
+  if(!L||!L.ok||!L.list)return rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have});
+  const sz=L.sz||{},ps=Object.keys(L.list).filter(p=>!(p in LIVE.have)||LIVE.have[p]<L.list[p]),ck=[];let cur=[],tot=0;
+  for(const p of ps){const z=+sz[p]||1000;if(cur.length&&tot+z>1.5e6){ck.push(cur);cur=[];tot=0}cur.push(p);tot+=z}if(cur.length)ck.push(cur);
+  let out=null;for(let i=0;i<ck.length;i++){const set=new Set(ck[i]),hv=Object.assign({},LIVE.have);for(const p in L.list)if(!set.has(p))hv[p]=9e15;
+    try{if(ck.length>1&&!$('lvMsg').hidden)$('lvTxt').textContent='관제판을 여는 중입니다 ('+(i+1)+'/'+ck.length+')'}catch(e){}
+    let j=null;for(let t=0;t<3&&!j;t++){try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:hv})}catch(e){}if(!j)await new Promise(r=>setTimeout(r,1500*(t+1)))}
+    if(!j)return null;if(!j.ok)return j;if(!out)out=j;else{Object.assign(out.docs,j.docs||{});out.list=j.list;out.now=j.now}}
+  return out||rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have})}
+async function liveSync(){let j=null;try{j=await giGetSplit()}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];
   for(const k in j.docs){if(ENG.on&&ENG.own[k]&&(!ENG.live||k in ENG.q||ENG.busy)){LIVE.have[k]=j.docs[k].at;continue}if(k==='private/hbord')ordOver(j.docs[k].body);if(k==='cur/plan')planOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&LIVE.akey)&&!(PRV.docs&&PRV.docs[k])&&!MIR.got[k]&&!(ENG.on&&ENG.own[k])){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
