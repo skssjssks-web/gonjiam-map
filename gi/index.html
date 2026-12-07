@@ -239,36 +239,57 @@ setInterval(function(){try{if(!on())return;var t=P.__giPlanSt?P.__giPlanSt():"";
 })();
 </script>
 <script type="text/plain" id="tabSrchSrc">
-/* 탭별 검색(마스터 12-04 「하단 검색에 각 탭마다의 검색기능을 나눠줘」): 가운데 검색 단추 → 관제판은 차량·노선 검색(gjSrch), 다른 탭은 그 탭의 찾기 칸에 바로 넣는 아래 검색칸. 관제앱에 같은 것이 들어오면(window.gjTabSrch) 이 글은 건너뛴다. */
+try{/* v975 탭별 검색(마스터 12-07 「상단 대시보드 검색칸 없애고 하단 검색에 각 탭 검색 빠짐없이」). v955(마스터 12-04) 위에: ① 하단 검색이 있을 때(폰 html.gs946 · Gi html.gigsb) 각 탭 짙은 대시보드 안 검색칸을 숨김(칸은 그대로 두고 아래 칸이 글자를 넣음, 대시보드 숨기기 단추는 남김) ② 탭 안 찾기가 여럿이면 아래 칸 위에 고르기 단추(상품추적 운송장·분류코드, 통계 노선·차량·차량 기록·공용 샤시·점소, 인원 인원·노선·목록) ③ 대시보드 결과 목록은 아래 검색칸 바로 위에 떠서 보임 ④ 결과 누르면 검색 닫힘. 관제앱에 같은 것이 들어오면(window.gjTabSrch) 이 글은 건너뛴다. */
 (function(){
 if(window.gjTabSrch)return;
 var NM={plan:"실시간",find:"상품추적",ntc:"공지",ppl:"인원",log:"통계",eqp:"장비"};
-var SEL={plan:"#pq2",find:"#tk-q",ntc:"#ntq",log:"#lq",eqp:"#eqq"};
+/* [단추 글자, 칸, 0=대시보드(항상)·1=탭 안(그 화면에 보일 때만)] */
+var TG={plan:[["노선·차량","#pq2",0]],find:[["운송장","#tk-q",1],["추적상품 코드","#fq",1]],ntc:[["공지","#ntq",0]],ppl:[["인원·노선","[data-pls]",0],["목록 거르기","[data-plq]",1]],log:[["노선·차량","#lq",0],["차량 기록","#vehq",1],["공용 샤시","#pubq",1],["점소","#jmq",1]],eqp:[["장비","#eqq",0]]};
+var H=document.documentElement,PK={};
 function cur(){var b=document.querySelector('.nav button[aria-current="page"]');return b?b.dataset.v:""}
 function vis(e){return !!(e&&e.offsetParent)}
+function low(){return H.classList.contains("gs946")||H.classList.contains("gigsb")}
+function list(v){var el=document.getElementById("v-"+v),L=TG[v]||[],o=[];if(!el)return o;
+  L.forEach(function(x,i){var A=[].slice.call(el.querySelectorAll(x[1])),t=A.filter(vis)[0]||(x[2]?null:A[0]);t&&o.push({i:i,n:x[0],t:t,dash:!x[2]})});return o}
+function pick(v){var o=list(v);if(!o.length)return null;var k=PK[v];for(var j=0;j<o.length;j++)if(o[j].i===k)return o[j];return o[0]}
 function target(v){var el=document.getElementById("v-"+v);if(!el||!NM[v])return null;
-  var t=SEL[v]?el.querySelector(SEL[v]):null;if(t)return t;
+  var p=pick(v);if(p)return p.t;
   var a=[].slice.call(el.querySelectorAll(".cmd input[type=text],.cmd input[type=search]"));
   if(!a.length)a=[].slice.call(el.querySelectorAll("input[type=search],input[type=text]")).filter(function(e){return /찾기|검색/.test(e.placeholder||"")});
   return a.filter(vis)[0]||a[0]||null}
-var root=null,inp=null,tv="";
+var root=null,inp=null,chips=null,tv="",tt=null;
 function css(){if(document.getElementById("gtscss"))return;var st=document.createElement("style");st.id="gtscss";
-  st.textContent="#gts{position:fixed;left:0;right:0;bottom:var(--gtb,0px);z-index:2147482000;background:var(--surface,#fff);border-top:2px solid #3182F6;border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(11,27,58,.18);box-sizing:border-box;animation:gtsUp .22s ease-out}"
+  st.textContent="#gts{position:fixed;left:0;right:0;bottom:var(--gtb,0px);z-index:29;background:var(--surface,#fff);border-top:2px solid #3182F6;border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(11,27,58,.18);box-sizing:border-box;animation:gtsUp .22s ease-out}"
   +"#gts[hidden]{display:none}@keyframes gtsUp{from{transform:translateY(100%)}to{transform:none}}@media (prefers-reduced-motion:reduce){#gts{animation:none}}"
   +"#gts .gtl{display:flex;align-items:baseline;gap:8px;margin:0 2px 7px;font:800 14px/1.2 var(--f-sans,sans-serif);color:#1B64DA}#gts .gtl span{font-weight:700;font-size:12.5px;color:var(--ink2,#4E5968)}"
+  +"#gts .gtc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#gts .gtc[hidden]{display:none}#gts .gtc button{height:32px;padding:0 12px;border-radius:16px;border:1.5px solid #C9D6EA;background:var(--surface,#fff);color:#1B2B4A;font:800 13px/1 var(--f-sans,sans-serif)}#gts .gtc button[aria-pressed=true]{background:#3182F6;border-color:#3182F6;color:#fff}"
   +"#gts .gtr{display:flex;align-items:center;gap:8px}#gts .gti{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border:2px solid #3182F6;border-radius:14px;background:var(--surface,#fff);box-sizing:border-box}"
   +"#gts .gti svg{flex:none;width:20px;height:20px;fill:none;stroke:#3182F6;stroke-width:2.2;stroke-linecap:round}"
   +"#gts input{flex:1;min-width:0;border:0;outline:0;background:none;padding:0;margin:0;font:700 16px/1.2 var(--f-sans,sans-serif);color:var(--ink,#0B1B3A);-webkit-appearance:none;appearance:none}#gts input::placeholder{color:#6B7684;font-weight:600}"
-  +"#gts .gtx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#D5DBE3);background:var(--surface,#fff);color:#1B64DA;font:800 18px/1 sans-serif;padding:0}";
+  +"#gts .gtx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#D5DBE3);background:var(--surface,#fff);color:#1B64DA;font:800 18px/1 sans-serif;padding:0}"
+  /* 하단 검색이 있으면 대시보드 안 검색칸 숨김(대시보드 숨기기 단추만 오른쪽에 남김) */
+  +"html.gs946 .cmd .lqw>label.lqs,html.gigsb .cmd .lqw>label.lqs,html.gs946 .cmd .sb3>label.srch.dk,html.gigsb .cmd .sb3>label.srch.dk{display:none!important}"
+  +"html.gs946 .cmd .lqw,html.gigsb .cmd .lqw,html.gs946 .cmd .sb3,html.gigsb .cmd .sb3{justify-content:flex-end;padding-top:2px!important;padding-bottom:4px!important}"
+  /* 하단 검색이 열려 있으면 대시보드 결과 목록은 아래 검색칸 바로 위에 띄움 */
+  +"html.gtsopen .cmd .lqr:not([hidden]){position:fixed!important;left:10px;right:10px;top:auto!important;bottom:var(--gtsH,130px)!important;max-height:min(52vh,440px)!important;margin:0!important;z-index:30;border:2px solid #3182F6;border-radius:14px;box-shadow:0 10px 30px rgba(11,27,58,.30)}";
   document.head.appendChild(st)}
+css();
 function fire(t,n){try{t.dispatchEvent(new Event(n,{bubbles:true}))}catch(e){}}
-function push(){var t=target(tv);if(!t||!inp)return;if(t.value!==inp.value){t.value=inp.value;fire(t,"input");fire(t,"keyup")}}
-function lay(){if(!root)return;var vv=window.visualViewport,b=vv?Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)):0;root.style.setProperty("--gtb",b+"px")}
-function build(){if(root)return;css();root=document.createElement("div");root.id="gts";root.hidden=true;root.setAttribute("role","search");
-  root.innerHTML='<div class="gtl"><b id="gtsT"></b><span>이 화면에서 찾기</span></div><div class="gtr"><div class="gti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="gtsQ" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"></div><button type="button" class="gtx" aria-label="검색 닫기">✕</button></div>';
-  document.body.appendChild(root);inp=root.querySelector("#gtsQ");
+function push(){var t=target(tv);if(!t||!inp)return;tt=t;if(t.value!==inp.value){t.value=inp.value;fire(t,"input");fire(t,"keyup")}}
+function bar(){var L=[document.getElementById("nv9"),document.querySelector(".nav")];for(var i=0;i<2;i++){var b=L[i];if(b&&b.offsetHeight&&innerWidth<960){var r=b.getBoundingClientRect();if(r.bottom>=innerHeight-2&&r.top>innerHeight/2)return b.offsetHeight}}return 0}
+function lay(){if(!root)return;var vv=window.visualViewport,k=vv?Math.round(window.innerHeight-vv.height-vv.offsetTop):0,b=k>80?k:bar();root.style.setProperty("--gtb",b+"px");
+  H.style.setProperty("--gtsH",(b+(root.hidden?0:root.offsetHeight)+8)+"px")}
+function setT(v){var p=pick(v),t=target(v);root.querySelector("#gtsT").textContent=NM[v]+" 검색";
+  inp.placeholder=t&&t.placeholder||"찾을 말을 넣어 주세요";inp.setAttribute("aria-label",NM[v]+" 검색"+(p?" · "+p.n:""));inp.value=t&&t.value||"";tt=t;
+  var o=list(v);chips.hidden=o.length<2;chips.innerHTML=o.length<2?"":o.map(function(x){return '<button type="button" data-gk="'+x.i+'" aria-pressed="'+(p&&p.i===x.i)+'">'+x.n+'</button>'}).join("");
+  try{if(t&&vis(t)&&!(p&&p.dash&&low()))window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+window.scrollY-90),behavior:"smooth"})}catch(e){}
+  lay()}
+function build(){if(root)return;root=document.createElement("div");root.id="gts";root.hidden=true;root.setAttribute("role","search");
+  root.innerHTML='<div class="gtl"><b id="gtsT"></b><span>이 화면에서 찾기</span></div><div class="gtc" hidden></div><div class="gtr"><div class="gti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="gtsQ" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"></div><button type="button" class="gtx" aria-label="검색 닫기">✕</button></div>';
+  document.body.appendChild(root);inp=root.querySelector("#gtsQ");chips=root.querySelector(".gtc");
   inp.addEventListener("input",push);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();push();var t=target(tv);if(t){try{t.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",keyCode:13,which:13,bubbles:true}))}catch(x){}fire(t,"change")}inp.blur()}else if(e.key==="Escape")close()});
+  chips.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-gk]");if(!b)return;var o=tt;if(o&&o.value&&o.isConnected){o.value="";fire(o,"input");fire(o,"keyup")}PK[tv]=+b.dataset.gk;setT(tv);setTimeout(function(){try{inp.focus({preventScroll:true})}catch(x){}},30)});
   root.querySelector(".gtx").addEventListener("click",function(){close()});
   var n=document.querySelector(".nav");n&&new MutationObserver(function(){isOpen()&&cur()!==tv&&close()}).observe(n,{subtree:true,attributes:true,attributeFilter:["aria-current"]});
   window.addEventListener("resize",lay);window.visualViewport&&(visualViewport.addEventListener("resize",lay),visualViewport.addEventListener("scroll",lay))}
@@ -276,14 +297,19 @@ function isOpen(){return !!(root&&!root.hidden)}
 function open(){var v=cur(),t=target(v),G=window.gjSrch;
   if(!t){G&&G.open&&G.open();return}
   try{G&&G.isOpen&&G.isOpen()&&G.close()}catch(e){}
-  build();tv=v;root.querySelector("#gtsT").textContent=NM[v]+" 검색";inp.placeholder=t.placeholder||"찾을 말을 넣어 주세요";inp.setAttribute("aria-label",NM[v]+" 검색");inp.value=t.value||"";
-  root.hidden=false;lay();document.documentElement.classList.add("gtsopen");
-  try{if(vis(t))window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+window.scrollY-90),behavior:"smooth"})}catch(e){}
+  build();tv=v;root.hidden=false;H.classList.add("gtsopen");setT(v);
   setTimeout(function(){try{inp.focus({preventScroll:true})}catch(e){}},60)}
-function close(){if(!isOpen())return;root.hidden=true;document.documentElement.classList.remove("gtsopen");if(inp.value){inp.value="";push()}try{inp.blur()}catch(e){}}
+function close(){if(!isOpen())return;root.hidden=true;H.classList.remove("gtsopen");if(inp.value){inp.value="";push()}try{inp.blur()}catch(e){}lay()}
 function toggle(){var G=window.gjSrch;if(isOpen())return close();if(G&&G.isOpen&&G.isOpen())return G.close();open()}
-window.gjTabSrch={open:open,close:close,toggle:toggle,isOpen:isOpen};
+/* 결과 줄을 누르면(그 화면으로 이동) 검색 닫기 */
+document.addEventListener("click",function(e){try{if(!isOpen())return;var b=e.target&&e.target.closest&&e.target.closest(".cmd .lqr button,.cmd .lqr [data-i]");b&&setTimeout(close,80)}catch(x){}});
+/* 같은 탭 안에서 다른 작은 탭(통계 조회 등)으로 바뀌면 고르기 단추 다시 */
+setInterval(function(){try{if(!isOpen())return;var L=list(tv),o=L.length>1?L.map(function(x){return x.i}).join():"",c=[].map.call(chips.querySelectorAll("button"),function(b){return b.dataset.gk}).join();if(o!==c)setT(tv);if(tt&&!tt.isConnected){var t=target(tv);t&&inp.value&&t.value!==inp.value&&push()}}catch(e){}},700);
+/* 숨긴 대시보드 칸에 예전 글자가 남아 있으면(지울 단추가 안 보임) 비움 */
+setInterval(function(){try{if(!low()||isOpen())return;["#pq2","#lq","#eqq","#ntq","#v-ppl [data-pls]"].forEach(function(s){var t=document.querySelector(s);if(t&&t.value&&!vis(t)&&document.activeElement!==t){t.value="";fire(t,"input");fire(t,"keyup")}})}catch(e){}},1500);
+window.gjTabSrch={open:open,close:close,toggle:toggle,isOpen:isOpen,v:975};
 })();
+}catch(e){try{errLog("v975 탭별 검색",e)}catch(x){}}
 </script>
 <script>
 const SB='https://dzizyirxriqkqtxqmjcj.supabase.co',SBK='sb_publishable_wQtMV2rQSfdn1u_g4Fii4g_IUvl7bxS';
