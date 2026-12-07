@@ -781,7 +781,7 @@ async function giGetSplit(){if(Object.keys(LIVE.have).length>20)return rpc('rv_g
   let L=null;try{L=await rpc('rv_gi_list',{p_token:TOK})}catch(e){}
   if(!L||!L.ok||!L.list)return rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have});
   const sz=L.sz||{},ps=Object.keys(L.list).filter(p=>!(p in LIVE.have)||LIVE.have[p]<L.list[p]),ck=[];let cur=[],tot=0;
-  for(const p of ps){const z=+sz[p]||1000;if(cur.length&&tot+z>1.5e6){ck.push(cur);cur=[];tot=0}cur.push(p);tot+=z}if(cur.length)ck.push(cur);
+  for(const p of ps){const z=+sz[p]||1000;if(cur.length&&tot+z>4e6){ck.push(cur);cur=[];tot=0}cur.push(p);tot+=z}if(cur.length)ck.push(cur);
   let out=null;for(let i=0;i<ck.length;i++){const set=new Set(ck[i]),hv=Object.assign({},LIVE.have);for(const p in L.list)if(!set.has(p))hv[p]=9e15;
     try{if(ck.length>1&&!$('lvMsg').hidden)$('lvTxt').textContent='관제판을 여는 중입니다 ('+(i+1)+'/'+ck.length+')'}catch(e){}
     let j=null;for(let t=0;t<3&&!j;t++){try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:hv})}catch(e){}if(!j)await new Promise(r=>setTimeout(r,1500*(t+1)))}
