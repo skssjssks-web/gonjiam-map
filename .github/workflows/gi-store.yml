@@ -1,0 +1,49 @@
+name: gi-store
+# 12-07 Gi 창고 다리: 지니(클라우드)는 Supabase 에 직접 못 감.
+#  get: rv_gi_store_get(req) 의 잠긴 글(AES, 열쇠는 서버에만)을 gi-store 가지(한 커밋)에 올림 → 지니가 git 으로 받아 풂
+#  put: 지니가 gi-store-in 가지에 올린 잠긴 글(AES+HMAC)을 rv_gi_store_put 으로 넣음(서버가 열쇠로 확인·허용 경로만)
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'get 또는 put', required: true }
+      id: { description: '요청 번호(영숫자)', required: true }
+      req: { description: 'get: {"paths":[...],"pre":[...]}', required: false, default: '{}' }
+permissions:
+  contents: write
+concurrency: { group: gi-store, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      URL: https://dzizyirxriqkqtxqmjcj.supabase.co/rest/v1/rpc
+      PK: sb_publishable_wQtMV2rQSfdn1u_g4Fii4g_IUvl7bxS
+      MODE: "${{ github.event.inputs.mode }}"
+      RID: "${{ github.event.inputs.id }}"
+      REQ: "${{ github.event.inputs.req }}"
+    steps:
+      - name: check
+        run: |
+          echo "$RID" | grep -Eq '^[A-Za-z0-9_-]{1,40}$' || { echo "bad id"; exit 1; }
+          [ "$MODE" = get ] || [ "$MODE" = put ] || { echo "bad mode"; exit 1; }
+      - name: get
+        if: env.MODE == 'get'
+        run: |
+          set -e; mkdir -p out
+          python3 -I -c "import json,os;r=json.loads(os.environ['REQ']);assert isinstance(r,dict);json.dump({'p_req':r},open('body.json','w'))"
+          code=$(curl -sS -m 120 -o out/r.json -w '%{http_code}' -X POST "$URL/rv_gi_store_get" -H "apikey: $PK" -H "Authorization: Bearer $PK" -H 'Content-Type: application/json' --data-binary @body.json)
+          [ "$code" = 200 ] || { echo "http $code"; head -c 300 out/r.json; exit 1; }
+          python3 -I -c "import json;s=json.load(open('out/r.json'));assert isinstance(s,str) and len(s)>20;open('out/get.b64','w').write(s)"
+          rm out/r.json; ls -l out
+          cd out && git init -q -b gi-store && git config user.name gi-store-bot && git config user.email gi-store-bot@users.noreply.github.com
+          git add -A && git commit -qm "Gi 창고 get $RID"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gi-store
+      - name: put
+        if: env.MODE == 'put'
+        run: |
+          set -e
+          git clone -q --depth 1 -b gi-store-in "https://github.com/${{ github.repository }}.git" in
+          [ "$(git -C in log -1 --format=%s)" = "Gi 창고 put $RID" ] || { echo "id 안 맞음"; exit 1; }
+          python3 -I -c "import json;json.dump({'p_blob':open('in/put.b64').read().strip()},open('body.json','w'))"
+          code=$(curl -sS -m 120 -o r.json -w '%{http_code}' -X POST "$URL/rv_gi_store_put" -H "apikey: $PK" -H "Authorization: Bearer $PK" -H 'Content-Type: application/json' --data-binary @body.json)
+          cat r.json; echo; [ "$code" = 200 ] && grep -q '"ok" *: *true' r.json
