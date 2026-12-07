@@ -859,7 +859,9 @@ window.__giMir=function(p,isColl){if(!LIVE.key)return null;return mirIdx().then(
 window.__giVault=async function(id){if(!LIVE.akey)throw new Error('files');const I=await mirIdx();const h=I.v&&I.v[id];if(!h)throw new Error('files');return mirBin('m/v/'+h+'.bin',LIVE.akey)};
 window.__giRe=function(){LIVE.h='';liveApp().then(()=>liveTab()).catch(()=>{})};
 async function liveApp(fast){let info=null,buf=null;
-  if(fast){const c=await kvGet('app');if(c&&c.h&&c.buf){info={h:c.h};buf=new Uint8Array(c.buf)}else return false}
+  if(fast){const c=await kvGet('app');if(c&&c.h&&c.buf){info={h:c.h};buf=new Uint8Array(c.buf)}else return false
+    /* 12-07 마스터 「로딩 짧게·새로고침 너무 많아 흐름 끊김」: 폰에 남은 화면이 최신인지 작은 app.json 만 1.5초 안에 확인 → 같으면 바로 그리고(한 번만 그림), 다르면 새 판으로 처음부터 한 번에 */
+    try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);const nf=await (await fetch('app.json?t='+Date.now(),{cache:'no-store',signal:ac.signal})).json();clearTimeout(tm);if(nf&&nf.h&&nf.h!==c.h)return false}catch(e){}}
   else{await pageFresh();try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}}
   if(!buf&&info&&info.h){const c=await kvGet('app');if(c&&c.h===info.h&&c.buf)buf=new Uint8Array(c.buf)}
   if(!info||!info.h){const c=OFF.on&&!LIVE.ok?await kvGet('app'):null;if(!c||!c.h||!c.buf)throw new Error('app');info={h:c.h};buf=new Uint8Array(c.buf)}
@@ -954,7 +956,7 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
     if(!s.ok){if(fast)liveClose();if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
     if(!LIVE.db['private/live']){if(fast)liveClose();throw new Error('nodata')}if(!LIVE.key){if(fast)liveClose();throw new Error('key')}
     if(fast){try{const w=$('liveF').contentWindow;if(s.ch.length&&w&&typeof w.__giPush==='function')w.__giPush(s.ch)}catch(e){}
-      if(OFF.on)offBar();else{await pP;try{const w=$('liveF').contentWindow;if(w&&typeof w.__giPush==='function')w.__giPush(['private/live','private/hbord'])}catch(e){}try{if(await liveApp())liveTab()}catch(e){}}}
+      if(OFF.on)offBar();else{await pP;try{const w=$('liveF').contentWindow;if(w&&typeof w.__giPush==='function')w.__giPush(['private/live','private/hbord'])}catch(e){}LIVE.hAt=Date.now()}}
     else{if(!OFF.on)await pP;await liveApp();if(OFF.on)offBar();LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}}
   catch(e){lvMsg(LERR[e.message]||LERR.net,true)}finally{LIVE.busy=false}}
 /* 글 칸에 커서가 있거나 창(상세·카메라)이 열려 있으면 화면을 다시 열지 않는다(쓰던 메모가 닫히던 것) */
@@ -971,11 +973,12 @@ async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.vi
   try{const s=await liveSync();if(s.ok){let lost=false;try{const w=$('liveF').contentWindow;if(!w||typeof w.__giPush!=='function')lost=true;else if(s.ch.length)w.__giPush(s.ch)}catch(x){lost=true}
       /* 관제 화면이 다른 곳으로 넘어가 버렸으면(바깥 주소 열림 등) 다시 띄운다 */
       if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
-      else if(!lost&&Date.now()-LIVE.hAt>120000&&!frameBusy()&&!frameTouch())try{if(await liveApp())liveTab()}catch(e){}}
+      /* 12-07 마스터: 보는 중엔 새 판으로 바꿔 끼우지 않음(2분마다 → 없앰). 앱을 30초 넘게 내려 뒀다 돌아올 때만 새 판 확인 */
+      else if(!lost&&LIVE.resume&&!frameBusy()&&!frameTouch()){LIVE.resume=false;try{if(await liveApp())liveTab()}catch(e){}}}
     else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MIR.got={};MIR.x={};for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
-setInterval(liveTick,3000);document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
+setInterval(liveTick,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')LIVE.hidAt=Date.now();else if(LIVE.hidAt&&Date.now()-LIVE.hidAt>30000)LIVE.resume=true});document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
 
 // ── 폰 기능 (APK 안에서만 GiNative 가 있음) ──
