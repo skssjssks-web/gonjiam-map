@@ -632,9 +632,9 @@ async function brgCfg(){if(BRG.c&&Date.now()-BRG.at<6e5)return BRG.c;let j=null;
 function brgErr(c,m){const e=new Error(m||c);e.code=c;return e}
 async function brgSrv(tool,args){let q=null;try{q=await rpc('rv_gi_sheet_q',{p_token:TOK,p_tool:tool,p_args:args||{}})}catch(e){}
   if(!q||!q.ok)throw brgErr(q&&q.err==='role'?'not_granted':'timeout','시트 다리 연결 안 됨(이 PC 는 구글 주소가 막혀 서버 길이 필요)');
-  for(let i=0;i<45;i++){await new Promise(r=>setTimeout(r,i<5?600:1000));let t=null;try{t=await rpc('rv_gi_sheet_st',{p_token:TOK,p_id:q.id})}catch(e){}
+  for(let i=0;i<85;i++){await new Promise(r=>setTimeout(r,i<5?600:1000));let t=null;try{t=await rpc('rv_gi_sheet_st',{p_token:TOK,p_id:q.id})}catch(e){}
     if(t&&t.ok&&!t.wait){if(t.status!==200)throw brgErr(t.status?'http_'+t.status:'timeout',t.err||'시트 다리 답 없음');let j=null;try{j=JSON.parse(t.body)}catch(e){}if(!j)throw brgErr('err','시트 다리 답 모양 다름');return j}}
-  throw brgErr('timeout','시트 다리 답 늦음(45초)')}
+  throw brgErr('timeout','시트 다리 답 늦음(85초)')}
 window.__giSheet=async function(tool,args){if(!ENG.on)throw brgErr('not_granted');const c=await brgCfg();if(!c.url||!c.key)throw brgErr('server_not_connected');
   // 12-06 회사 PC 는 script.google.com 이 막힘(03:32 엔진 탭 「시트 다리 연결 안 됨」) → 바로 못 가면 서버(rv_gi_sheet_q)가 대신 부르고 결과만 물어봄. 한 번 막히면 30분 서버 길.
   let j=null;if(!(BRG.srv&&Date.now()-BRG.srv<18e5)){let r=null;try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,tool,args}),redirect:'follow'})}catch(e){BRG.srv=Date.now()}
@@ -877,6 +877,8 @@ async function liveApp(fast){let info=null,buf=null;
   html=html.split('pvOf=s=>{const a=PV();return a&&a.phones&&a.phones[s]||null}').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"];return a&&a.phones&&a.phones[s]||g&&g[s]||null}');
   // v978(12-07): pvOf 가 people pv 칸까지 합쳐 보이게 바뀜 → 같은 뜻으로 서버 사본(번호)도 보이게
   html=html.split('pvOf=s=>{const a=PV(),b=a&&a.phones&&a.phones[s]||null,').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"],b=a&&a.phones&&a.phones[s]||g&&g[s]||null,');
+  // 12-07 20:12 엔진 탭 「시트 get_values 실패」 = 관제앱이 시트 답을 20초만 기다림. 회사 PC 는 서버 대신 길(줄 서서 부름)이라 켤 때 몰리면 20초를 넘김 → Gi 안에서는 읽기 60초·쓰기 90초 기다림
+  html=html.split('const i=/^(update|append|batch|fire)/.test(String(e))?4e4:2e4;').join('const i=/^(update|append|batch|fire)/.test(String(e))?9e4:6e4;');
   // 차량 순번 옮기기: 마스터 12-03 결정 = 멀티까지 모두. 서버 칸(rv_gi_wq_put)이 있을 때만(parent.__GIW) 조건을 푼다.
   html=html.split('mvOK=DBX.canW&&"all"===f&&!q').join('mvOK=(DBX.canW||parent.__GIW)&&"all"===f&&!q');
   html=html.split('if(!DBX.canW)return void toast("관리자만 순번을 옮길 수 있어요");').join('if(!DBX.canW&&!parent.__GIW)return void toast("지금은 순번을 옮길 수 없어요");');
