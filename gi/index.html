@@ -48,7 +48,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .nav button{flex:1 1 0;min-width:0;height:54px;padding:0;border:0;background:none;font-weight:800;font-size:11px;letter-spacing:-.02em;white-space:nowrap;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav button.on{color:var(--blue)}
-.nav .nvg{flex:1 1 0;min-width:0;display:flex}.nav.n10 button{font-size:10.5px;letter-spacing:-.07em}
+.nav .nvg{flex:1 1 0;min-width:0;display:flex}.nav .nvg button{flex:1 1 auto}/* 12-08 「중계기록」 4글자: 글자 폭만큼 먼저 주고 남는 폭을 고르게 */.nav.n10 button{font-size:10.5px;letter-spacing:-.07em}
 .nav button.srch{flex:0 0 46px;width:46px;height:46px;align-self:center;margin:0 3px;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(49,130,246,.38)}.nav button.srch svg{width:22px;height:22px;stroke-width:2.4}.nav button.srch.on{background:#1B64DA;color:#fff}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .acc{border-top:1px solid var(--line);padding:11px 0}
@@ -262,7 +262,7 @@ setInterval(function(){try{if(!on())return;var t=P.__giPlanSt?P.__giPlanSt():"";
 try{/* v975 탭별 검색(마스터 12-07 「상단 대시보드 검색칸 없애고 하단 검색에 각 탭 검색 빠짐없이」). v955(마스터 12-04) 위에: ① 하단 검색이 있을 때(폰 html.gs946 · Gi html.gigsb) 각 탭 짙은 대시보드 안 검색칸을 숨김(칸은 그대로 두고 아래 칸이 글자를 넣음, 대시보드 숨기기 단추는 남김) ② 탭 안 찾기가 여럿이면 아래 칸 위에 고르기 단추(상품추적 운송장·분류코드, 통계 노선·차량·차량 기록·공용 샤시·점소, 인원 인원·노선·목록) ③ 대시보드 결과 목록은 아래 검색칸 바로 위에 떠서 보임 ④ 결과 누르면 검색 닫힘. 관제앱에 같은 것이 들어오면(window.gjTabSrch) 이 글은 건너뛴다. */
 (function(){
 if(window.gjTabSrch)return;
-var NM={plan:"실시간",find:"상품추적",ntc:"공지",ppl:"인원",log:"통계",eqp:"장비"};
+var NM={plan:"실시간",find:"상품추적",ntc:"공지",ppl:"인원",log:"중계기록",eqp:"장비"};
 /* [단추 글자, 칸, 0=대시보드(항상)·1=탭 안(그 화면에 보일 때만)] */
 var TG={plan:[["노선·차량","#pq2",0]],find:[["운송장","#tk-q",1],["추적상품 코드","#fq",1]],ntc:[["공지","#ntq",0]],ppl:[["인원·노선","[data-pls]",0],["목록 거르기","[data-plq]",1]],log:[["노선·차량","#lq",0],["차량 기록","#vehq",1],["공용 샤시","#pubq",1],["점소","#jmq",1]],eqp:[["장비","#eqq",0]]};
 var H=document.documentElement,PK={};
@@ -345,7 +345,7 @@ const MENU=[
   {k:'notice',s:'공지',ic:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
   {k:'map',s:'지도',ic:'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',s:'인원',ic:'M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.3A6.5 6.5 0 0 1 21.5 20',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
-  {k:'stat',s:'통계',ic:'M5 20V11M12 20V4M19 20v-6',t:'통계',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'rec'},
+  {k:'stat',s:'중계기록',ic:'M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6',t:'중계기록',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'sum'},
   {k:'equip',s:'장비',ic:'M14.5 5.5a4 4 0 0 0-5.3 5.3L3.5 16.5v4h4l5.7-5.7a4 4 0 0 0 5.3-5.3l-2.8 2.8l-2.8-.7l-.7-2.8z',t:'장비관리',roles:[],ready:true,v:'vLive',tab:'eqp'},
   {k:'input',s:'입력',ic:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4M13 20h7',t:'자료입력',roles:[],ready:true,v:'vIn'}
 ];
