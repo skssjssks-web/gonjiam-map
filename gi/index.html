@@ -855,7 +855,7 @@ const ADM={p:null,docs:null};async function admFill(ch){if(!LIVE.akey)return;try
 /* 마스터가 Gi 에서 고친 문서(지금은 링고벨): 서버에 바로 저장 → 모니터링 PC 가 켜지면 관제앱에도 넣는다. PC 가 꺼져 있어도 Gi 에는 남는다. */
 window.__GIAW=false;function admProbe(){return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'x',p_body:{}}).then(j=>{window.__GIAW=!!(j&&j.err==='path');if(window.__GIAW)return rpc('rv_gi_adm_set',{p_token:TOK,p_path:'private/gicmd',p_body:[]}).then(k=>{window.__GIRC=!!(k&&k.err==='form')})}).catch(()=>{})}
 /* 12-05 「Gi 입력 전부」: 마스터 계정이 고칠 수 있는 문서(서버 rv_gi_adm_set 과 모니터링 ADMK 가 같은 목록). o=null 이면 지우기 */
-const ADM_RX=/^((people|equip|pcal|clean|notice)\/[A-Za-z0-9_-]{1,40}|ringo\/\d{4}-\d\d-\d\d|private\/(tmp|hwork|gjstf|gicmd))$/;/* 12-07 전화 문서 2개(contacts/phones·private/phones)는 통째 덮어쓰기로 다른 직원 칸이 지워질 수 있어 gi_ph_safe 서버 길이 생길 때까지 Gi 에서 쓰지 않음 */
+const ADM_RX=/^((people|equip|pcal|clean|notice)\/[A-Za-z0-9_-]{1,40}|ringo\/\d{4}-\d\d-\d\d|contacts\/phones|private\/(tmp|hwork|gjstf|gicmd))$/;/* 12-07 전화 문서 2개(contacts/phones·private/phones)는 통째 덮어쓰기로 다른 직원 칸이 지워질 수 있어 gi_ph_safe 서버 길이 생길 때까지 Gi 에서 쓰지 않음 */
 window.__giAdmOk=pp=>!!(window.__GIAW&&ME&&ME.admin&&ADM_RX.test(String(pp||'')));
 window.__giAdm=async function(pp,o){if(!window.__GIAW||o===undefined||!ADM_RX.test(String(pp||'')))throw new Error('off');let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}
   if(!j||!j.ok){toast(j&&j.err==='role'?'마스터 계정만 고칠 수 있습니다':j&&j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j&&j.err==='form'?'저장할 수 없는 모양입니다 (너무 큼)':'저장하지 못했습니다 · 통신을 확인해 주세요');throw new Error('save')}
