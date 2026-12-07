@@ -565,6 +565,20 @@ window.__giIn=async function(pp,o){if(!o||!window.__GIW2)throw new Error('off');
     if(!j||!j.ok){toast(inErr(j));throw new Error('send')}
     P[k]={v:v,d:d,at:Date.now()}}
   LIVE.db[pp]=o};
+/* 12-07 마스터 「미배차·증차노선 알림, 한 계정에서 확인 누르면 반복해서 안 뜨게」: 관제 화면(v981)이 묻는 계정별 「확인함」.
+   서버 rv_gi_ack(내 계정 문서 ack/<계정>, 남에게 안 내려감) + 폰 기억(gi_ack_<아이디>_<날짜>). 20초마다·돌아올 때 다시 받아 다른 기기에서 확인한 것도 닫힘. */
+const GACK={d:'',s:new Set(),at:0,busy:0,q:[]};
+function gackLk(d){return 'gi_ack_'+((ME&&ME.login)||'')+'_'+d}
+function gackDay(d){const u=(ME&&ME.login)||'';if(!d||(GACK.d===d&&GACK.u===u))return;GACK.d=d;GACK.u=u;GACK.q=[];GACK.s=new Set();GACK.at=0;try{(JSON.parse(localStorage.getItem(gackLk(d))||'[]')||[]).forEach(k=>GACK.s.add(k));Object.keys(localStorage).filter(k=>k.indexOf('gi_ack_')===0&&k!==gackLk(d)).forEach(k=>localStorage.removeItem(k))}catch(e){}gackPull()}
+function gackKeep(){try{localStorage.setItem(gackLk(GACK.d),JSON.stringify([...GACK.s].slice(-1500)))}catch(e){}}
+async function gackPull(){if(!TOK||!GACK.d||GACK.busy)return;GACK.busy=1;const d=GACK.d,put=GACK.q.splice(0,50);let j=null;
+  try{j=await rpc('rv_gi_ack',{p_token:TOK,p_d:d,p_put:put.length?put:null})}catch(e){}
+  GACK.busy=0;if(!j||!j.ok){if(put.length&&(!j||j.err!=='many'))GACK.q=put.concat(GACK.q);return}
+  if(d===GACK.d&&Array.isArray(j.k)){j.k.forEach(k=>GACK.s.add(String(k)));GACK.at=Date.now();gackKeep()}if(GACK.q.length)setTimeout(gackPull,300)}
+window.__giAck={has:(d,k)=>{gackDay(d);return GACK.s.has(k)},list:d=>{gackDay(d);return [...GACK.s]},
+  put:(d,ks)=>{gackDay(d);(ks||[]).forEach(k=>{k=String(k||'');if(k){GACK.s.add(k);GACK.q.includes(k)||GACK.q.push(k)}});gackKeep();gackPull()}};
+setInterval(()=>{if(!document.hidden&&GACK.d&&(GACK.q.length||Date.now()-GACK.at>20000))gackPull()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GACK.d)gackPull()});
 window.__giTel=function(n){n=String(n||'').replace(/[^\d+]/g,'');if(!n)return;try{const l=document.createElement('a');l.href='tel:'+n;l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){location.href='tel:'+n}};
 if(window.GiNative&&GiNative.saveFile){window.__giSave=(n,m,d,sh)=>GiNative.saveFile(String(n),String(m),d,!!sh);window.__giShareTxt=t=>GiNative.share(String(t))}
 window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const dead=monDead();const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
