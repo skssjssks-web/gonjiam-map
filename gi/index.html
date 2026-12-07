@@ -426,7 +426,15 @@ const busMD=x=>{const m=/^\d{4}-(\d\d)-(\d\d)/.exec(x||'');return m?(+m[1])+'/'+
 const busDates=d=>[...new Set((d&&d.boards||[]).map(b=>b.date).filter(Boolean))].sort();
 function busSeenGet(){try{return JSON.parse(store.get('gi_bus_seen')||'null')}catch(e){return null}}
 function busMark(d){const ds=busDates(d);if(ds.length)store.set('gi_bus_seen',JSON.stringify(ds));busDot([])}
-function busDot(nd){const i=$('busDotT');if(i)i.hidden=!nd.length;const b=$('busTop');if(b)b.setAttribute('aria-label',nd.length?'통근버스 시간표 · '+nd.map(busMD).join('·')+' 새로 올라옴':'통근버스 시간표')}
+/* 관제판(관제앱 화면) 머리 줄의 빨간 「버스」 단추(#buslk)에 Gi 가 직접 빨간 점을 붙이고, 누르면 cplogis 대신 Gi 시간표를 연다(12-08 마스터) */
+function busIfr(){try{const d=$('liveF').contentDocument;if(!d)return;const a=d.getElementById('buslk');if(!a)return;
+  if(!a.dataset.gibus){a.dataset.gibus='1';if(d.defaultView.getComputedStyle(a).position==='static')a.style.position='relative';
+    a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('busTop').click()},true);
+    const st=d.createElement('style');st.textContent='#buslk .gibd{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#FF3B30;border:2px solid #fff;box-sizing:border-box;pointer-events:none;z-index:2}#buslk .gibd[hidden]{display:none}';d.head.appendChild(st);
+    const i=d.createElement('i');i.className='gibd';i.hidden=true;a.appendChild(i)}
+  const i=a.querySelector('.gibd');if(i)i.hidden=!(BUS.nd&&BUS.nd.length)}catch(e){}}
+setInterval(busIfr,2000);
+function busDot(nd){BUS.nd=nd;setTimeout(busIfr,0);const i=$('busDotT');if(i)i.hidden=!nd.length;const b=$('busTop');if(b)b.setAttribute('aria-label',nd.length?'통근버스 시간표 · '+nd.map(busMD).join('·')+' 새로 올라옴':'통근버스 시간표')}
 async function busCheck(){const d=await busFetch();if(!d)return;BUS.d=d;BUS.st=await busState();
   // 「새로」 = 내가 아직 안 본 출근일이 생겼을 때만(시각·상태 글자만 바뀐 것은 알림 안 함). 처음 쓰는 폰은 지금 것을 본 것으로 침.
   const ds=busDates(d);let seen=busSeenGet();if(!seen){store.set('gi_bus_seen',JSON.stringify(ds));seen=ds}
