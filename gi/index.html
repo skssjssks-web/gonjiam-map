@@ -1392,11 +1392,21 @@ async function ginRelayOpen(x,td){const P=$('ginRP');P.hidden=false;P.innerHTML=
     P.querySelector('#ginRX').onclick=()=>{P.hidden=true};P.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{ack[c.dataset.k]=c.checked;draw()});
     P.querySelector('#ginRA').onclick=async()=>{const s=P.querySelector('#ginRS');s.textContent='반영하는 중…';try{s.textContent=await ginRelayApply(td,rel,x,pv,st)}catch(e){s.textContent='🔴 '+(e.message||'반영 못 했어요')}}};
   draw();P.scrollIntoView({block:'center'})}
+/* 12-08 대외비: 배차 기준·공정별 인원(relay.ops·staff)은 prov 에 넣지 않음(prov 는 모든 계정 폰에 내려감) → 마스터만 보는 private/gjstf days[날짜] 에만. 메모 gonjiam-gj-staff */
+function ginRelSplit(rel){const pub={};Object.keys(rel||{}).forEach(k=>{if(!/^(ops|staff|disp|text|dtl)$/.test(k))pub[k]=rel[k]});const day={},o=rel&&(rel.ops||rel.disp),t=rel&&rel.staff,u=(v,x)=>v==null||v===''?'':/[^0-9.]/.test(String(v))?String(v):v+x;
+  if(o&&Array.isArray(o.rows))day.disp={cmp:o.cmp||'',rows:o.rows};
+  else if(o&&typeof o==='object'){const rows=[];[['예정대수','대'],['곤무콘','대'],['일반무분류','대'],['무분류PLT','대'],['하차기','기'],['소형인덕션','기']].forEach(([n,x])=>{const v=o[n];if(Array.isArray(v))rows.push([n,u(v[0],x),u(v[1],x)])});
+    if(o['시작']){const h=o['시간']||[],q=o['필요생산성']||[];rows.push(['시작~하차마감',o['시작']+'~'+(o['하차마감']||''),h[1]||'']);rows.push(['필요생산성',(h[0]||'')+' · '+(q[0]||''),q[1]||''])}if(rows.length)day.disp={cmp:o['비교일']||'',rows}}
+  if(t&&Array.isArray(t.rows))day.staff={cmp:t.cmp||'',rows:t.rows};
+  else if(t&&typeof t==='object'){const rows=[];['소계','상차','하차','정렬기','중소형','휠소터','통제실','설비','기타','PLT환적','추가인원'].forEach(n=>{const v=t[n];if(Array.isArray(v)&&v.slice(0,3).some(z=>z!=null&&z!==''))rows.push([n,v[0],v[1],v[2],v[3]||''])});if(rows.length)day.staff={cmp:(t['열']||[])[2]||'',rows}}
+  return {pub,day:day.disp||day.staff?day:null,had:!!(o||t)}}
 async function ginRelayApply(td,rel,x,pv,st){if(!rel)throw new Error('칸 나눈 자료가 없어요');const now=Date.now(),ids=GIN.list.filter(y=>y.d===x.d&&ginRk(y)==='relay').map(y=>y.id),docs={};
   const s2=Object.assign({d:td,st:'relay',at:now},st||{},{relay:rel,relayAt:now,relayIds:ids});docs['eng/gin/'+td]=s2;
-  if(pv){const o=Object.assign({},pv,{relay:rel,at:ginKst(now)});o.notes=[...(pv.notes||[]).filter(n=>!/^Gi 중계 인수인계 반영/.test(n)),'Gi 중계 인수인계 반영 '+ginHm(now)+(x&&x.id===0?' · Gi 기기 안 판독':' · 사진 판독 '+ids.length+'조각')];docs['prov/'+td]=o;docs['eng/ginbak/prov-relay_'+td+'_'+now]=pv}
+  const SP=ginRelSplit(rel);if(SP.had&&!SP.day)throw new Error('배차 기준·인력 표 모양을 몰라 대외비 칸에 못 넣어요 · 지니에게 알려 주세요');
+  if(SP.day){const G=await ginGet(['private/gjstf']),g=G&&G['private/gjstf']&&G['private/gjstf'].body;if(!G)throw new Error('대외비 칸을 못 읽었어요 · 통신을 확인해 주세요');const ng=Object.assign({},g||{});ng.days=Object.assign({},g&&g.days||{});ng.days[td]=Object.assign({},ng.days[td]||{},SP.day,{src:ginMD(td)+' 중계 인수인계 사진 (Gi '+ginHm(now)+')'});docs['private/gjstf']=ng;if(g)docs['eng/ginbak/gjstf_'+td+'_'+now]=g}
+  if(pv){const o=Object.assign({},pv,{relay:SP.pub,at:ginKst(now)});o.notes=[...(pv.notes||[]).filter(n=>!/^Gi 중계 인수인계 반영/.test(n)),'Gi 중계 인수인계 반영 '+ginHm(now)+(x&&x.id===0?' · Gi 기기 안 판독':' · 사진 판독 '+ids.length+'조각')];docs['prov/'+td]=o;docs['eng/ginbak/prov-relay_'+td+'_'+now]=pv}
   let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:docs})}catch(e){}if(!j||!j.ok||j.bad)throw new Error('서버에 못 썼어요 · 통신을 확인해 주세요');
-  const B=await ginGet(['prov/'+td,'eng/gin/'+td]),ok=pv?B&&B['prov/'+td]&&cmpStr(B['prov/'+td].body.relay)===cmpStr(rel):B&&B['eng/gin/'+td]&&cmpStr(B['eng/gin/'+td].body.relay)===cmpStr(rel);
+  const B=await ginGet(['prov/'+td,'eng/gin/'+td]),ok=pv?B&&B['prov/'+td]&&cmpStr(B['prov/'+td].body.relay)===cmpStr(SP.pub):B&&B['eng/gin/'+td]&&cmpStr(B['eng/gin/'+td].body.relay)===cmpStr(rel);
   if(!ok)throw new Error('쓴 뒤 다시 읽었더니 달라요 · 다시 눌러 주세요');
   if(pv){try{LIVE.db['prov/'+td]=docs['prov/'+td];const w=$('liveF')&&$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(['prov/'+td])}catch(e){}}GIC.st[td]=s2;ginStList();toast('중계 인수인계를 반영했습니다');
   return pv?'✅ '+ginMD(td)+' 중계 인수인계 반영 끝 · 서버에서 다시 읽어 같음 확인':'✅ 저장해 뒀어요 · '+ginMD(td)+' 출고분 반영 때 같이 들어갑니다'}
@@ -1581,7 +1591,7 @@ async function ginApplyCore(R,how){const d=R.d,o0=R.bd&&R.bd.o;if(!o0)throw new 
   const item={date:d,kind:'sugi',rows:tq==null?null:tq,gz:g.b64,size:g.n,chars:txt.length,sha:await ginSha(txt),red:R.reds.length,engGz:eg.b64,engSha:await ginSha(o.eng||''),fix:R.fix||[],
     saved:(k.getUTCMonth()+1)+'. '+k.getUTCDate()+'. '+String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0'),chk:how==='pre'?'pre':'ok',chkAt:ginHm(now),src:'gi',fmt:'원본',ext:'txt',
     note:(how==='pre'?'🟡 Gi 먼저 반영(로이스 대조 전)':'✅ Gi 자동 검수 반영')+' · '+nt.replace(/^Gi 자동 검수 반영 [^·]+· /,'')};
-  const D0=await ginGet(['private/vault/items/'+d+'_sugi','eng/gin/'+d]),ov=D0&&D0['private/vault/items/'+d+'_sugi'],sg=D0&&D0['eng/gin/'+d]&&D0['eng/gin/'+d].body;if(sg&&sg.relay&&(!o.relay||(sg.relayAt||0)>Date.parse((old&&old.at||'1970-01-01')+'+09:00')))o.relay=sg.relay;
+  const D0=await ginGet(['private/vault/items/'+d+'_sugi','eng/gin/'+d]),ov=D0&&D0['private/vault/items/'+d+'_sugi'],sg=D0&&D0['eng/gin/'+d]&&D0['eng/gin/'+d].body;if(sg&&sg.relay&&(!o.relay||(sg.relayAt||0)>Date.parse((old&&old.at||'1970-01-01')+'+09:00')))o.relay=ginRelSplit(sg.relay).pub;
   const docs={['prov/'+d]:o,['private/vault/items/'+d+'_sugi']:item,['eng/gin/'+d]:{st:how==='pre'?'pre':'ok',at:now,d,h:R.h,text:R.raw,fix:R.fix||[],ack,reds:R.reds.map(r=>r.t),ib:o.ib,ob:o.ob,tq,lo:R.lo,li:R.li,staff:S?{tab:S.tab,values:S.values,at:S.at}:null,by:how,relay:sg&&sg.relay||undefined,relayAt:sg&&sg.relayAt||undefined,relayIds:sg&&sg.relayIds||undefined}};
   if(old)docs['eng/ginbak/prov_'+d+'_'+now]=old;if(ov&&ov.body)docs['eng/ginbak/sugi_'+d+'_'+now]=ov.body;
   let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:docs})}catch(e){}
