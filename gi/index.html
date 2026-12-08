@@ -1346,18 +1346,21 @@ function ginPhDate(x,d){const r=x&&x.res||{};if(/^\d{4}-\d{2}-\d{2}$/.test(r.dat
 function ginRk(x){const r=x&&x.res||{};return r.kind==='relay'||/중계\s*인수인계/.test(String(r.text||'').split('\n')[0])?'relay':r.kind==='sugi'||/■/.test(r.text||'')?'sugi':''}
 async function ginList(){let j=null;try{j=await rpc('rv_gi_in_list',{p_token:TOK,p_days:10})}catch(e){}if(!j||!j.ok){if(!GIN.loaded)$('ginL').innerHTML='<p class="ginm">'+(j&&j.err==='role'?'마스터 계정만 볼 수 있습니다':'서버 칸이 아직 없거나 통신이 안 됩니다')+'</p>';return}GIN.loaded=1;GIN.list=j.items||[];
   const by={};GIN.list.filter(x=>!(x.meta&&x.meta.test)).forEach(x=>(by[x.d]=by[x.d]||[]).push(x));const ds=Object.keys(by).sort().reverse();
-  if(!ds.length){$('ginL').innerHTML='<p class="ginm">최근 10일 동안 보낸 사진이 없어요</p>';return}
+  
   const kn={sugi:'📝 내 출고분',photo:'📷 사진',staff:'👥 투입인력'},tm=s=>{try{return ginHm(new Date(s).getTime())}catch(e){return ''}};
-  $('ginL').innerHTML=ds.map(d=>{const a=by[d],nw=a.filter(x=>x.st==='new'),cnt={};a.forEach(x=>cnt[x.st]=(cnt[x.st]||0)+1);
-    const rd=a.filter(x=>x.res&&typeof x.res.text==='string'&&x.res.text.length>20).sort((p,q)=>q.id-p.id),rl=rd.find(x=>ginRk(x)==='relay'),sg=rd.find(x=>ginRk(x)==='sugi');
+  const grp=d=>{const a=by[d],nw=a.filter(x=>x.st==='new'),cnt={};a.forEach(x=>cnt[x.st]=(cnt[x.st]||0)+1);
+    const rd=a.filter(x=>x.st==='read'&&x.res&&typeof x.res.text==='string'&&x.res.text.length>20).sort((p,q)=>q.id-p.id),rl=rd.find(x=>ginRk(x)==='relay'),sg=rd.find(x=>ginRk(x)==='sugi');
     const rs=[];a.forEach(x=>{const r=x.res||{};if(r.msg&&rs.indexOf(r.msg)<0)rs.push(r.msg);(r.red||[]).forEach(t=>{if(rs.indexOf(t)<0)rs.push(t)})});
     const pd=[rl,sg].filter(Boolean).map(x=>ginPhDate(x,d)).find(x=>x&&x!==d);
     return '<div class="gind"><div class="gindh"><b>'+esc(ginMD(d))+' 작업일로 보냄</b>'+(nw.length&&Date.now()-new Date(nw[0].at).getTime()>9e4?'<button class="btn sm ghost" type="button" data-rf="'+d+'">지니 다시 부르기</button>':'')+'</div>'
       +'<p class="ginm">사진 조각 '+a.length+' · '+Object.keys(cnt).map(k=>(GIN_ST[k]||GIN_ST.new)[0]+' '+cnt[k]).join(' · ')+'</p>'
       +(pd?'<p class="ginr">🔴 사진에 적힌 날짜 '+esc(ginMD(pd))+' ↔ 보낸 작업일 '+esc(ginMD(d))+' 이 달라요 · 검수할 때 날짜를 골라 주세요</p>':'')
       +(rs.length?'<div class="ginres">'+rs.slice(0,4).map(t=>'<p'+(/🔴/.test(t)?' class="ginr"':'')+'>'+esc(t)+'</p>').join('')+'</div>':'')
-      +'<div class="ginbt" style="margin-top:6px">'+(rl?'<button class="btn sm" type="button" data-rl="'+rl.id+'">🧾 중계 인수인계 검수</button>':'')+(sg?'<button class="btn sm" type="button" data-tx="'+sg.id+'">📝 출고분 글 검수</button>':'')+'</div>'
-      +'<details class="ginok"><summary>조각 '+a.length+'개 보기</summary>'+a.map(x=>{const S=GIN_ST[x.st]||GIN_ST.new,m=x.meta||{};return '<div class="ginit"><span>'+kn[x.kind]+(x.kind==='photo'?' '+(m.n||'')+'/'+(m.of||'')+(m.part?' '+esc(m.part):''):'')+'</span><small>'+tm(x.at)+'</small><em style="color:'+S[1]+';background:'+S[2]+'">'+S[0]+'</em>'+(x.st==='new'||x.st==='err'?'<button type="button" data-del="'+x.id+'" aria-label="지우기">✕</button>':'')+'</div>'}).join('')+'</details></div>'}).join('');
+      +'<div class="ginbt" style="margin-top:6px">'+(rl?(GIC.st[d]&&(GIC.st[d].relayIds||[]).includes(rl.id)?'<button class="btn sm ghost" type="button" data-rl="'+rl.id+'">🧾 중계 인수인계 반영 끝 · 다시 검수</button>':'<button class="btn sm" type="button" data-rl="'+rl.id+'">🧾 중계 인수인계 검수</button>'):'')+(sg?'<button class="btn sm" type="button" data-tx="'+sg.id+'">📝 출고분 글 검수</button>':'')+'</div>'
+      +'<details class="ginok"><summary>조각 '+a.length+'개 보기</summary>'+a.map(x=>{const S=GIN_ST[x.st]||GIN_ST.new,m=x.meta||{};return '<div class="ginit"><span>'+kn[x.kind]+(x.kind==='photo'?' '+(m.n||'')+'/'+(m.of||'')+(m.part?' '+esc(m.part):''):'')+'</span><small>'+tm(x.at)+'</small><em style="color:'+S[1]+';background:'+S[2]+'">'+S[0]+'</em>'+(x.st==='new'||x.st==='err'?'<button type="button" data-del="'+x.id+'" aria-label="지우기">✕</button>':'')+'</div>'}).join('')+'</details></div>'};
+  /* 12-08 마스터 「12/4 하려는데 이건 뭐니」 → 지금 고른 작업일 것만 위에, 지난 날짜는 접어서 아래 */
+  const cur=ds.filter(d=>d===GIN.d),oth=ds.filter(d=>d!==GIN.d),wait=oth.filter(d=>by[d].some(x=>x.st==='new'||x.st==='work'||x.st==='read'));
+  $('ginL').innerHTML=(cur.length?cur.map(grp).join(''):'<p class="ginm">'+esc(ginMD(GIN.d))+' 작업일로 보낸 사진은 아직 없어요</p>')+(oth.length?'<details class="ginok" style="margin-top:8px"'+(wait.length&&!cur.length?' open':'')+'><summary>다른 날짜 '+oth.length+'개'+(wait.length?' · 검수 남음 '+wait.length:' · 모두 끝')+'</summary>'+oth.map(grp).join('')+'</details>':'');
   const L=$('ginL'),get=id=>GIN.list.find(y=>y.id===+id);
   L.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>ginPhPick(get(b.dataset.tx),b,(x,td)=>{const t=$('ginT');GIN.d=td;$('ginD').value=td;$('ginDW').textContent=ginMD(td)+' 작업분';t.value=x.res.text;GIN.td=td;ginDraft(1);ginGate();ginCheck();t.scrollIntoView({block:'center'});toast(ginMD(td)+' 출고분 글로 로이스 대조를 시작합니다')}));
   L.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>ginPhPick(get(b.dataset.rl),b,(x,td)=>ginRelayOpen(x,td)));
@@ -1400,7 +1403,7 @@ function ginBuild(){const V=$('vIn');if(V.dataset.b)return;V.dataset.b=1;
    +'<div class="card"><div class="ginhr"><h2>Gi 검수·반영 기록</h2><button class="btn sm ghost" type="button" id="ginLR">새로 보기</button></div><div id="ginSL"><p class="ginm">불러오는 중…</p></div></div>';
   const dr=ginDraft();GIN.d=ginToday();if(dr&&dr.t&&Date.now()-dr.at<2*864e5){$('ginT').value=dr.t;if(dr.d)GIN.d=dr.d;GIN.td=dr.td||dr.d||''}
   const D=$('ginD');D.value=GIN.d;const dw=()=>{$('ginDW').textContent=ginMD(GIN.d)+' 작업분'};dw();
-  D.onchange=()=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(D.value))return;GIN.d=D.value;GIN.ack={};dw();if(GIN.staff){GIN.staff=null;ginStaffDraw();$('ginSR').textContent='시트에서 읽기'}ginDraft(1);ginGate();ginCheckSoon()};
+  D.onchange=()=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(D.value))return;GIN.d=D.value;GIN.ack={};dw();if(GIN.staff){GIN.staff=null;ginStaffDraw();$('ginSR').textContent='시트에서 읽기'}ginDraft(1);ginGate();ginCheckSoon();ginList()};
   $('ginCam').onclick=()=>$('ginF1').click();$('ginAlb').onclick=()=>$('ginF2').click();
   $('ginF1').onchange=e=>{ginPhotoAdd(e.target.files);e.target.value=''};$('ginF2').onchange=e=>{ginPhotoAdd(e.target.files);e.target.value=''};
   $('ginT').oninput=()=>{if(!$('ginT').value.trim())GIN.td='';else if(!GIN.td)GIN.td=GIN.d;clearTimeout(GIN.dt);GIN.dt=setTimeout(()=>ginDraft(1),600);ginGate();ginCheckSoon()};
