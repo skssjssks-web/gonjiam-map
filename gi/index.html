@@ -121,7 +121,7 @@ html[data-gi=dark] #lvMsg .giLd .b{-webkit-mask-image:radial-gradient(circle,#00
 #vIn .ginit button.btn{width:auto;padding:0 10px;color:var(--blue)}#vIn .ginrw details{margin-top:4px;font-weight:700}#vIn .ginrw details div{font-size:12.5px;padding:1px 0}#vIn .ginrw summary{cursor:pointer;color:var(--navy)}
 #vIn .ginfx{border:1.5px solid #B9D4FB;background:#EEF5FF;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;color:var(--navy)}#vIn .ginfx p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-weight:700}#vIn .ginfx>b{display:block;margin-bottom:4px}
 #vIn .ginok{margin:6px 0;font-size:13px;font-weight:700;color:#17794A}#vIn .ginok summary{cursor:pointer;font-weight:800}#vIn .ginok div{padding:2px 0;color:var(--ink)}#vIn .ginrp{margin:8px 0;padding:10px 12px;border:1.5px solid #B9D4FB;border-radius:12px;background:var(--card)}#vIn .ginrp h3{margin:0}#vIn .ginok1{margin:8px 0 0;font-size:14px;font-weight:800;color:#17794A}
-#vIn [hidden]{display:none!important}#vIn .ginrw{display:flex}#vIn .gincd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:10px 12px;border-radius:12px;background:#E6F4EC;color:#17794A;font-size:14px;font-weight:800}
+#vIn .gosec{border-top:1px solid var(--line);padding:6px 0}#vIn .gosec summary{cursor:pointer;font-size:14px;font-weight:800;color:var(--navy);min-height:34px;display:flex;align-items:center;gap:6px}#vIn .gosec summary em{font-style:normal;color:var(--red);font-size:12.5px}#vIn .gof{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:4px 8px;align-items:center;padding:3px 0}#vIn .gof>span{font-size:13px;font-weight:700;color:var(--ink);word-break:keep-all;line-height:1.35}#vIn .gof input{height:38px;width:100%;min-width:0;font-size:15px;font-weight:800;padding:0 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--navy)}#vIn .gof.r input{border-color:#D92D20;background:#FDECEA;color:#B42318}#vIn .gof p{grid-column:1/-1;margin:0 0 4px;font-size:12.5px;font-weight:800;color:var(--red);line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:8px;word-break:keep-all}#vIn .gof p button{flex:0 0 auto;height:32px;padding:0 10px;border:1.5px solid #17794A;border-radius:8px;background:#E6F4EC;color:#17794A;font-weight:800;font-size:12.5px}#vIn .gof.k input{border-color:#17794A}#vIn .gotx{width:100%;min-height:180px;font-size:13.5px;line-height:1.5}html[data-gi=dark] #vIn .gof.r input{background:#3A1E1E;color:#FF8A80}#vIn [hidden]{display:none!important}#vIn .ginrw{display:flex}#vIn .gincd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:10px 12px;border-radius:12px;background:#E6F4EC;color:#17794A;font-size:14px;font-weight:800}
 html[data-gi=dark] #vIn .ginfx{background:#13243F;border-color:#24446F}html[data-gi=dark] #vIn .gincd{background:#12301F}
 html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF8A80}
 </style></head><body>
@@ -1307,7 +1307,7 @@ function ginStaffDraw(){const S=GIN.staff;if(!S){$('ginSB').innerHTML='<p class=
 function ginPhotoAdd(files){[...(files||[])].slice(0,8).forEach(f=>{if(!/^image\//.test(f.type||'image/'))return;const u=URL.createObjectURL(f),im=new Image();
   im.onload=async()=>{let P=[];try{P=await ginPieces(im)}catch(e){}URL.revokeObjectURL(u);if(!P.length){toast('사진을 열지 못했습니다');return}
     if(GIN.ph.length>=8){toast('사진은 한 번에 8장까지');return}const n=GIN.ph.reduce((a,p)=>a+p.parts.length,0);if(n+P.length>16){toast('조각이 너무 많아요 · 사진을 나눠서 보내 주세요');return}
-    const a=P[0];GIN.ph.push({b:a.b,w:a.w,h:a.h,url:URL.createObjectURL(a.b),name:f.name||'',parts:P});ginPhDraw();ginGate()};
+    const a=P[0];GIN.ph.push({b:a.b,w:a.w,h:a.h,url:URL.createObjectURL(a.b),name:f.name||'',parts:P,file:f});ginPhDraw();ginGate()};
   im.onerror=()=>{URL.revokeObjectURL(u);toast('사진을 열지 못했습니다')};im.src=u})}
 function ginPhDraw(){const B=$('ginPB');B.innerHTML=GIN.ph.length?GIN.ph.map((p,i)=>'<div class="ginth"><img src="'+p.url+'" alt="출고분 사진 '+(i+1)+'"><button type="button" data-i="'+i+'" aria-label="사진 빼기">✕</button><small>'+(i+1)+' · '+Math.round(p.parts.reduce((a,x)=>a+x.b.size,0)/1024)+'KB'+(p.parts.length>1?' · 조각 '+(p.parts.length-1):'')+'</small></div>').join(''):'<p class="ginm">아직 사진이 없어요 · 찍거나 앨범에서 고르세요</p>';
   B.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{const p=GIN.ph.splice(+x.dataset.i,1)[0];if(p)URL.revokeObjectURL(p.url);ginPhDraw();ginGate()})}
@@ -1316,7 +1316,8 @@ function ginTxtCheck(){const t=$('ginT').value,o={red:[],info:''};const L=t.spli
   if(m&&t.trim()){const a=GIN.d.split('-');if(+m[2]!==+a[1]||+m[3]!==+a[2])o.red.push({k:'tdate',t:'글에 적힌 날짜 '+(+m[2])+'/'+(+m[3])+' ↔ 고른 날짜 '+ginMD(GIN.d)+' 가 다릅니다'})}
   return o}
 function ginGate(){const tc=ginTxtCheck();$('ginTI').textContent=tc.info;const g=$('ginGo');if(!g)return;const has=GIN.ph.length;g.disabled=!has||GIN.busy===2;
-  g.textContent=GIN.busy===2?'보내는 중…':!has?'🔍 판독 맡기기 (사진을 먼저 넣어 주세요)':'🔍 '+ginMD(GIN.d)+' 작업일로 사진 '+GIN.ph.length+'장 판독 맡기기'}
+  g.textContent=GIN.busy===2?'보내는 중…':!has?'🔍 지니에게 판독 맡기기 (Gi 가 못 읽을 때)':'🔍 지니에게 사진 '+GIN.ph.length+'장 판독 맡기기 (Gi 가 못 읽을 때)';g.disabled=!has||!!GIN.busy;
+  const oc=$('ginOc');if(oc){oc.disabled=!has||!!GIN.busy;oc.textContent=GIN.busy===3?'Gi 가 읽는 중…':!has?'⚡ Gi가 바로 판독 (사진을 먼저 넣어 주세요)':'⚡ Gi가 바로 판독 · '+ginMD(GIN.d)+' 작업일 사진 '+GIN.ph.length+'장'}}
 async function ginKey(){if(GIN.key)return GIN.key;const j=await rpc('rv_gi_in_list',{p_token:TOK,p_days:10});if(!j||!j.ok)throw new Error(j&&j.err==='role'?'role':'server');GIN.list=j.items||[];
   const raw=Uint8Array.from(atob(j.key||''),c=>c.charCodeAt(0));if(raw.length!==32)throw new Error('key');GIN.key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt']);return GIN.key}
 async function ginSeal(blob){const k=await ginKey(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,await blob.arrayBuffer())),all=new Uint8Array(12+ct.length);all.set(iv,0);all.set(ct,12);
@@ -1387,15 +1388,74 @@ async function ginRelayOpen(x,td){const P=$('ginRP');P.hidden=false;P.innerHTML=
   draw();P.scrollIntoView({block:'center'})}
 async function ginRelayApply(td,rel,x,pv,st){if(!rel)throw new Error('칸 나눈 자료가 없어요');const now=Date.now(),ids=GIN.list.filter(y=>y.d===x.d&&ginRk(y)==='relay').map(y=>y.id),docs={};
   const s2=Object.assign({d:td,st:'relay',at:now},st||{},{relay:rel,relayAt:now,relayIds:ids});docs['eng/gin/'+td]=s2;
-  if(pv){const o=Object.assign({},pv,{relay:rel,at:ginKst(now)});o.notes=[...(pv.notes||[]).filter(n=>!/^Gi 중계 인수인계 반영/.test(n)),'Gi 중계 인수인계 반영 '+ginHm(now)+' · 사진 판독 '+ids.length+'조각'];docs['prov/'+td]=o;docs['eng/ginbak/prov-relay_'+td+'_'+now]=pv}
+  if(pv){const o=Object.assign({},pv,{relay:rel,at:ginKst(now)});o.notes=[...(pv.notes||[]).filter(n=>!/^Gi 중계 인수인계 반영/.test(n)),'Gi 중계 인수인계 반영 '+ginHm(now)+(x&&x.id===0?' · Gi 기기 안 판독':' · 사진 판독 '+ids.length+'조각')];docs['prov/'+td]=o;docs['eng/ginbak/prov-relay_'+td+'_'+now]=pv}
   let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:docs})}catch(e){}if(!j||!j.ok||j.bad)throw new Error('서버에 못 썼어요 · 통신을 확인해 주세요');
-  const B=await ginGet(['prov/'+td,'eng/gin/'+td]),ok=pv?B&&B['prov/'+td]&&JSON.stringify(B['prov/'+td].body.relay)===JSON.stringify(rel):B&&B['eng/gin/'+td]&&JSON.stringify(B['eng/gin/'+td].body.relay)===JSON.stringify(rel);
+  const B=await ginGet(['prov/'+td,'eng/gin/'+td]),ok=pv?B&&B['prov/'+td]&&cmpStr(B['prov/'+td].body.relay)===cmpStr(rel):B&&B['eng/gin/'+td]&&cmpStr(B['eng/gin/'+td].body.relay)===cmpStr(rel);
   if(!ok)throw new Error('쓴 뒤 다시 읽었더니 달라요 · 다시 눌러 주세요');
   if(pv){try{LIVE.db['prov/'+td]=docs['prov/'+td];const w=$('liveF')&&$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(['prov/'+td])}catch(e){}}GIC.st[td]=s2;ginStList();toast('중계 인수인계를 반영했습니다');
   return pv?'✅ '+ginMD(td)+' 중계 인수인계 반영 끝 · 서버에서 다시 읽어 같음 확인':'✅ 저장해 뒀어요 · '+ginMD(td)+' 출고분 반영 때 같이 들어갑니다'}
+
+/* 12-08 Gi 기기 안 판독(마스터 「스스로 읽게 해야지」): 사진을 지니·서버로 보내지 않고 이 기기에서 글자 인식(ocr/ 폴더, 무료 한글 인식기).
+   세 번 읽기(원래 크기·2배·다른 곳만 3배) + 칸 모양·합계 검산 → 자신 없는 칸만 🔴. 마스터가 고치거나 「맞아요」 → 「반영하기」(ginRelayApply 그대로).
+   관제앱 탭·PC 필요 없음. 지니 판독은 Gi 가 못 읽을 때 보조로만. 메모 gonjiam-gi-ocr. */
+const GOC={w:null,seq:0,wait:{},R:null,js:null,ack:{},force:0,V:'1208a'};
+function gocWorker(){if(GOC.w)return GOC.w;const w=new Worker('ocr/worker.js?v='+GOC.V);
+  w.onmessage=e=>{const m=e.data;if(m.k==='step'){const s=$('ginGS');if(s)s.textContent='⚡ '+m.t;return}const q=GOC.wait[m.id];if(!q)return;delete GOC.wait[m.id];m.k==='done'?q.ok(m):q.no(new Error(m.t||'판독 실패'))};
+  w.onerror=()=>{Object.values(GOC.wait).forEach(q=>q.no(new Error('판독 도구를 못 열었습니다 · 통신을 확인해 주세요')));GOC.wait={};GOC.w=null};GOC.w=w;return w}
+function gocRun(msg,tr){return new Promise((ok,no)=>{const id=++GOC.seq;GOC.wait[id]={ok,no};msg.id=id;gocWorker().postMessage(msg,tr||[])})}
+function gocJs(){return GOC.js||(GOC.js=new Promise((ok,no)=>{if(window.GiOcr)return ok();const s=document.createElement('script');s.src='ocr/giocr.js?v='+GOC.V;s.onload=()=>ok();s.onerror=()=>{GOC.js=null;no(new Error('판독 도구를 못 받았습니다 · 통신을 확인해 주세요'))};document.head.appendChild(s)}))}
+function gocPixels(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,1600/w,Math.sqrt(9e6/(w*h)));w=Math.round(w*k);h=Math.round(h*k);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h);URL.revokeObjectURL(u);ok({buf:d.data.buffer,w,h})}catch(e){URL.revokeObjectURL(u);no(new Error('사진을 열지 못했습니다'))}};
+    im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('사진을 열지 못했습니다'))};im.src=u})}
+async function ginOcr(){if(GIN.busy||!GIN.ph.length)return;GIN.busy=3;ginGate();const st=$('ginGS'),t0=Date.now();
+  try{st.textContent='⚡ 판독 도구 준비 중…';await gocJs();const pages=[],n=GIN.ph.length;
+    for(let i=0;i<n;i++){const p=GIN.ph[i],px=await gocPixels(p.file||p.b);const r=await gocRun({k:'read',buf:px.buf,w:px.w,h:px.h,tag:'사진 '+(i+1)+'/'+n+' · '},[px.buf]);pages.push(r.items||[])}
+    const R=GiOcr.relay(pages),isRelay=R.fields.some(f=>/^(ops|stf|sub|hub|plan|un|rm)\./.test(f.k)&&f.v!=='');GOC.pages=pages;
+    const sec=Math.round((Date.now()-t0)/1000);
+    if(isRelay){gocReview(R);const nr=R.fields.filter(f=>f.red).length;st.textContent='⚡ Gi 판독 끝('+sec+'초) · 칸 '+R.fields.length+'개 중 🔴 '+nr+'개 → 아래에서 확인 후 「반영하기」';toast('Gi 판독 끝 · 🔴 '+nr+'곳 확인')}
+    else{gocText(pages);st.textContent='⚡ Gi 판독 끝('+sec+'초) · 표 모양을 못 알아봐 글로만 읽었어요 → 아래 글 확인'}}
+  catch(e){st.textContent='🔴 Gi 가 못 읽었어요: '+(e&&e.message||'판독 실패')+' · 아래 「지니에게 판독 맡기기」를 쓸 수 있어요';toast('Gi 판독 실패')}
+  GIN.busy=0;ginGate()}
+/* 사진 날짜 → YYYY-MM-DD (작업일과 가장 가까운 해) */
+function gocDate(R){if(!R.date)return '';const y=+GIN.d.slice(0,4),c=[y-1,y,y+1].map(v=>v+'-'+String(R.date.m).padStart(2,'0')+'-'+String(R.date.d).padStart(2,'0')),t=new Date(GIN.d).getTime();return c.sort((a,b)=>Math.abs(new Date(a)-t)-Math.abs(new Date(b)-t))[0]}
+function gocOpen(){const R=GOC.R;return R?R.fields.filter(f=>f.red&&!GOC.ack[f.k]):[]}
+function gocBtn(){const b=$('gocA');if(!b)return;const o=gocOpen().length+(GOC.top||[]).filter(z=>!GOC.ack['~'+z.k]).length;b.disabled=o>0||!GOC.td;b.textContent=o>0?'🔴 확인할 칸 '+o+'개 · 고치거나 「맞아요」를 눌러 주세요':!GOC.td?'🔴 날짜를 먼저 골라 주세요':'✅ 검수 끝 · '+ginMD(GOC.td)+' 중계 인수인계 반영하기'}
+function gocReview(R){GOC.R=R;GOC.ack={};GOC.force=0;GOC.top=[];const P=$('ginRP');P.hidden=false;const pd=gocDate(R);GOC.td=!pd||pd===GIN.d?GIN.d:'';
+  if(R.miss&&R.miss.length)GOC.top.push({k:'miss',t:'이 사진들에 없는 구역: '+R.miss.join(' · ')+' (없는 게 맞으면 체크)'});
+  const secs=[];R.fields.forEach(f=>{let s=secs.find(x=>x.n===f.sec);if(!s){s={n:f.sec,f:[]};secs.push(s)}s.f.push(f)});
+  P.innerHTML='<div class="ginhr"><h3 class="ginm" style="font-size:15px;color:var(--navy)">⚡ Gi 판독 검수 · '+esc(R.fields[0]&&R.fields[0].v||'중계 인수인계')+'</h3><button class="btn sm ghost" type="button" id="gocX">닫기</button></div>'
+    +'<p class="ginm">Gi 가 이 기기 안에서 세 번 읽고 합계까지 맞춰 본 값입니다. 빨간 칸만 사진과 비교해 고치거나 「맞아요」를 눌러 주세요. 다른 칸도 눌러서 고칠 수 있어요.</p>'
+    +(pd&&pd!==GIN.d?'<div id="gocD"><p class="ginr">🔴 사진에 적힌 날짜 '+esc(ginMD(pd))+' ↔ 고른 작업일 '+esc(ginMD(GIN.d))+' 이 달라요. 어느 날짜로 반영할까요?</p><div class="ginbt"><button class="btn sm" type="button" data-pd="'+pd+'">사진 날짜 '+esc(ginMD(pd))+'</button><button class="btn sm ghost" type="button" data-pd="'+GIN.d+'">작업일 '+esc(ginMD(GIN.d))+' 그대로</button></div></div>':'')
+    +'<div id="gocT"></div>'
+    +secs.map(s=>{const nr=s.f.filter(f=>f.red).length;return '<details class="gosec"'+(nr||secs.length<3?' open':'')+'><summary>'+esc(s.n)+' · '+s.f.length+'칸'+(nr?' <em>🔴 '+nr+'</em>':' ✅')+'</summary>'+s.f.map(f=>'<div class="gof'+(f.red?' r':'')+'" data-f="'+esc(f.k)+'"><span>'+esc(f.label)+'</span><input type="text" autocomplete="off" data-k="'+esc(f.k)+'" value="'+esc(f.v)+'" aria-label="'+esc(s.n+' '+f.label)+'">'+(f.red?'<p><span>🔴 '+esc(f.why||'확인 필요')+'</span><button type="button" data-ok="'+esc(f.k)+'">✓ 맞아요</button></p>':'')+'</div>').join('')+'</details>'}).join('')
+    +'<button class="btn" type="button" id="gocA" style="width:100%;margin-top:8px"></button><p class="ginm" id="gocS" role="status" style="margin-top:6px"></p>';
+  const top=()=>{$('gocT').innerHTML=GOC.top.map(z=>'<label class="ginrw"><input type="checkbox" data-tk="'+z.k+'"'+(GOC.ack['~'+z.k]?' checked':'')+'><span>🔴 '+esc(z.t)+'</span></label>').join('');$('gocT').querySelectorAll('input[data-tk]').forEach(c=>c.onchange=()=>{GOC.ack['~'+c.dataset.tk]=c.checked;gocBtn()})};top();GOC.drawTop=top;
+  const done=(k,cls)=>{GOC.ack[k]=1;const d=P.querySelector('.gof[data-f="'+CSS.escape(k)+'"]');if(d){d.classList.remove('r');d.classList.add('k');const q=d.querySelector('p');if(q)q.remove()}gocBtn()};
+  P.querySelector('#gocX').onclick=()=>{P.hidden=true};
+  P.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{GOC.td=b.dataset.pd;const d=$('gocD');if(d)d.innerHTML='<p class="ginm">반영할 날짜: <b>'+esc(ginMD(GOC.td))+'</b></p>';gocBtn()});
+  P.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{const f=R.fields.find(x=>x.k===i.dataset.k);if(!f)return;f.v=i.value.trim();f.ed=1;GOC.force=0;if(f.red)done(f.k)});
+  P.querySelectorAll('button[data-ok]').forEach(b=>b.onclick=()=>done(b.dataset.ok));
+  $('gocA').onclick=gocApply;gocBtn();P.scrollIntoView({block:'start'})}
+/* 고친 뒤 합계 다시 검산: 인력 소계 = 아래 줄 합, 출고배차 = 두 수 합 */
+function gocSums(R){const f={};R.fields.forEach(x=>f[x.k]=x.v);const bad=[],N=['상차','하차','정렬기','중소형','휠소터','통제실','설비','기타','PLT환적','추가인원'];
+  if(f['stf.소계.0']!=null)[0,1,2].forEach(z=>{const t=+f['stf.소계.'+z],s=N.reduce((a,n)=>a+(+f['stf.'+n+'.'+z]||0),0);if(f['stf.소계.'+z]!==''&&t!==s)bad.push('인력 '+['기준','실투입','비교일'][z]+' 소계 '+t+' ≠ 아래 줄 합 '+s)});
+  const o=String(f['plan.out']||'').match(/\d+/g);if(o&&o.length>=3&&+o[0]!==+o[1]+ +o[2])bad.push('출고배차 '+o[0]+' ≠ '+o[1]+'+'+o[2]);return bad}
+async function gocApply(){const R=GOC.R,s=$('gocS');if(!R||gocOpen().length||!GOC.td)return;const td=GOC.td,bad=gocSums(R);
+  if(bad.length&&!GOC.force){GOC.force=1;s.innerHTML='<span class="ginr">🔴 '+bad.map(esc).join(' · ')+' → 칸을 고치거나, 사진이 원래 그러면 한 번 더 눌러 반영</span>';$('gocA').textContent='🔴 합계가 안 맞아요 · 그래도 반영하려면 한 번 더';return}
+  s.textContent='반영하는 중…';
+  try{const D=await ginGet(['prov/'+td,'eng/gin/'+td]),pv=D&&D['prov/'+td]&&D['prov/'+td].body,st=D&&D['eng/gin/'+td]&&D['eng/gin/'+td].body,old=pv&&pv.relay||st&&st.relay;
+    if(old&&!GOC.ack['~old']){if(!GOC.top.find(z=>z.k==='old'))GOC.top.push({k:'old',t:ginMD(td)+' 에 이미 중계 인수인계가 있어요('+(old.title||'')+') → 체크하면 이번 판독으로 바꿉니다'});GOC.drawTop();gocBtn();s.textContent='';$('gocT').scrollIntoView({block:'center'});return}
+    const nr=R.fields.filter(f=>f.red).length,ne=R.fields.filter(f=>f.ed).length,B=GiOcr.relayBuild(R,'Gi 기기 안 판독 '+ginMD(ginToday())+' '+ginHm(Date.now())+' · 🔴 '+nr+'칸 마스터 확인'+(ne?' · 고침 '+ne+'칸':'')+(bad.length?' · 합계 안 맞음 확인':''));B.rel.text=B.text;
+    s.textContent=await ginRelayApply(td,B.rel,{d:td,id:0},pv,st)+' · Gi 가 읽은 값 그대로(지니 안 거침)'}
+  catch(e){s.textContent='🔴 '+(e&&e.message||'반영 못 했어요')}}
+/* 표가 아닌 사진(글 캡처): 읽은 글을 보여 주고 ② 글 칸으로 */
+function gocText(pages){const P=$('ginRP');P.hidden=false;let q=0;const t=pages.map(p=>GiOcr.lines(p.filter(x=>!(x.un>=2&&String(x.t).replace(/\s/g,'').length<=1))).map(l=>l.it.map(x=>{if(x.un===1&&x.alt&&!x.maj){q++;return x.t+'[?'+x.alt+']'}return x.t}).join(' ')).join('\n')).join('\n');
+  P.innerHTML='<div class="ginhr"><h3 class="ginm" style="font-size:15px;color:var(--navy)">⚡ Gi 가 읽은 글</h3><button class="btn sm ghost" type="button" id="gocX">닫기</button></div><p class="'+(q?'ginr':'ginm')+'">'+(q?'🔴 두 번 읽기가 다른 곳 '+q+'곳에 [?다른 읽기] 표시 → 사진과 비교해 고친 뒤 넣어 주세요':'두 번 읽기가 모두 같았어요. 그래도 숫자는 ④ 로이스 대조에서 다시 검사합니다.')+'</p><textarea class="gotx" id="gocTx"></textarea><button class="btn" type="button" id="gocP" style="width:100%;margin-top:8px">📝 ② 글 칸에 넣고 로이스 대조</button>';
+  $('gocTx').value=t;P.querySelector('#gocX').onclick=()=>{P.hidden=true};
+  $('gocP').onclick=()=>{const v=$('gocTx').value;if(/\[\?[^\]]*\]/.test(v)){toast('[?…] 표시를 먼저 고쳐 주세요');return}const T=$('ginT');T.value=v;GIN.td=GIN.d;ginDraft(1);ginGate();ginCheck();T.scrollIntoView({block:'center'});P.hidden=true;toast('글 칸에 넣고 로이스 대조를 시작합니다')};P.scrollIntoView({block:'start'})}
 function ginBuild(){const V=$('vIn');if(V.dataset.b)return;V.dataset.b=1;
-  V.innerHTML='<div class="card ginh"><div class="ginhr"><h2>자료입력</h2><label class="gind8">작업일<input type="date" id="ginD"></label></div><p class="ginm" id="ginDW"></p><p class="ginm">내 출고분 글을 넣으면 Gi 가 로이스 입출고와 바로 대조해 🔴 다시 볼 곳을 알려 주고, 검수가 끝나면 「반영하기」 한 번으로 반영합니다. 사진은 지니가 글로 판독해 돌려주면 같은 검수를 거칩니다.</p></div>'
-   +'<div class="card"><div class="ginhr"><h2>① 출고분 사진</h2><span class="ginbt"><button class="btn sm" type="button" id="ginCam">📷 찍기</button><button class="btn sm ghost" type="button" id="ginAlb">앨범</button></span></div><input type="file" id="ginF1" accept="image/*" capture="environment" hidden><input type="file" id="ginF2" accept="image/*" multiple hidden><div id="ginPB" class="ginpb"></div><button class="btn" type="button" id="ginGo" style="width:100%;margin-top:10px">🔍 판독 맡기기</button><p class="ginm" id="ginGS" role="status" style="margin:6px 2px;min-height:18px"></p><div id="ginRP" class="ginrp" hidden></div><h3 class="ginm" style="margin:10px 0 4px">판독 결과 · 검수</h3><div id="ginL"><p class="ginm">불러오는 중…</p></div></div>'
+  V.innerHTML='<div class="card ginh"><div class="ginhr"><h2>자료입력</h2><label class="gind8">작업일<input type="date" id="ginD"></label></div><p class="ginm" id="ginDW"></p><p class="ginm">내 출고분 글을 넣으면 Gi 가 로이스 입출고와 바로 대조해 🔴 다시 볼 곳을 알려 주고, 검수가 끝나면 「반영하기」 한 번으로 반영합니다. 사진은 Gi 가 이 기기 안에서 바로 읽습니다(밖으로 안 보냄). 자신 없는 칸은 🔴로 보여 드리니 고치거나 「맞아요」 한 뒤 반영하세요. Gi 가 못 읽는 사진만 지니에게 맡기면 됩니다.</p></div>'
+   +'<div class="card"><div class="ginhr"><h2>① 출고분 사진</h2><span class="ginbt"><button class="btn sm" type="button" id="ginCam">📷 찍기</button><button class="btn sm ghost" type="button" id="ginAlb">앨범</button></span></div><input type="file" id="ginF1" accept="image/*" capture="environment" hidden><input type="file" id="ginF2" accept="image/*" multiple hidden><div id="ginPB" class="ginpb"></div><button class="btn" type="button" id="ginOc" style="width:100%;margin-top:10px">⚡ Gi가 바로 판독</button><button class="btn ghost" type="button" id="ginGo" style="width:100%;margin-top:6px">🔍 지니에게 판독 맡기기</button><p class="ginm" id="ginGS" role="status" style="margin:6px 2px;min-height:18px"></p><div id="ginRP" class="ginrp" hidden></div><h3 class="ginm" style="margin:10px 0 4px">판독 결과 · 검수</h3><div id="ginL"><p class="ginm">불러오는 중…</p></div></div>'
    +'<div class="card"><div class="ginhr"><h2>② 내 출고분 텍스트</h2><span class="ginm" id="ginTI"></span></div><textarea id="ginT" rows="7" placeholder="■ 26년… 내 출고분 글을 그대로 붙여 넣기"></textarea><div class="ginbt" style="margin-top:8px"><button class="btn sm ghost" type="button" id="ginPaste">붙여 넣기</button><button class="btn sm ghost" type="button" id="ginClr">비우기</button></div></div>'
    +'<div class="card"><div class="ginhr"><h2>③ 원청 투입인력</h2><button class="btn sm" type="button" id="ginSR">시트에서 읽기</button></div><div id="ginSB"></div></div>'
    +'<div class="card"><div class="ginhr"><h2>④ 로이스 대조 검수</h2><button class="btn sm ghost" type="button" id="ginCR">다시 검수</button></div><div id="ginCB"></div><div class="gincd" id="ginCD" hidden><span>-</span><button class="btn sm ghost" type="button" id="ginCS">멈추기</button></div><button class="btn" type="button" id="ginAp" style="width:100%;margin-top:6px" hidden>반영하기</button><button class="btn ghost" type="button" id="ginPre" style="width:100%;margin-top:6px" hidden>로이스 대조 전에 먼저 반영 (로이스 오면 다시 대조)</button><p class="ginm" id="ginAS" role="status" style="margin-top:8px;min-height:20px"></p></div>'
@@ -1409,7 +1469,7 @@ function ginBuild(){const V=$('vIn');if(V.dataset.b)return;V.dataset.b=1;
   $('ginT').oninput=()=>{if(!$('ginT').value.trim())GIN.td='';else if(!GIN.td)GIN.td=GIN.d;clearTimeout(GIN.dt);GIN.dt=setTimeout(()=>ginDraft(1),600);ginGate();ginCheckSoon()};
   $('ginPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('ginT').value=t;GIN.td=GIN.d;ginDraft(1);ginGate();ginCheck()}else toast('복사된 글이 없어요')}catch(e){toast('글 칸을 길게 눌러 붙여 넣어 주세요');$('ginT').focus()}};
   $('ginClr').onclick=()=>{const b=$('ginClr');if($('ginT').value&&!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 비움';setTimeout(()=>{delete b.dataset.sure;b.textContent='비우기'},3000);return}delete b.dataset.sure;b.textContent='비우기';$('ginT').value='';GIN.td='';store.del('gi_in_draft');ginGate();ginCheck()};
-  $('ginSR').onclick=ginStaffRead;$('ginGo').onclick=ginGo;$('ginLR').onclick=()=>{ginList();ginStList();toast('새로 봤습니다')};
+  $('ginSR').onclick=ginStaffRead;$('ginGo').onclick=ginGo;$('ginOc').onclick=ginOcr;$('ginLR').onclick=()=>{ginList();ginStList();toast('새로 봤습니다')};
   $('ginCR').onclick=()=>{GIC.lois={};ginCheck()};$('ginCS').onclick=()=>{ginCdStop();$('ginAS').textContent='자동 반영을 멈췄어요 · 「다시 검수」를 누르면 다시 셉니다'};
   ginPhDraw();ginStaffDraw();ginGate();ginCDraw();if($('ginT').value.trim())ginCheckSoon()}
 /* 12-08 Gi 스스로 검수·반영 (마스터 「Gi도 스스로 내 출고분을 입력하면 로이스 기록과 확인·대조 후 재확인할 곳 알려주고, 이상 없으면 반영. 사진은 판독 강화」).
