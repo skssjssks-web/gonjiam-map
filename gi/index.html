@@ -1419,14 +1419,14 @@ function gocReview(R){GOC.R=R;GOC.ack={};GOC.force=0;GOC.top=[];const P=$('ginRP
   $('gocA').onclick=gocApply;gocBtn();P.scrollIntoView({block:'start'})}
 /* 고친 뒤 합계 다시 검산: 인력 소계 = 아래 줄 합, 출고배차 = 두 수 합 */
 function gocSums(R){const f={};R.fields.forEach(x=>f[x.k]=x.v);const bad=[],N=['상차','하차','정렬기','중소형','휠소터','통제실','설비','기타','PLT환적','추가인원'];
-  if(f['stf.소계.0']!=null)[0,1,2].forEach(z=>{const t=+f['stf.소계.'+z],s=N.reduce((a,n)=>a+(+f['stf.'+n+'.'+z]||0),0);if(f['stf.소계.'+z]!==''&&t!==s)bad.push('인력 '+['기준','실투입','비교일'][z]+' 소계 '+t+' ≠ 아래 줄 합 '+s)});
-  const o=String(f['plan.out']||'').match(/\d+/g);if(o&&o.length>=3&&+o[0]!==+o[1]+ +o[2])bad.push('출고배차 '+o[0]+' ≠ '+o[1]+'+'+o[2]);return bad}
+  if(f['stf.소계.0']!=null)[0,1,2].forEach(z=>{const t=+f['stf.소계.'+z],s=N.reduce((a,n)=>a+(+f['stf.'+n+'.'+z]||0),0);if(f['stf.소계.'+z]!==''&&t!==s)bad.push('인력 '+['기준','실투입','비교일'][z]+' 소계 '+t+' · 아래 줄 더하면 '+s)});
+  const o=String(f['plan.out']||'').match(/\d+/g);if(o&&o.length>=3&&+o[0]!==+o[1]+ +o[2])bad.push('출고배차 '+o[0]+' · 뒤 두 수 더하면 '+(+o[1]+ +o[2]));return bad}
 async function gocApply(){const R=GOC.R,s=$('gocS');if(!R||gocOpen().length||!GOC.td)return;const td=GOC.td,bad=gocSums(R);
   if(bad.length&&!GOC.force){GOC.force=1;s.innerHTML='<span class="ginm">글자 읽기 확인: '+bad.map(esc).join(' · ')+' → 잘못 읽은 칸이 있으면 고치고, 사진이 원래 그러면 한 번 더 누르면 그대로 넣습니다</span>';$('gocA').textContent='사진 그대로 넣기 · 한 번 더 누르기';return}
   s.textContent='반영하는 중…';
   try{const D=await ginGet(['prov/'+td,'eng/gin/'+td]),pv=D&&D['prov/'+td]&&D['prov/'+td].body,st=D&&D['eng/gin/'+td]&&D['eng/gin/'+td].body,old=pv&&pv.relay||st&&st.relay;
     if(old&&!GOC.ack['~old']){if(!GOC.top.find(z=>z.k==='old'))GOC.top.push({k:'old',t:ginMD(td)+' 에 이미 중계 인수인계가 있어요('+(old.title||'')+') → 체크하면 이번 판독으로 바꿉니다'});GOC.drawTop();gocBtn();s.textContent='';$('gocT').scrollIntoView({block:'center'});return}
-    const nr=R.fields.filter(f=>f.red).length,ne=R.fields.filter(f=>f.ed).length,B=GiOcr.relayBuild(R,'Gi 기기 안 판독 '+ginMD(ginToday())+' '+ginHm(Date.now())+' · 🔴 '+nr+'칸 마스터 확인'+(ne?' · 고침 '+ne+'칸':''));B.rel.text=B.text;
+    const nr=R.fields.filter(f=>f.red).length,ne=R.fields.filter(f=>f.ed).length,B=GiOcr.relayBuild(R,'Gi 기기 안 판독 '+ginHm(Date.now())+(nr?' · 흐린 칸 '+nr+'개 마스터 확인':'')+(ne?' · 고침 '+ne+'칸':''));B.rel.text=B.text;
     s.textContent=await ginRelayApply(td,B.rel,{d:td,id:0},pv,st)+' · Gi 가 읽은 값 그대로(지니 안 거침)'}
   catch(e){s.textContent='🔴 '+(e&&e.message||'반영 못 했어요')}}
 /* 표가 아닌 사진(글 캡처): 읽은 글을 보여 주고 ② 글 칸으로 */
