@@ -593,7 +593,11 @@ window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const dead
 const PLN={set:null,rst:null,at:0,sent:0,ok:0,bad:''};window.__GIWP=false;
 const PLN_KS=["z","N","M","mu","kon","plt","ich","E","pvIn","pvTxt","txIn","txD","wd","t","hub","dc","dcN","dcSel","st","pex","padd","ex","dec","ovr","decSig","tr","vt","cl","fl","from"];
 function plnDay(){const L=LIVE.db['private/live'];return L&&L.opDay||''}
-window.__giPlan=async function(o){if(!window.__GIWP||!ME||!ME.admin||!o)throw new Error('off');o=JSON.parse(JSON.stringify(o));o.day=plnDay();const dead=monDead();
+/* 12-08 23:2x 사고: 22:58 Gi 화면 하나가 어제(12-07) 날짜로 「reset」을 늦게 보내 마스터가 넣은 오늘 조건(비교일·전일잔류·가동시각)을 통째로 지움 → 초기화는 시계로 센 오늘 작업일(14시 기준)과 화면 작업일이 같을 때만 보냄 */
+function plnClockDay(){const d=new Date(Date.now()-14*3600e3);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+window.__giPlan=async function(o){if(!window.__GIWP||!ME||!ME.admin||!o)throw new Error('off');o=JSON.parse(JSON.stringify(o));o.day=plnDay();
+  if(o.k==='reset'){const cd=plnClockDay();if(!o.day||o.day!==cd){toast('🔴 조건 초기화 안 보냄 · 이 화면 작업일('+(o.day||'?')+')이 오늘 작업일('+cd+')과 달라요 · 화면을 새로고침해 주세요',7000);throw new Error('stale reset')}}
+  const dead=monDead();
   if(dead)outAdd('plan',o,o.k==='reset'?'plan|reset':'plan|'+Object.keys(o.set).sort().join(','));
   else{let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:'plan',p_body:o})}catch(e){}if(!j||!j.ok){PLN.bad=inErr(j);toast(inErr(j));throw new Error('send')}}
   if(o.k==='reset'){let d={};try{d=JSON.parse(o.d)}catch(e){}PLN.rst=d;PLN.set={}}else PLN.set=Object.assign(PLN.set||{},o.set);
