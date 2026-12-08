@@ -1354,7 +1354,7 @@ async function ginList(){let j=null;try{j=await rpc('rv_gi_in_list',{p_token:TOK
   $('ginL').querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>ginRefire(b.dataset.rf));
   $('ginL').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{let r=null;try{r=await rpc('rv_gi_in_del',{p_token:TOK,p_id:+b.dataset.del})}catch(e){}toast(r&&r.ok?'지웠습니다':'지울 수 없습니다(지니가 이미 처리 중)');ginList()})}
 function ginBuild(){const V=$('vIn');if(V.dataset.b)return;V.dataset.b=1;
-  V.innerHTML='<div class="card ginh"><div class="ginhr"><h2>자료입력</h2><label class="gind8">작업일<input type="date" id="ginD"></label></div><p class="ginm" id="ginDW"></p><p class="ginm">내 출고분 글을 넣으면 Gi 가 로이스 입출고와 바로 대조해 🔴 다시 볼 곳을 알려 주고, 🔴 없으면 스스로 반영합니다. 사진은 지니가 글로 판독해 돌려주면 같은 검수를 거칩니다.</p></div>'
+  V.innerHTML='<div class="card ginh"><div class="ginhr"><h2>자료입력</h2><label class="gind8">작업일<input type="date" id="ginD"></label></div><p class="ginm" id="ginDW"></p><p class="ginm">내 출고분 글을 넣으면 Gi 가 로이스 입출고와 바로 대조해 🔴 다시 볼 곳을 알려 주고, 검수가 끝나면 「반영하기」 한 번으로 반영합니다. 사진은 지니가 글로 판독해 돌려주면 같은 검수를 거칩니다.</p></div>'
    +'<div class="card"><div class="ginhr"><h2>① 출고분 사진</h2><span class="ginbt"><button class="btn sm" type="button" id="ginCam">📷 찍기</button><button class="btn sm ghost" type="button" id="ginAlb">앨범</button></span></div><input type="file" id="ginF1" accept="image/*" capture="environment" hidden><input type="file" id="ginF2" accept="image/*" multiple hidden><div id="ginPB" class="ginpb"></div></div>'
    +'<div class="card"><div class="ginhr"><h2>② 내 출고분 텍스트</h2><span class="ginm" id="ginTI"></span></div><textarea id="ginT" rows="7" placeholder="■ 26년… 내 출고분 글을 그대로 붙여 넣기"></textarea><div class="ginbt" style="margin-top:8px"><button class="btn sm ghost" type="button" id="ginPaste">붙여 넣기</button><button class="btn sm ghost" type="button" id="ginClr">비우기</button></div></div>'
    +'<div class="card"><div class="ginhr"><h2>③ 원청 투입인력</h2><button class="btn sm" type="button" id="ginSR">시트에서 읽기</button></div><div id="ginSB"></div></div>'
@@ -1490,7 +1490,7 @@ async function ginCheck(){const d=GIN.d,raw=$('ginT').value;ginCdStop();if(raw.t
 function ginCheckSoon(){clearTimeout(GIC.ct);ginCdStop();GIC.ct=setTimeout(ginCheck,1500)}
 function ginCdStop(){clearInterval(GIC.cdT);GIC.cd=0;const b=$('ginCD');if(b)b.hidden=true}
 function ginDone(R){const s=GIC.st[R.d];return s&&s.h===R.h&&s.st==='ok'}
-function ginAutoArm(){const R=GIC.res;if(!R||R.busy||R.err||R.wait||!R.bd||!R.bd.o||R.reds.length||ginDone(R)||GIC.busy)return;GIC.cd=5;const b=$('ginCD');b.hidden=false;
+function ginAutoArm(){return;/* 12-08 마스터 「검수 끝난 건 반영 버튼이 있어야」 → 화면에선 자동 반영 안 함(단추로), 엔진 탭 기다림 날짜만 자동 */const R=GIC.res;if(!R||R.busy||R.err||R.wait||!R.bd||!R.bd.o||R.reds.length||ginDone(R)||GIC.busy)return;GIC.cd=5;const b=$('ginCD');b.hidden=false;
   const tick=()=>{if(GIC.res!==R){ginCdStop();return}b.firstChild.textContent='🔴 없음 · '+GIC.cd+'초 뒤 자동 반영 ';if(GIC.cd--<=0){ginCdStop();ginApply('auto')}};tick();GIC.cdT=setInterval(tick,1000)}
 async function ginApply(how){const R=GIC.res;if(!R||R.busy||GIC.busy)return;GIC.busy=1;ginCdStop();const st=$('ginAS');st.textContent='반영하는 중…';
   try{const o=await ginApplyCore(R,how);st.innerHTML='✅ '+esc(ginMD(R.d))+' 반영 끝 · 입고 '+o.ib+' · 출고 '+o.ob+' · 서버에서 다시 읽어 같음 확인';toast('반영했습니다');store.del('gi_in_draft')}
@@ -1498,7 +1498,7 @@ async function ginApply(how){const R=GIC.res;if(!R||R.busy||GIC.busy)return;GIC.
 async function ginWaitSave(){const R=GIC.res;if(!R||GIC.busy)return;GIC.busy=1;const now=Date.now(),S=GIN.staff;
   let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:{['eng/gin/'+R.d]:{st:'wait',at:now,d:R.d,h:R.h,text:R.raw,fix:R.fix||[],ack:Object.keys(ginAckGet(R.d)),reds:R.reds.map(r=>r.t),staff:S?{tab:S.tab,values:S.values,at:S.at}:null}}})}catch(e){}
   GIC.busy=0;$('ginAS').textContent=j&&j.ok?'⏳ 저장해 뒀어요 · '+ginHm(ginLoisDue(R.d))+' 뒤 로이스가 오면 Gi 가 다시 검수해 🔴 없으면 반영합니다':'🔴 서버에 못 저장했어요';if(j&&j.ok)GIC.st[R.d]={st:'wait',h:R.h,at:now};ginStList()}
-function ginCDraw(){const B=$('ginCB');if(!B)return;const R=GIC.res,ap=$('ginAp'),pre=$('ginPre');ap.hidden=true;pre.hidden=true;
+function ginCDraw(){const B=$('ginCB');if(!B)return;const R=GIC.res,ap=$('ginAp'),pre=$('ginPre');ap.hidden=true;ap.className='btn';ap.disabled=false;pre.hidden=true;
   if(!R){B.innerHTML='<p class="ginm">② 칸에 글을 넣으면 로이스 입출고와 바로 대조합니다</p>';return}
   if(R.busy){B.innerHTML='<p class="ginm">로이스 기록 불러와 대조하는 중…</p>';return}
   if(R.err){B.innerHTML='<p class="ginr">🔴 '+(R.err==='old'?'Gi 화면 새 판(검수기)이 아직 안 들어왔어요 · 들어오면 바로 검수합니다':'관제판 화면이 아직 안 열렸어요 · 잠시 뒤 다시 검수합니다')+'</p>';setTimeout(()=>{if(GIC.res===R)ginCheck()},R.err==='old'?6e4:5000);return}
@@ -1515,6 +1515,7 @@ function ginCDraw(){const B=$('ginCB');if(!B)return;const R=GIC.res,ap=$('ginAp'
   B.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{const a=(R.fix||[]).slice(),add=f=>{const i=a.findIndex(y=>y.l===f.l&&y.n===f.n);const v={l:f.l,n:f.n,q:f.q,a:f.a};if(i>=0)a[i]=v;else a.push(v)};
     if(x.dataset.fx==='all')fs.forEach(add);else add(fs[+x.dataset.fx]);ginFixSet(R.d,a);toast('로이스 값으로 고쳐 다시 대조합니다');ginCheck()});
   const hard=R.reds.some(r=>r.hard);
+  if(!hard&&R.bd&&R.bd.o&&!R.wait&&!R.reds.length){ap.hidden=false;ap.disabled=false;ap.className=done?'btn ghost':'btn';ap.textContent=done?'다시 반영하기':'✅ 검수 끝 · 반영하기';ap.onclick=()=>ginApply(done?'again':'btn')}
   if(!done&&!hard&&R.bd&&R.bd.o){if(R.wait){ap.hidden=false;ap.textContent='⏳ 저장해 두고 로이스 오면 자동 반영';ap.onclick=ginWaitSave;pre.hidden=!!open.length;pre.onclick=()=>ginApply('pre')}
     else if(R.reds.length){ap.hidden=false;ap.disabled=!!open.length;ap.textContent=open.length?'🔴 확인할 것 '+open.length+'건 · 체크해 주세요':'확인했어요 · 반영하기';ap.onclick=()=>ginApply('ack')}}}
 async function ginStList(){const D=await ginGet(['eng/gin/']);if(!D)return;GIC.stAt=Date.now();const a=Object.keys(D).filter(k=>/^eng\/gin\/\d{4}-\d{2}-\d{2}$/.test(k)).map(k=>D[k].body).filter(Boolean).sort((x,y)=>x.d<y.d?1:-1).slice(0,10);
