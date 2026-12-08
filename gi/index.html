@@ -1522,8 +1522,8 @@ function ginFixSet(d,a){GIC.fix[d]=a;try{const s=JSON.parse(store.get('gi_in_fix
 function ginAckGet(d){if(GIC.ack[d])return GIC.ack[d];try{const s=JSON.parse(store.get('gi_in_ack2')||'{}');return GIC.ack[d]=s[d]||{}}catch(e){return GIC.ack[d]={}}}
 function ginAckSet(d,k,v){const a=ginAckGet(d);if(v)a[k]=1;else delete a[k];try{const s=JSON.parse(store.get('gi_in_ack2')||'{}');s[d]=a;const ks=Object.keys(s).sort();while(ks.length>12)delete s[ks.shift()];store.set('gi_in_ack2',JSON.stringify(s))}catch(e){}}
 /* 노선별 인원: 전 가동일 시트와 슈트별로 비교 → 같으면 전 가동일 배분 그대로, 한 노선짜리 슈트(이중슈트 아님)만 바뀌면 그 노선에 더하고 빼기, 나머지는 🔴 */
-async function ginStaffRoutes(d,S,I){const days=ginProvDays().filter(x=>x<d),pd=days[days.length-1];if(!pd)return {why:'전 가동일 기록 없음'};
-  const P=LIVE.db['prov/'+pd];if(!P||!Array.isArray(P.pp))return {why:'전 가동일('+pd+') 노선별 인원 없음'};
+async function ginStaffRoutes(d,S,I){/* 12-08 실전 12/4: 바로 전날(12/3)에 노선별 인원이 없어 못 나눔 → 노선별 인원이 있는 가장 가까운 지난 날을 씀 */const days=ginProvDays().filter(x=>x<d&&LIVE.db['prov/'+x]&&Array.isArray(LIVE.db['prov/'+x].pp)&&LIVE.db['prov/'+x].pp.length),pd=days[days.length-1];if(!pd)return {why:'노선별 인원이 있는 지난 날 기록 없음'};
+  const P=LIVE.db['prov/'+pd];
   let pv=GIC.prev[pd];if(!pv){let got=null;for(const t of ginTabs(pd)){let j=null;try{j=await ginSheet('get_values',{spreadsheetId:GIN_SHEET,range:"'"+t+"'!A1:J220"})}catch(e){break}if(j&&j.ok){const p=j.payload||j,v=p.values||(p.result&&p.result.values)||[];if(v.length){got=v;break}}}if(!got)return {why:'전 가동일('+pd+') 시트 탭을 못 읽음'};pv=GIC.prev[pd]=ginStaffCh(got)}
   const now=ginStaffCh(S.values),R=I.R(),ch=[],bad=[];const keys=new Set([...Object.keys(pv),...Object.keys(now)]);
   keys.forEach(k=>{const a=pv[k],b=now[k];if(a&&b&&a.L===b.L&&a.m===b.m&&a.n===b.n)return;ch.push({k,a,b})});
@@ -1555,8 +1555,8 @@ async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();i
     const ppT=c&&c.P&&c.P.ppT;if(ppT!=null&&s.sum!=null&&ppT!==s.sum)red('sppt','출고분 글 인원 '+ppT+'명 ≠ 원청 시트 계 '+s.sum+'명 (반영은 시트 기준)');
     try{sr=await ginStaffRoutes(d,S,I)}catch(e){sr={why:'비교 중 오류'}}
     if(sr.why)red('sr0','노선별 인원 · '+sr.why+' → 총원만 넣고 노선별 배분은 그대로 둠');
-    else if(sr.bad.length)red('sr'+ginHash(sr.bad.join('|')),'노선별 인원 · 전 가동일('+sr.pd+')과 다른 슈트 중 Gi 가 못 나누는 곳 '+sr.bad.length+'곳: '+sr.bad.slice(0,6).join(' · ')+' → ✓ 누르면 그 곳은 전 가동일 배분 그대로');
-    else oks.push('노선별 인원 · 전 가동일('+sr.pd+')과 '+(sr.ch.length?'다른 슈트 '+sr.ch.length+'곳 바로 나눔: '+sr.ch.join(' · '):'모든 슈트 같음')+' ✅')}
+    else if(sr.bad.length)red('sr'+ginHash(sr.bad.join('|')),'노선별 인원 · 기준일('+sr.pd+')과 다른 슈트 중 Gi 가 못 나누는 곳 '+sr.bad.length+'곳: '+sr.bad.slice(0,6).join(' · ')+' → ✓ 누르면 그 곳은 전 가동일 배분 그대로');
+    else oks.push('노선별 인원 · 기준일('+sr.pd+')과 '+(sr.ch.length?'다른 슈트 '+sr.ch.length+'곳 바로 나눔: '+sr.ch.join(' · '):'모든 슈트 같음')+' ✅')}
   return {d,raw,T,c,bd,old,fix,lo:lo&&{src:lo.src,n:lo.n},li:li&&{src:li.src,n:li.n},wait,reds,oks,info,sr,staff:S||null,h:ginHash(raw+'|'+JSON.stringify(fix)+'|'+(S?S.at:'')),at:Date.now()}}
 function ginOpenReds(R,ack){return R.reds.filter(r=>r.hard||!(ack||{})[r.k])}
 /* 반영 본체: prov(옛 칸 유지) + 보관함 + 기록, 바꾸기 전 백업, 서버에서 다시 읽어 확인 */
