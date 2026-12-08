@@ -1300,7 +1300,7 @@ function ginFireText(ids,d){const p=ids.photo.length;
    +'① select rv_private.gi_in_done(array[ids],\'work\',\'{"msg":"지니 판독 중"}\') ② /mnt/project-files/apk/tools/gi_in_fetch.sh 로 풀기 — meta.part 「전체」는 순서 보기용, 나머지는 같은 사진(meta.n)을 겹치게 자른 원래 크기 조각이니 글자는 조각에서 읽기 '
    +'③ 두 번 따로 읽어(처음부터 다시) 줄마다 맞춰 보고, 다른 줄만 조각을 확대해 세 번째로 읽기 · 끝내 안 보이는 숫자는 추측 말고 [?] ④ 내 출고분 사진이면 마스터 「내 출고분」 글 모양 그대로(■ 머리줄·반 줄·노선 줄, 사진에 있는 순서) 글로 적기 · 숫자·노선명 바꾸지 않기 · 기사 이름은 적지 않기 '
    +'⑤ 사진에 적힌 날짜를 date(YYYY-MM-DD)로 꼭 적기(작업일과 달라도 고치지 말고 그대로 — Gi 가 🔴로 마스터께 물음) · select rv_private.gi_in_done(array[ids],\'read\', json {msg:"판독 끝 · [?] N곳", kind:"sugi", date, text:"읽은 글 전체", q:[[?] 줄 목록]}) '
-   +'⑥ 중계 인수인계 사진도 반영하지 말고 판독만: kind:"relay", date, text(줄 요약), relay:{title,plan[[이름,값]],unsorted[[이름,수]],shuttle[[허브,대수]],extra[[이름,값]],direct,msgs[], (있으면 ops·staff·hubShuttle·subDepart)} = prov relay 칸과 같은 모양, 표 합계 검산 · st read. 보관함·prov 는 절대 쓰지 않음(마스터가 Gi 에서 검수 후 「반영하기」). 쪽방 하나에 맡겨도 됩니다.'}
+   +'⑥ 중계 인수인계 사진도 반영하지 말고 판독만: kind:"relay", date, text(줄 요약), relay:{title,plan[[이름,값]],unsorted[[이름,수]],shuttle[[허브,대수]],extra[[이름,값]],direct,msgs[], (있으면 ops·staff·hubShuttle·subDepart)} = prov relay 칸과 같은 모양 · st read. ⛔ 중계 인수인계는 작업 전 원청 운영계획일 뿐: 사진 값은 보이는 그대로만 적고, 실제 기록(출고분·로이스)과 비교하거나 사진 안 숫자끼리 다르다고(예정대수 vs 입고기준 등) 🔴 달지 않기. 합계는 잘못 읽었는지 스스로 다시 볼 때만 쓰고 결과 글에는 안 적음 · 안 보이는 글자만 [?]. 보관함·prov 는 절대 쓰지 않음(마스터가 Gi 에서 검수 후 「반영하기」). 쪽방 하나에 맡겨도 됩니다.'}
 async function ginGo(){if(GIN.busy||!GIN.ph.length)return;GIN.busy=2;ginGate();const st=$('ginGS');const ids={sugi:[],photo:[],staff:[]};
   try{st.textContent='열쇠 확인 중…';await ginKey();const all=[];GIN.ph.forEach((p,i)=>p.parts.forEach(x=>all.push({x,i})));
     for(let k=0;k<all.length;k++){const {x,i}=all[k];st.textContent='사진 조각 '+(k+1)+'/'+all.length+' 잠가서 보내는 중…';ids.photo.push(await ginPut('photo',await ginSeal(x.b),{n:i+1,of:GIN.ph.length,part:x.part,w:x.w,h:x.h,kb:Math.round(x.b.size/1024),enc:'aesgcm1',enh:1}))}
@@ -1322,7 +1322,7 @@ async function ginList(){let j=null;try{j=await rpc('rv_gi_in_list',{p_token:TOK
   const kn={sugi:'📝 내 출고분',photo:'📷 사진',staff:'👥 투입인력'},tm=s=>{try{return ginHm(new Date(s).getTime())}catch(e){return ''}};
   const grp=d=>{const a=by[d],nw=a.filter(x=>x.st==='new'),cnt={};a.forEach(x=>cnt[x.st]=(cnt[x.st]||0)+1);
     const rd=a.filter(x=>x.st==='read'&&x.res&&typeof x.res.text==='string'&&x.res.text.length>20).sort((p,q)=>q.id-p.id),rl=rd.find(x=>ginRk(x)==='relay'),sg=rd.find(x=>ginRk(x)==='sugi');
-    const rs=[];a.forEach(x=>{const r=x.res||{};if(r.msg&&rs.indexOf(r.msg)<0)rs.push(r.msg);(r.red||[]).forEach(t=>{if(rs.indexOf(t)<0)rs.push(t)})});
+    /* 중계 인수인계 = 작업 전 원청 운영계획일 뿐(마스터 12-08): 사진 숫자끼리·실제 기록과 비교한 🔴 은 안 보여 줌 */const rs=[];a.forEach(x=>{const r=x.res||{},rl=ginRk(x)==='relay'||r.kind==='relay',m=rl?String(r.msg||'').split(' · ').filter(t=>!/🔴|≠/.test(t)).join(' · '):r.msg;if(m&&rs.indexOf(m)<0)rs.push(m);if(!rl)(r.red||[]).forEach(t=>{if(rs.indexOf(t)<0)rs.push(t)})});
     const pd=[rl,sg].filter(Boolean).map(x=>ginPhDate(x,d)).find(x=>x&&x!==d);
     return '<div class="gind"><div class="gindh"><b>'+esc(ginMD(d))+' 작업일로 보냄</b>'+(nw.length&&Date.now()-new Date(nw[0].at).getTime()>9e4?'<button class="btn sm ghost" type="button" data-rf="'+d+'">지니 다시 부르기</button>':'')+'</div>'
       +'<p class="ginm">사진 조각 '+a.length+' · '+Object.keys(cnt).map(k=>(GIN_ST[k]||GIN_ST.new)[0]+' '+cnt[k]).join(' · ')+'</p>'
@@ -1422,11 +1422,11 @@ function gocSums(R){const f={};R.fields.forEach(x=>f[x.k]=x.v);const bad=[],N=['
   if(f['stf.소계.0']!=null)[0,1,2].forEach(z=>{const t=+f['stf.소계.'+z],s=N.reduce((a,n)=>a+(+f['stf.'+n+'.'+z]||0),0);if(f['stf.소계.'+z]!==''&&t!==s)bad.push('인력 '+['기준','실투입','비교일'][z]+' 소계 '+t+' ≠ 아래 줄 합 '+s)});
   const o=String(f['plan.out']||'').match(/\d+/g);if(o&&o.length>=3&&+o[0]!==+o[1]+ +o[2])bad.push('출고배차 '+o[0]+' ≠ '+o[1]+'+'+o[2]);return bad}
 async function gocApply(){const R=GOC.R,s=$('gocS');if(!R||gocOpen().length||!GOC.td)return;const td=GOC.td,bad=gocSums(R);
-  if(bad.length&&!GOC.force){GOC.force=1;s.innerHTML='<span class="ginr">🔴 '+bad.map(esc).join(' · ')+' → 칸을 고치거나, 사진이 원래 그러면 한 번 더 눌러 반영</span>';$('gocA').textContent='🔴 합계가 안 맞아요 · 그래도 반영하려면 한 번 더';return}
+  if(bad.length&&!GOC.force){GOC.force=1;s.innerHTML='<span class="ginm">글자 읽기 확인: '+bad.map(esc).join(' · ')+' → 잘못 읽은 칸이 있으면 고치고, 사진이 원래 그러면 한 번 더 누르면 그대로 넣습니다</span>';$('gocA').textContent='사진 그대로 넣기 · 한 번 더 누르기';return}
   s.textContent='반영하는 중…';
   try{const D=await ginGet(['prov/'+td,'eng/gin/'+td]),pv=D&&D['prov/'+td]&&D['prov/'+td].body,st=D&&D['eng/gin/'+td]&&D['eng/gin/'+td].body,old=pv&&pv.relay||st&&st.relay;
     if(old&&!GOC.ack['~old']){if(!GOC.top.find(z=>z.k==='old'))GOC.top.push({k:'old',t:ginMD(td)+' 에 이미 중계 인수인계가 있어요('+(old.title||'')+') → 체크하면 이번 판독으로 바꿉니다'});GOC.drawTop();gocBtn();s.textContent='';$('gocT').scrollIntoView({block:'center'});return}
-    const nr=R.fields.filter(f=>f.red).length,ne=R.fields.filter(f=>f.ed).length,B=GiOcr.relayBuild(R,'Gi 기기 안 판독 '+ginMD(ginToday())+' '+ginHm(Date.now())+' · 🔴 '+nr+'칸 마스터 확인'+(ne?' · 고침 '+ne+'칸':'')+(bad.length?' · 합계 안 맞음 확인':''));B.rel.text=B.text;
+    const nr=R.fields.filter(f=>f.red).length,ne=R.fields.filter(f=>f.ed).length,B=GiOcr.relayBuild(R,'Gi 기기 안 판독 '+ginMD(ginToday())+' '+ginHm(Date.now())+' · 🔴 '+nr+'칸 마스터 확인'+(ne?' · 고침 '+ne+'칸':''));B.rel.text=B.text;
     s.textContent=await ginRelayApply(td,B.rel,{d:td,id:0},pv,st)+' · Gi 가 읽은 값 그대로(지니 안 거침)'}
   catch(e){s.textContent='🔴 '+(e&&e.message||'반영 못 했어요')}}
 /* 표가 아닌 사진(글 캡처): 읽은 글을 보여 주고 ② 글 칸으로 */
