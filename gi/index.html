@@ -671,6 +671,20 @@ window.__giSheet=async function(tool,args,ph){if(!ENG.on&&!(ph&&ME&&ME.admin&&((
   if(!j)j=await brgSrv(tool,args);if(!j.ok){if(j.code==='key'){BRG.c=null}throw brgErr(j.code==='key'?'needs_reauth':j.code||'err',j.msg)}ENG.shAt=Date.now();return{payload:j.payload}};
 /* 12-08 모니터링 방 실측: 엔진 탭이 rv_gi_sheet_q 분당 14번·_st 44번 → 같은 시트 읽기는 20초 묶음(같은 요청 동시면 하나만), 쓰기 뒤엔 바로 비움 */
 (function(){const raw=window.__giSheet,C={};window.__giSheetN={hit:0,miss:0};window.__giSheet=function(tool,args,ph){if(tool!=='get_values'){for(const k in C)delete C[k];return raw(tool,args,ph)}const k=JSON.stringify(args||{}),c=C[k],now=Date.now();if(c&&(!c.done||now-c.at<2e4)){window.__giSheetN.hit++;return c.p}window.__giSheetN.miss++;const p=raw(tool,args,ph);const o=C[k]={p,at:now};p.then(()=>{o.done=1;o.at=Date.now()},()=>{if(C[k]===o)delete C[k]});return p}})();
+/* 12-08 22:0x 실전 첫날 「미배차 시트 안 들어감」: 엔진은 시트를 서버 길(pg_net 30초 제한)로 쓰는데, 현배차 탭 통째(700여 줄×104칸) 쓰기가 30초를 넘겨 실패 → 1줄만 남고 동기화가 멈춤.
+   → 큰 시트 쓰기(150줄 넘음)는 120줄씩 나눠 차례로 씀. 칸 주소가 「'탭'!A3:CZ702」 꼴일 때만 나눔(그 밖은 그대로). */
+(function(){const prev=window.__giSheet;window.__giSheet=async function(tool,args,ph){try{if(window.__ENGCTL&&window.__ENGCTL.stopW&&/^(update_values|update_spreadsheet)$/.test(tool))throw brgErr('not_granted','엔진 시트 쓰기 멈춤(서버 eng/ctl)')}catch(e){if(e&&e.code)throw e}
+  const V=args&&args.values,m=args&&typeof args.range==='string'&&args.range.match(/^(.*!)\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$/);
+  if(tool!=='update_values'||!Array.isArray(V)||V.length<=150||!m)return prev(tool,args,ph);
+  const r0=+m[3];let last=null;for(let i=0;i<V.length;i+=120){const ch=V.slice(i,i+120);last=await prev(tool,Object.assign({},args,{range:`${m[1]}${m[2]}${r0+i}:${m[4]}${r0+i+ch.length-1}`,values:ch}),ph)}return last}})();
+/* 12-08 22:0x 서버 스위치 eng/ctl {want:'1'|'live'}: 모니터링 163·164 가 이 창 localStorage gi_eng_want 를 20초마다 읽어 엔진 탭을 연습(1)·실전(live)으로 다시 엶.
+   PC 앞에 없어도 지니가 서버 글 하나로 실전↔연습을 바꿀 수 있게. want='1' 이고 지금 실전이면 시트 쓰기를 바로 멈추고(관제앱 탭이 이어받을 때 겹쳐 쓰기 방지) 연습 주소로 다시 엶. */
+window.__ENGCTL={stopW:0,at:0,want:''};
+async function engCtl(){if(!ENG.on)return;let g=null;try{g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/ctl'],p_have:{}})}catch(e){}if(!g||!g.ok)return;const c=g.docs&&g.docs['eng/ctl'],b=c&&c.body;const w=b&&(b.want==='1'||b.want==='live')?b.want:'';window.__ENGCTL.at=Date.now();window.__ENGCTL.want=w;if(!w)return;
+  try{if(localStorage.getItem('gi_eng_want')!==w)localStorage.setItem('gi_eng_want',w)}catch(e){}
+  if(w==='1'&&ENG.live&&!window.__ENGCTL.stopW){window.__ENGCTL.stopW=1;try{localStorage.setItem('gi_eng','1')}catch(e){}try{await engFlush()}catch(e){}
+    setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set('eng','1');location.replace(u.toString())}catch(e){location.reload()}},4000)}}
+setInterval(engCtl,20000);setTimeout(engCtl,8000);
 const GENI_T='trig_011xD86HWsqp4juWpDpMQ6ih';   // 열쇠가 없는 호출(모니터링 해결 등)은 지니 호출 문으로 대신 보냄(요청 글에 원래 문 이름을 붙여서)
 window.__giFire=async function(trig,text,ph){if(!(ENG.on&&ENG.live)&&!(ph&&ME&&ME.admin&&Date.now()-(window.__giHumanAt||0)<20000))throw brgErr('not_granted');trig=String(trig||'');text=String(text||'');
   try{const c=await brgCfg();if(trig!==GENI_T&&Array.isArray(c.fire)&&c.fire.indexOf(trig)<0&&c.fire.indexOf(GENI_T)>=0){text='[원래 부를 곳: '+trig+(trig==='trig_01Sg4jAe95DkXsS2drETTzw7'?' 「모니터링 해결 요청 받기」':'')+' · 그 문 열쇠가 없어 지니 호출 문으로 대신 보냄. 모니터링 관련이면 「실시간 모니터링 관제 노선에 맞추기」 방에 넘겨 처리] '+text;trig=GENI_T}}catch(e){}
