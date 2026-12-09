@@ -57,6 +57,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .acc .meta{font-size:12px;font-weight:700;color:var(--sub);margin:2px 0 7px;word-break:keep-all}
 .chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#E8F1FE;color:#1B64DA;margin-left:5px}
 .chip.r{background:#FDECEA;color:var(--red)}.chip.g{background:#E6F4EC;color:var(--green)}.chip.k{background:var(--navy);color:#fff}
+.acc .cpr{margin-top:6px}.acc .cpr .btn{color:#fff;font-weight:800}
 .code{font-family:Inter,monospace;font-weight:800;font-size:17px;color:var(--red);letter-spacing:1px}
 .acc select{height:38px;font-size:13px;width:auto;padding:0 8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1382,13 +1383,23 @@ async function loadAcc(){const L=$('aL');let j=null;try{j=await rpc('rv_admin_li
   L.innerHTML=j.accounts.map(a=>{const st=a.admin?'<span class="chip k">마스터</span>':'<span class="chip">'+esc(ROLE[a.role]||'멀티')+'</span>';
     const s2=a.status==='blocked'?'<span class="chip r">막힘</span>':a.admin_locked||a.locked?'<span class="chip r">잠김</span>':a.setup?'<span class="chip r">PIN 안 정함</span>':'<span class="chip g">사용 중</span>';
     return `<div class="acc" data-id="${esc(a.id)}"><div class="nm">${esc(a.name)} ${st}${s2}</div>
-    <div class="meta">사번 ${esc(a.login)} · 마지막 ${esc(when(a.last))} · 기기 ${a.sessions.length}대${a.setup&&a.code?` · 확인번호 <span class="code">${esc(a.code)}</span>`:''}</div>
+    <div class="meta">사번 ${esc(a.login)} · 마지막 ${esc(when(a.last))} · 기기 ${a.sessions.length}대${a.setup&&a.code?` · 확인번호 <span class="code">${esc(a.code)}</span>`:''}</div>${a.setup&&a.code?`<div class="row cpr"><button class="btn sm" data-cp="code" data-c="${esc(a.code)}">📋 확인번호 복사</button><button class="btn sm" data-cp="all" data-c="${esc(a.code)}" data-n="${esc(a.name)}" data-l="${esc(a.login)}">📋 카톡 안내 묶음 복사</button></div>`:''}
     <div class="row">${a.admin?'':`<select data-a="role"><option value="multi"${a.role==='multi'?' selected':''}>멀티</option><option value="jo"${a.role==='jo'?' selected':''}>조반장</option><option value="top"${a.role==='top'?' selected':''}>상위관리자</option></select>`}
     <button class="btn sm ghost" data-a="reset_pw">PIN 초기화</button>
     ${a.admin_locked||a.locked?'<button class="btn sm ghost" data-a="unlock">잠금 풀기</button>':''}
     <button class="btn sm ghost" data-a="kill_all">기기 로그아웃</button>
     ${a.admin?'':a.status==='blocked'?'<button class="btn sm ghost" data-a="unblock">막기 풀기</button>':'<button class="btn sm red" data-a="block">막기</button>'}
     ${a.admin?'':'<button class="btn sm red" data-a="delete">삭제</button>'}</div></div>`}).join('')}
+/* CP1210 확인번호 복사(마스터 12-10) */
+const GI_INST='https://skssjssks-web.github.io/gonjiam-map/gi/install.html';
+async function giCopy(t){let ok=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+  if(!ok&&window.GiNative&&typeof window.GiNative.copy==='function'){try{window.GiNative.copy(t);ok=true}catch(e){}}
+  if(!ok){try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);ok=document.execCommand('copy');x.remove()}catch(e){}}
+  return ok}
+function giInvite(n,l,c){return `[Gi 계정 안내]\n${n} 님, 곤지암 상차 관제 Gi 계정이 만들어졌어요.\n\n사번: ${l}\n확인번호: ${c}\n\n1) 설치·접속: ${GI_INST}\n2) 사번만 넣고 「로그인」을 누르세요\n3) 확인번호 ${c} 와 새 PIN(숫자 4자리 이상)을 넣으면 끝`}
+$('aL').addEventListener('click',async e=>{const b=e.target.closest('button[data-cp]');if(!b)return;e.stopImmediatePropagation();
+  const c=b.dataset.c,t=b.dataset.cp==='code'?c:giInvite(b.dataset.n,b.dataset.l,c);
+  const ok=await giCopy(t);toast(ok?(b.dataset.cp==='code'?'확인번호 '+c+' 복사했습니다':'안내 묶음을 복사했습니다 · 카톡에 붙여 넣으세요'):'복사가 막혔습니다 · 번호를 길게 눌러 복사해 주세요')},true);
 const ACT={reset_pw:'PIN 초기화',unlock:'잠금 풀기',kill_all:'기기 로그아웃',block:'막기',unblock:'막기 풀기',delete:'삭제'};
 let armed=null;
 $('aL').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.acc').dataset.id,act=b.dataset.a;
