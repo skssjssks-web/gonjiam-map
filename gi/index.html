@@ -985,7 +985,9 @@ async function liveSync(){let j=null;try{j=await giGetSplit()}catch(e){}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=m<10;if(m>=10){/*12-08 마스터: 빨간 알림창 대신 이 띠에 짧게 「연동 끊김 12분 · 로이스·DMS·저장」(5분 넘게 멈춘 것만)*/
     const t=now||Date.now(),ag=x=>{const v=x&&x.at;if(!v)return -1;const n=typeof v=='number'?v:(+v>1e12?+v:Date.parse(v));return isNaN(n)?-1:Math.floor((t-n)/60000)},src=[['로이스',ag(L.lois)],['DMS',ag(L.snap)],['저장',m]].filter(x=>x[1]>=5),mx=Math.max(m,...src.map(x=>x[1]));
-    b.textContent='연동 끊김 '+(mx>=120?Math.floor(mx/60)+'시간':mx+'분')+(src.length?' · '+src.map(x=>x[0]).join('·'):'')}}
+    b.textContent='연동 끊김 '+(mx>=120?Math.floor(mx/60)+'시간':mx+'분')+(src.length?' · '+src.map(x=>x[0]).join('·'):'');gwTick(b)}}
+/* 12-10 GW1210 (모니터링 174 mon/giwatch): 끊겼을 때만 1분에 한 번 rv_gi_watch 로 읽어 st==='restart' 면 띠에 「모니터링 PC 크롬을 껐다 켜 주세요」를 붙임. 그 밖엔 지금처럼 「연동 끊김 N분」만 */
+const GW={at:0,st:null};async function gwTick(b){try{const n=Date.now();if(n-GW.at>=6e4&&TOK){GW.at=n;let j=null;try{j=await rpc('rv_gi_watch',{p_token:TOK})}catch(e){}GW.st=j&&j.ok?j.st:null}if(GW.st==='restart'&&!b.hidden&&b.textContent.indexOf('크롬을 껐다')<0)b.textContent+=' · 모니터링 PC 크롬을 껐다 켜 주세요'}catch(e){}}
 // Gi 화면(index.html) 자체가 옛 것이면 새로 받는다: 폰이 화면 파일을 10분쯤 붙들고 있어서, 관제앱 새 묶음과 옛 Gi 화면이 섞이면 새 단추(공유 등)가 안 먹는다(마스터 12-04).
 async function pageFresh(){try{if(OFF.on||!navigator.onLine)return;const u=location.pathname;const [a,b]=await Promise.all([fetch(location.href,{cache:'force-cache'}).then(r=>r.ok?r.text():''),fetch(u+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'')]);
   if(!a||!b||a===b||b.indexOf('id="liveF"')<0)return;let n=0;try{n=+sessionStorage.getItem('gi_pf')||0}catch(e){}if(n>=2)return;try{sessionStorage.setItem('gi_pf',String(n+1))}catch(e){}
