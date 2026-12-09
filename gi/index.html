@@ -57,7 +57,12 @@ input:focus,select:focus{border-color:var(--blue)}
 .acc .meta{font-size:12px;font-weight:700;color:var(--sub);margin:2px 0 7px;word-break:keep-all}
 .chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#E8F1FE;color:#1B64DA;margin-left:5px}
 .chip.r{background:#FDECEA;color:var(--red)}.chip.g{background:#E6F4EC;color:var(--green)}.chip.k{background:var(--navy);color:#fff}
-.acc .cpr{margin-top:6px}.acc .cpr .btn{color:#fff;font-weight:800}
+.acc .cpr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 7px}.acc .cpl{font-size:12px;font-weight:800;color:var(--sub)}.acc .cpr .code{font-size:15px;margin-right:2px}
+.acc .cpb{height:26px;padding:0 9px;border-radius:7px;border:1px solid #B9D4FB;background:#EEF5FF;color:#1B64DA;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+#vAdm .acc .row{gap:4px;flex-wrap:nowrap}#vAdm .acc .row .btn.sm{height:30px;font-size:12px;padding:0 7px;border-radius:8px;white-space:nowrap;flex:0 0 auto}#vAdm .acc select{height:30px;font-size:12px;padding:0 2px;border-radius:8px;flex:0 1 auto;min-width:0;max-width:86px}
+#vAdm .acc{padding:9px 0}#vAdm .acc .nm{font-size:14.5px}.cpTip{font-size:12px;font-weight:700;color:var(--sub);margin:-4px 0 8px;line-height:1.5}
+.admH{display:flex;align-items:center;gap:8px;margin:2px 0 10px}.admH b{font-size:17px;font-weight:800;color:var(--navy)}
+#meAdm .admGo{width:100%;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--navy);font:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px}#meAdm .admGo small{color:var(--sub);font-size:12.5px;font-weight:700}
 .code{font-family:Inter,monospace;font-weight:800;font-size:17px;color:var(--red);letter-spacing:1px}
 .acc select{height:38px;font-size:13px;width:auto;padding:0 8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -159,6 +164,7 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
     <section id="vLive" hidden><iframe id="liveF" title="관제판" allow="camera; microphone; geolocation; clipboard-write"></iframe><div id="lvBar" hidden></div><div id="lvMsg"><div class="giLd" id="lvLd" aria-hidden="true"><img class="b" src="ld/ld0.webp" alt=""><img class="f f0" src="ld/ld0.webp" alt=""><img class="f f1" src="ld/ld1.webp" alt=""><img class="f f2" src="ld/ld2.webp" alt=""><img class="f f3" src="ld/ld3.webp" alt=""><img class="f f4" src="ld/ld4.webp" alt=""><img class="f f5" src="ld/ld5.webp" alt=""><img class="f f6" src="ld/ld6.webp" alt=""><img class="f f7" src="ld/ld7.webp" alt=""><img class="f f8" src="ld/ld8.webp" alt=""></div><div id="lvTxt">관제판을 여는 중입니다</div><button id="lvRe" hidden>다시 열기</button></div></section>
     <section id="vMap" hidden><iframe id="mapF" title="지도" allow="geolocation; clipboard-write"></iframe><div id="mpLd" class="off" aria-hidden="true"><div class="giLd"><img class="b" src="ld/ld0.webp" alt=""><img class="f f0" src="ld/ld0.webp" alt=""><img class="f f1" src="ld/ld1.webp" alt=""><img class="f f2" src="ld/ld2.webp" alt=""><img class="f f3" src="ld/ld3.webp" alt=""><img class="f f4" src="ld/ld4.webp" alt=""><img class="f f5" src="ld/ld5.webp" alt=""><img class="f f6" src="ld/ld6.webp" alt=""><img class="f f7" src="ld/ld7.webp" alt=""><img class="f f8" src="ld/ld8.webp" alt=""></div><div>지도를 여는 중입니다</div></div></section>
     <section id="vAdm" hidden>
+      <div class="admH"><button class="btn sm ghost" type="button" onclick="view('vMe')">← 내정보</button><b>계정 관리</b></div>
       <div class="card"><h2>새 계정 만들기</h2>
         <button class="btn sm ghost" id="aPk" type="button" hidden style="width:100%;margin-bottom:8px">폰 연락처에서 이름 불러오기</button>
         <div class="grid2"><label>이름<input id="aN" maxlength="20"></label><label>사번<input id="aI" maxlength="32" autocapitalize="off"></label></div>
@@ -168,7 +174,7 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
         <p style="font-size:13px;font-weight:700;color:var(--sub)">등록하면 확인번호 6자리가 나옵니다. 그 번호를 본인에게 알려 주면, 본인이 처음 들어올 때 PIN을 직접 정합니다.</p>
       </div>
       <div class="card"><h2>오류 보고 <span id="eC" style="font-size:13px;color:var(--sub)"></span></h2><div id="eL" style="font-size:13px;font-weight:700;line-height:1.5;word-break:break-all"></div></div>
-      <div class="card"><h2>계정 목록 <span id="aC" style="font-size:13px;color:var(--sub)"></span></h2><div id="aL"></div></div>
+      <div class="card"><h2>계정 목록 <span id="aC" style="font-size:13px;color:var(--sub)"></span></h2><p class="cpTip">PIN 안 정한 사람 줄: 「번호 복사」 = 확인번호 6자리만, 「안내문 복사」 = 이름·사번·확인번호·설치 주소·첫 로그인 방법을 한 번에(카톡에 붙여 넣기)</p><div id="aL"></div></div>
     </section>
     <section id="vIn" hidden></section>
     <section id="vBus" hidden><div class="busH"><button class="btn sm ghost" id="busBk" type="button">← 뒤로</button><b>통근버스 시간표</b><button class="btn sm ghost" id="busRe" type="button">새로 읽기</button></div><div id="busB"></div></section>
@@ -182,7 +188,7 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
       <div class="card"><h2>내 정보</h2><p id="meT"></p><div id="idB" hidden style="margin-top:10px"><label for="idN" style="display:block;font-size:13px;font-weight:800;margin-bottom:6px">아이디 바꾸기</label><div style="display:flex;gap:8px"><input id="idN" maxlength="32" autocomplete="off" autocapitalize="off" placeholder="새 아이디" style="flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-weight:700"><button class="btn" id="idGo" style="flex:none;height:44px">바꾸기</button></div><div class="err" id="idE"></div></div></div>
       <div class="card" id="updB" hidden><h2>새 판</h2><p id="updT"></p><button class="btn" id="updGo" style="width:100%">새 판 받기</button></div>
       <div class="card" id="setB"></div>
-      <div id="meAdm" hidden><h2 style="font-size:17px;font-weight:800;margin:18px 2px 10px">계정 관리</h2></div>
+      <div id="meAdm" hidden><button type="button" class="admGo" id="admGo" onclick="NAVK='me';view('vAdm')"><span>계정 관리</span><small>등록 · 확인번호 · PIN ›</small></button></div>
       <button class="btn" id="rfb" style="width:100%;margin-bottom:10px" onclick="location.reload()">새로고침 (새 화면 받기)</button>
       <button class="btn ghost" id="out" style="width:100%">로그아웃</button>
     </section>
@@ -443,7 +449,7 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   MENU.filter(x=>x.ready&&x.nav!==false&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};nb.appendChild(b)});
   /* 하단 메뉴 가운데 검색 단추(마스터 12-04): 다른 색 돋보기 → 관제 화면 아래에서 검색칸이 올라온다(관제앱 v946 gjSrch) */
   {const sb=document.createElement('button');sb.type='button';sb.className='srch';sb.id='navSrch';sb.setAttribute('aria-label','차량·노선 검색');sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg>';sb.onclick=giSearch;const bs=[...nb.children],h=Math.ceil(bs.length/2),L=document.createElement('div'),R=document.createElement('div');L.className=R.className='nvg';bs.slice(0,h).forEach(b=>L.appendChild(b));bs.slice(h).forEach(b=>R.appendChild(b));nb.append(L,sb,R);nb.classList.toggle('n10',bs.length>=10)}
-  {const ma=$('meAdm'),va=$('vAdm');ma.hidden=!j.admin;if(j.admin)while(va.firstChild)ma.appendChild(va.firstChild)}
+  {const ma=$('meAdm');ma.hidden=!j.admin}
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
     b.onclick=()=>{if(x.ready&&x.v)navGo(x);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
@@ -462,7 +468,7 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
   e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
 let mpT0=0,mpTm=0;function mpHide(){const d=$('mpLd');if(!d||!mpT0)return;const w=Math.max(0,1400-(Date.now()-mpT0));mpT0=0;clearTimeout(mpTm);setTimeout(()=>{d.classList.add('off');setTimeout(()=>{if(!mpT0)d.classList.add('gone')},400)},w)}
 function mapOpen(){const d=$('mpLd'),f=$('mapF');if(d){d.classList.remove('gone','off')}mpT0=Date.now();clearTimeout(mpTm);mpTm=setTimeout(mpHide,12000);f.onload=mpHide;f.src='../'}
-function view(v){['vHome','vLive','vMap','vAdm','vMe','vBus','vIn'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vMe'&&ME&&ME.admin){loadAcc();loadErr()}window.scrollTo(0,0)}
+function view(v){['vHome','vLive','vMap','vAdm','vMe','vBus','vIn'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr()}window.scrollTo(0,0)}
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
   if(!j){let m=null;try{m=JSON.parse(store.get('gi_me')||'null')}catch(e){}if(m&&m.tok===tok&&m.me){TOK=tok;start(m.me);return}showGate(ERR.net);return}
   if(!j.ok){offForget();store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
@@ -1383,11 +1389,11 @@ async function loadAcc(){const L=$('aL');let j=null;try{j=await rpc('rv_admin_li
   L.innerHTML=j.accounts.map(a=>{const st=a.admin?'<span class="chip k">마스터</span>':'<span class="chip">'+esc(ROLE[a.role]||'멀티')+'</span>';
     const s2=a.status==='blocked'?'<span class="chip r">막힘</span>':a.admin_locked||a.locked?'<span class="chip r">잠김</span>':a.setup?'<span class="chip r">PIN 안 정함</span>':'<span class="chip g">사용 중</span>';
     return `<div class="acc" data-id="${esc(a.id)}"><div class="nm">${esc(a.name)} ${st}${s2}</div>
-    <div class="meta">사번 ${esc(a.login)} · 마지막 ${esc(when(a.last))} · 기기 ${a.sessions.length}대${a.setup&&a.code?` · 확인번호 <span class="code">${esc(a.code)}</span>`:''}</div>${a.setup&&a.code?`<div class="row cpr"><button class="btn sm" data-cp="code" data-c="${esc(a.code)}">📋 확인번호 복사</button><button class="btn sm" data-cp="all" data-c="${esc(a.code)}" data-n="${esc(a.name)}" data-l="${esc(a.login)}">📋 카톡 안내 묶음 복사</button></div>`:''}
-    <div class="row">${a.admin?'':`<select data-a="role"><option value="multi"${a.role==='multi'?' selected':''}>멀티</option><option value="jo"${a.role==='jo'?' selected':''}>조반장</option><option value="top"${a.role==='top'?' selected':''}>상위관리자</option></select>`}
+    <div class="meta">사번 ${esc(a.login)} · 마지막 ${esc(when(a.last))} · 기기 ${a.sessions.length}대</div>${a.setup&&a.code?`<div class="cpr"><span class="cpl">확인번호</span><span class="code">${esc(a.code)}</span><button class="cpb" data-cp="code" data-c="${esc(a.code)}">번호 복사</button><button class="cpb" data-cp="all" data-c="${esc(a.code)}" data-n="${esc(a.name)}" data-l="${esc(a.login)}">안내문 복사</button></div>`:''}
+    <div class="row">${a.admin?'':`<select data-a="role"><option value="multi"${a.role==='multi'?' selected':''}>멀티</option><option value="jo"${a.role==='jo'?' selected':''}>조반장</option><option value="top"${a.role==='top'?' selected':''}>상위</option></select>`}
     <button class="btn sm ghost" data-a="reset_pw">PIN 초기화</button>
     ${a.admin_locked||a.locked?'<button class="btn sm ghost" data-a="unlock">잠금 풀기</button>':''}
-    <button class="btn sm ghost" data-a="kill_all">기기 로그아웃</button>
+    <button class="btn sm ghost" data-a="kill_all" title="이 사람 모든 기기 로그아웃">기기 로그아웃</button>
     ${a.admin?'':a.status==='blocked'?'<button class="btn sm ghost" data-a="unblock">막기 풀기</button>':'<button class="btn sm red" data-a="block">막기</button>'}
     ${a.admin?'':'<button class="btn sm red" data-a="delete">삭제</button>'}</div></div>`}).join('')}
 /* CP1210 확인번호 복사(마스터 12-10) */
@@ -1399,7 +1405,7 @@ async function giCopy(t){let ok=false;try{if(navigator.clipboard&&window.isSecur
 function giInvite(n,l,c){return `[Gi 계정 안내]\n${n} 님, 곤지암 상차 관제 Gi 계정이 만들어졌어요.\n\n사번: ${l}\n확인번호: ${c}\n\n1) 설치·접속: ${GI_INST}\n2) 사번만 넣고 「로그인」을 누르세요\n3) 확인번호 ${c} 와 새 PIN(숫자 4자리 이상)을 넣으면 끝`}
 $('aL').addEventListener('click',async e=>{const b=e.target.closest('button[data-cp]');if(!b)return;e.stopImmediatePropagation();
   const c=b.dataset.c,t=b.dataset.cp==='code'?c:giInvite(b.dataset.n,b.dataset.l,c);
-  const ok=await giCopy(t);toast(ok?(b.dataset.cp==='code'?'확인번호 '+c+' 복사했습니다':'안내 묶음을 복사했습니다 · 카톡에 붙여 넣으세요'):'복사가 막혔습니다 · 번호를 길게 눌러 복사해 주세요')},true);
+  const ok=await giCopy(t);toast(ok?(b.dataset.cp==='code'?'확인번호 '+c+' 복사했습니다':'안내문을 복사했습니다 · 카톡에 붙여 넣으세요'):'복사가 막혔습니다 · 번호를 길게 눌러 복사해 주세요')},true);
 const ACT={reset_pw:'PIN 초기화',unlock:'잠금 풀기',kill_all:'기기 로그아웃',block:'막기',unblock:'막기 풀기',delete:'삭제'};
 let armed=null;
 $('aL').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.acc').dataset.id,act=b.dataset.a;
