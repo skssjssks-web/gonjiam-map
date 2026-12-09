@@ -820,10 +820,15 @@ function engAwake(){if(window.__ENGA)return;const A=window.__ENGA={ac:null,last:
   const awBtn=()=>{let b=$('engAwk');const on=A.ac&&A.ac.state==='running';if(on||!ENG.on){b&&b.remove();return}if(b)return;b=document.createElement('button');b.id='engAwk';b.type='button';
     b.style.cssText='position:fixed;left:8px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2147483001;background:#3182F6;color:#fff;border:0;font:800 13px/1.3 sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)';
     b.textContent='🔈 엔진 탭 한 번 눌러 주세요 · 뒤에서도 안 잠들게';b.onclick=()=>{kick();setTimeout(awBtn,500)};document.body.appendChild(b)};
-  const awPut=why=>{try{A.st=A.ac?A.ac.state:'none';if(!ENG.on||!window.__engW)return;window.__engW('eng/wake',{at:Date.now(),snd:A.st,vis:document.visibilityState,wt:window.__wtN?window.__wtN():-1,why:why||'',gap:A.gap.slice(-30)})}catch(e){}};
+  const awPut=why=>{try{A.st=A.ac?A.ac.state:'none';if(!ENG.on||!window.__engW)return;window.__engW('eng/wake',{at:Date.now(),snd:A.st,vis:document.visibilityState,wt:window.__wtN?window.__wtN():-1,why:why||'',gap:A.gap.slice(-30),mem:A.mh||[],rl:A.rl||[]})}catch(e){}};
   const gapAdd=(t0,ms,why)=>{A.gap.push([t0,ms,why]);if(A.gap.length>30)A.gap.shift();awPut(why)};
   kick();['pointerdown','keydown'].forEach(e=>addEventListener(e,kick,{capture:true,passive:true}));
-  setInterval(()=>{const n=Date.now(),g=n-A.last;A.last=n;if(g>45000)gapAdd(n-g,g,'timer');kick();awBtn()},15000);   // 안쪽 화면을 눌러도 크롬은 바깥 창도 눌린 걸로 침 → 여기서 resume 이 먹음
+  setInterval(()=>{const n=Date.now(),g=n-A.last;A.last=n;if(g>45000)gapAdd(n-g,g,'timer');kick();awBtn()},15000);
+  /* 12-10 MEM1210 (05:14 엔진 탭 크롬 충돌 「앗, 이런!」 → 메모리 추정): 10분마다 JS 메모리(MB)를 eng/wake mem 에 [시각, 사용, 할당, 한도] 최근 36개(6시간). 사용이 1.5GB 넘거나 한도의 70% 넘으면 저장 뒤 안쪽 관제판만 새로 엶(소리·잠 막기 유지), 1시간에 한 번까지, 기록 rl */
+  A.mh=[];A.rl=[];let mT=0;const mem=()=>{try{const m=performance.memory;if(!m)return null;const M=x=>Math.round(x/1048576);return[Date.now(),M(m.usedJSHeapSize),M(m.totalJSHeapSize),M(m.jsHeapSizeLimit)]}catch(e){return null}};
+  setInterval(async()=>{try{const r=mem();if(!r)return;const n=Date.now();if(n-mT>=6e5){mT=n;A.mh.push(r);if(A.mh.length>36)A.mh.shift();awPut('mem')}
+    const big=r[1]>1536||(r[3]>0&&r[1]>r[3]*.7),last=A.rl.length?A.rl[A.rl.length-1][0]:0;
+    if(big&&ENG.on&&n-last>36e5&&typeof liveApp==='function'){A.rl.push([n,r[1]]);if(A.rl.length>10)A.rl.shift();try{await engFlush()}catch(e){}try{LIVE.h='';if(await liveApp()){try{liveTab()}catch(e){}}}catch(e){}setTimeout(()=>{const z=mem();z&&A.mh.push(z);awPut('mem-reopen')},2e4)}}catch(e){}},6e4);   // 안쪽 화면을 눌러도 크롬은 바깥 창도 눌린 걸로 침 → 여기서 resume 이 먹음
   let fz=0;document.addEventListener('freeze',()=>{fz=Date.now();try{localStorage.setItem('gi_eng_frz',String(fz))}catch(e){}});
   document.addEventListener('resume',()=>{const t=fz||+localStorage.getItem('gi_eng_frz')||0;fz=0;if(t)gapAdd(t,Date.now()-t,'freeze')});
   try{const t=+localStorage.getItem('gi_eng_frz')||0;if(t&&Date.now()-t<36e5&&document.wasDiscarded){gapAdd(t,Date.now()-t,'discard')}localStorage.removeItem('gi_eng_frz')}catch(e){}
