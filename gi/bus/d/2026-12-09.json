@@ -1,11 +1,11 @@
 {
  "src": "https://cplogis.co.kr/bus",
- "changed": "2026-12-08 11:29",
+ "changed": "2026-12-09 09:21",
  "board": {
   "shift": "1",
   "shift_n": "야간1",
   "date": "2026-12-09",
-  "date_n": "12/9 (수) 내일",
+  "date_n": "12/9 (수) 오늘",
   "start": "20:00",
   "start_state": "예정 · 변경될 수 있음",
   "head": "야간1 · 12/9 (수) · 작업시작 20:00 기준",
@@ -234,7 +234,7 @@
     "name": "부평",
     "via": false,
     "live": "운행 중",
-    "loc": "부평역 8번출구 피자스쿨 앞",
+    "loc": "1호차 : 부평역 11번 출구(마미치킨 옆 꽃집) 2~3호차 : 부평역 10번출구 꼬마김밥 맞은편",
     "times": [
      {
       "bk": "4:1",
@@ -259,9 +259,9 @@
      }
     ],
     "path": [],
-    "link": "https://map.kakao.com/?map_type=TYPE_MAP&itemId=27602134&q=%ED%94%BC%EC%9E%90%EC%8A%A4%EC%BF%A8+%EB%B6%80%ED%8F%89%EC%97%AD%EC%A0%90&urlLevel=6&urlX=438192&urlY=1115366",
-    "lat": 37.490977,
-    "lng": 126.724435
+    "link": "https://map.kakao.com/?srcid=1895787808&confirmid=1895787808&q=%EB%B6%80%ED%8F%89%EB%AA%A8%EB%91%90%EB%AA%B0%2010%EB%B2%88%EC%B6%9C%EA%B5%AC&rv=off",
+    "lat": 37.491117,
+    "lng": 126.7244738
    },
    {
     "id": "5",
