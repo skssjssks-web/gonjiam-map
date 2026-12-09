@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gi 설치 안내 · 곤지암 상차 관제</title>
+<meta name="description" content="안드로이드 폰 · 아이폰 · PC 설치 방법과 첫 로그인 방법을 한 장에 담았습니다.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gi 설치 안내 · 곤지암 상차 관제">
+<meta property="og:description" content="안드로이드 · 아이폰 · PC, 내 기기에 맞는 방법으로 3분이면 끝납니다.">
+<meta property="og:image" content="https://skssjssks-web.github.io/gonjiam-map/gi/install-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://skssjssks-web.github.io/gonjiam-map/gi/install.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1B3A;--sub:#33415C;--blue:#3182F6;--blue-d:#1B64DA;--line:#E3E8F0;--bg:#F4F6FA;--card:#fff;--ok:#17794A;--warn:#C0265A}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-weight:500;line-height:1.55;font-size:16px;overflow-x:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;gap:14px;margin:6px 2px 18px}
+header img{width:60px;height:60px;border-radius:16px;flex:none;box-shadow:0 4px 14px rgba(11,27,58,.18)}
+header h1{font-size:24px;font-weight:900;letter-spacing:-.4px;line-height:1.25}
+header p{font-size:14px;color:var(--sub);font-weight:700}
+.kakao{display:none;background:#FFF4D6;border:1.5px solid #F2C94C;border-radius:14px;padding:14px;margin-bottom:14px}
+.kakao b{display:block;font-size:16px;margin-bottom:4px}
+.kakao p{font-size:14px;color:var(--sub);margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#E6EBF3;border-radius:14px;padding:5px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+.tabs button{border:0;background:transparent;border-radius:10px;padding:10px 4px 9px;font:inherit;font-size:15px;font-weight:800;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{background:#fff;color:var(--blue-d);box-shadow:0 2px 8px rgba(11,27,58,.12)}
+.tabs .me{font-size:11px;font-weight:800;color:#fff;background:var(--blue);border-radius:99px;padding:0 7px;line-height:17px;visibility:hidden}
+.tabs .me.show{visibility:visible}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:14px}
+.card h2{font-size:19px;font-weight:900;letter-spacing:-.3px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card .lead{font-size:14px;color:var(--sub);font-weight:700;margin-bottom:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px 12px;font:inherit;font-size:17px;font-weight:900;text-decoration:none;cursor:pointer;color:#fff;background:var(--blue);box-shadow:0 4px 14px rgba(49,130,246,.32)}
+.btn:active{transform:translateY(1px)}
+.btn.sub{background:#fff;color:var(--blue-d);border:1.5px solid #BBD3FA;box-shadow:none;font-size:16px}
+.btn svg{width:22px;height:22px;flex:none}
+.note{font-size:13px;color:var(--sub);font-weight:700;text-align:center;margin:8px 0 2px}
+ol.steps{list-style:none;counter-reset:s;margin-top:16px}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 40px;font-size:15.5px}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#EAF2FE;color:var(--blue-d);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif}
+ol.steps li:not(:last-child):after{content:"";position:absolute;left:13.5px;top:32px;bottom:4px;width:1px;background:var(--line)}
+ol.steps b{font-weight:900}
+.q{display:inline-block;background:#F1F4F9;border:1px solid var(--line);border-radius:7px;padding:0 6px;font-weight:800;color:var(--ink);white-space:nowrap}
+.ic{display:inline-flex;vertical-align:-5px;width:24px;height:24px;border-radius:6px;background:#EAF2FE;color:var(--blue-d);align-items:center;justify-content:center}
+.ic svg{width:17px;height:17px}
+.tip{background:#F5F8FD;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--sub);font-weight:700;margin-top:4px}
+.tip b{color:var(--ink)}
+.warn{background:#FDF0F4;color:#7A1A3A}
+.warn b{color:var(--warn)}
+.opt{font-size:13px;font-weight:900;color:var(--blue-d);background:#EAF2FE;border-radius:99px;padding:2px 10px}
+.sep{height:1px;background:var(--line);margin:18px 0}
+.pane{display:none}.pane.on{display:block}
+.login ol.steps li:before{background:#E7F5EE;color:var(--ok)}
+.qr{display:flex;gap:14px;align-items:center;margin-top:6px}
+.qr img{width:104px;height:104px;border:1px solid var(--line);border-radius:10px;padding:4px;background:#fff;flex:none}
+.qr p{font-size:14px;color:var(--sub);font-weight:700}
+.share{margin-top:4px}
+footer{text-align:center;font-size:13px;color:var(--sub);font-weight:700;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:14px;padding:10px 16px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon-192.png" alt="Gi 로고">
+    <div><h1>Gi 설치 안내</h1><p>곤지암 상차 관제 · 내 기기를 골라 따라 하세요</p></div>
+  </header>
+
+  <div class="kakao" id="kakao">
+    <b>카톡 안에서는 설치가 잘 안 돼요</b>
+    <p id="kakaoTxt">아래 단추를 눌러 크롬(아이폰은 사파리)으로 다시 열어 주세요.</p>
+    <a class="btn" id="kakaoBtn" href="#">크롬·사파리로 열기</a>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" data-t="and" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>안드로이드<span class="me">내 기기</span></button>
+    <button type="button" data-t="ios" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 4.5h4"/></svg>아이폰<span class="me">내 기기</span></button>
+    <button type="button" data-t="pc" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>PC<span class="me">내 기기</span></button>
+  </nav>
+
+  <!-- 안드로이드 -->
+  <section class="pane" id="p-and">
+    <div class="card">
+      <h2>안드로이드 폰 (갤럭시 등)</h2>
+      <p class="lead">Gi 앱 파일(APK)을 받아 설치합니다. 처음 한 번만 하면 됩니다.</p>
+      <a class="btn" id="apkBtn" href="https://skssjssks-web.github.io/gonjiam-map/gi/Gi.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Gi 앱 받기</a>
+      <p class="note" id="apkVer">안드로이드 전용 설치 파일</p>
+      <ol class="steps">
+        <li><b>「Gi 앱 받기」</b>를 누릅니다. <span class="q">파일을 다운로드할까요?</span> 가 뜨면 <span class="q">다운로드</span>.</li>
+        <li>다 받으면 화면 아래 <span class="q">열기</span> 를 누릅니다. 놓쳤으면 위에서 알림을 끌어내려 <b>Gi.apk</b> 를 누릅니다.</li>
+        <li><span class="q">출처를 알 수 없는 앱</span> 경고가 뜨면 <span class="q">설정</span> → <b>「이 출처 허용」 켜기</b> → 뒤로 가기.</li>
+        <li><span class="q">설치</span> 를 누릅니다. <b>Play 프로텍트</b> 창이 뜨면 <span class="q">세부정보 더보기</span> → <span class="q">무시하고 설치</span> (또는 <span class="q">스캔하지 않고 설치</span>).</li>
+        <li><span class="q">열기</span> 를 누르면 끝. 홈 화면의 <b>Gi</b> 아이콘으로 열면 됩니다.</li>
+      </ol>
+      <div class="tip warn"><b>왜 경고가 뜨나요?</b> 구글 플레이 스토어가 아닌 곳에서 받은 앱이라 폰이 한 번 묻는 것입니다. 우리 회사 관제용 앱이라 허용해도 됩니다.</div>
+      <div class="tip" style="margin-top:8px"><b>새 판이 나오면</b> Gi 앱 안에서 알려 줍니다. 같은 방법으로 받아 덮어 설치하면 로그인도 그대로 남습니다.</div>
+    </div>
+    <div class="card">
+      <h2>앱 설치가 안 될 때</h2>
+      <p class="lead">설치 없이 크롬에서 바로 써도 됩니다.</p>
+      <a class="btn sub" href="https://skssjssks-web.github.io/gonjiam-map/gi/">크롬에서 Gi 열기</a>
+      <p class="note">크롬 오른쪽 위 ⋮ → 「홈 화면에 추가」 하면 아이콘도 생깁니다.</p>
+    </div>
+  </section>
+
+  <!-- 아이폰 -->
+  <section class="pane" id="p-ios">
+    <div class="card">
+      <h2>아이폰</h2>
+      <p class="lead">아이폰은 앱 파일 대신 <b>홈 화면 아이콘</b>으로 설치합니다. 꼭 <b>사파리</b>에서 하세요.</p>
+      <a class="btn" href="https://skssjssks-web.github.io/gonjiam-map/gi/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>사파리로 Gi 열기</a>
+      <p class="note">카톡에서 누르셨다면 맨 위 노란 칸의 단추를 먼저 누르세요.</p>
+      <ol class="steps">
+        <li>사파리에서 Gi 화면이 열리면 아래쪽 <b>공유</b> 단추 <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></span> 를 누릅니다. <br>(안 보이면 화면을 살짝 위로 올리거나 주소창의 <b>⋯</b> 를 누르세요)</li>
+        <li>목록을 위로 올려 <span class="q">홈 화면에 추가</span> <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> 를 누릅니다.</li>
+        <li>오른쪽 위 <span class="q">추가</span> 를 누릅니다.</li>
+        <li>홈 화면에 생긴 <b>Gi</b> 아이콘으로 열면 끝. 앞으로는 이 아이콘으로 여세요.</li>
+      </ol>
+      <div class="tip"><b>앱 스토어에는 없습니다.</b> 아이폰은 이 방법이 정식 설치입니다. 아이콘으로 열면 주소창 없이 앱처럼 보입니다.</div>
+    </div>
+  </section>
+
+  <!-- PC -->
+  <section class="pane" id="p-pc">
+    <div class="card">
+      <h2>PC (윈도우) <span class="opt">추천</span></h2>
+      <p class="lead">Gi PC 프로그램을 받아 실행하면 바탕화면에 Gi 아이콘이 생깁니다.</p>
+      <a class="btn" href="https://skssjssks-web.github.io/gonjiam-map/gi/Gi-PC.exe" download="Gi-PC.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Gi PC 프로그램 받기</a>
+      <p class="note">윈도우 전용 · 관리자 권한 필요 없음</p>
+      <ol class="steps">
+        <li>다 받으면 크롬 오른쪽 위(또는 아래)의 <b>Gi-PC.exe</b> 를 누릅니다. <br>크롬이 <span class="q">흔하지 않은 파일</span> 이라고 하면 <span class="q">유지</span>.</li>
+        <li>파란 창 <span class="q">Windows의 PC 보호</span> 가 뜨면 <span class="q">추가 정보</span> → <span class="q">실행</span>.</li>
+        <li>바탕화면·시작 메뉴에 <b>Gi</b> 아이콘이 생깁니다. 앞으로는 이 아이콘으로 여세요.</li>
+      </ol>
+      <div class="tip warn"><b>경고가 뜨는 이유</b> 무료로 만든 프로그램이라 서명이 없어서 윈도우가 한 번 묻는 것입니다.</div>
+    </div>
+    <div class="card">
+      <h2>회사 PC라 실행이 막히면</h2>
+      <p class="lead">크롬에서 바로 쓰고, 크롬 앱으로 설치합니다.</p>
+      <a class="btn sub" href="https://skssjssks-web.github.io/gonjiam-map/gi/">크롬에서 Gi 열기</a>
+      <ol class="steps">
+        <li>크롬 주소창 오른쪽의 <b>설치 그림</b>(모니터에 화살표)을 누르고 <span class="q">설치</span>.</li>
+        <li>그림이 없으면 오른쪽 위 <b>⋮</b> → <span class="q">전송, 저장, 공유</span> → <span class="q">페이지를 앱으로 설치</span>.</li>
+        <li>바탕화면에 <b>Gi</b> 아이콘이 생깁니다.</li>
+      </ol>
+      <div class="sep"></div>
+      <div class="qr"><img src="install-qr.svg" alt="이 안내 페이지 QR"><p><b style="color:var(--ink)">폰에도 깔기</b><br>폰 카메라로 찍으면 이 안내가 폰에서 열립니다.</p></div>
+    </div>
+  </section>
+
+  <!-- 로그인 (공통) -->
+  <div class="card login">
+    <h2>처음 로그인 (모든 기기 같음)</h2>
+    <p class="lead">관리자가 내 사번을 등록해 두었습니다. 처음 한 번만 PIN을 정하면 됩니다.</p>
+    <ol class="steps">
+      <li><b>사번</b>만 넣고 PIN 칸은 비운 채 <span class="q">로그인</span>.</li>
+      <li>관리자에게 받은 <b>확인번호 6자리</b>를 넣습니다.</li>
+      <li>앞으로 쓸 <b>새 PIN</b>(숫자 4자리 이상)을 두 번 넣으면 끝.</li>
+    </ol>
+    <div class="tip"><b>다음부터는</b> 사번 + 내 PIN 으로 로그인합니다. PIN을 잊었거나 확인번호가 없으면 관리자에게 말해 주세요.</div>
+  </div>
+
+  <div class="card share">
+    <h2>동료에게 이 안내 보내기</h2>
+    <p class="lead">링크 하나로 안드로이드·아이폰·PC 모두 안내됩니다.</p>
+    <button type="button" class="btn sub" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>링크 보내기 · 복사</button>
+  </div>
+
+  <footer>Gi · 곤지암 상차 관제</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var U='https://skssjssks-web.github.io/gonjiam-map/gi/install.html';
+  var ua=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var and=/Android/i.test(ua);
+  var kakao=/KAKAOTALK/i.test(ua);
+  var dev=ios?'ios':and?'and':'pc';
+  var q=(location.hash||'').replace('#','');
+  if(q==='and'||q==='ios'||q==='pc')dev=q;
+  var tabs=document.querySelectorAll('.tabs button');
+  function show(t){
+    tabs.forEach(function(b){b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t)});
+  }
+  var real=ios?'ios':and?'and':'pc';
+  tabs.forEach(function(b){if(b.dataset.t===real)b.querySelector('.me').classList.add('show');b.onclick=function(){show(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)}});
+  show(dev);
+
+  /* 카톡 안 화면 → 바깥 브라우저로 */
+  if(kakao){
+    var k=document.getElementById('kakao');k.style.display='block';
+    var ext='kakaotalk://web/openExternal?url='+encodeURIComponent(U+'#'+real);
+    document.getElementById('kakaoBtn').href=ext;
+    document.getElementById('kakaoBtn').textContent=ios?'사파리로 열기':'크롬으로 열기';
+    document.getElementById('kakaoTxt').textContent=ios?'아래 단추를 눌러 사파리로 다시 열어 주세요.':'아래 단추를 눌러 크롬으로 다시 열어 주세요.';
+    try{if(!sessionStorage.getItem('giExt')){sessionStorage.setItem('giExt','1');location.href=ext}}catch(e){}
+  }
+
+  /* 최신 판 번호 */
+  fetch('apk.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.v)document.getElementById('apkVer').textContent='안드로이드 전용 설치 파일 · 최신 v'+j.v;
+  }).catch(function(){});
+
+  function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(function(){e.classList.remove('show')},2200)}
+  document.getElementById('shareBtn').onclick=function(){
+    var d={title:'Gi 설치 안내',text:'Gi(곤지암 상차 관제) 설치 안내입니다. 내 기기에 맞는 방법을 따라 하세요.',url:U};
+    if(navigator.share){navigator.share(d).catch(function(){});return}
+    var done=function(){toast('링크를 복사했습니다. 카톡에 붙여넣기 하세요')};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(U).then(done,function(){prompt('이 링크를 복사하세요',U)})}
+    else prompt('이 링크를 복사하세요',U);
+  };
+})();
+</script>
+</body>
+</html>
