@@ -1107,7 +1107,7 @@ const VER={v:-1,fail:0,off:0,busy:0};
 async function verChanged(){if(VER.off&&Date.now()-VER.off<600000)return null;if(VER.busy)return false;VER.busy=1;let j=null;try{j=await rpc('rv_gi_ver',{p_token:TOK})}catch(e){}finally{VER.busy=0}
   if(!j||!j.ok){if(++VER.fail>=3){VER.off=Date.now();VER.fail=0}return null}VER.fail=0;VER.off=0;const c=(j.v+':'+j.n)!==VER.v;VER.v=j.v+':'+j.n;return c}
 async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.visibilityState!=='visible')return;
-  const age=Date.now()-LIVE.last;if(age<3000)return;const vc=age<60000?await verChanged():null;if(vc===false||(vc===null&&age<18000))return;if(LIVE.busy)return;LIVE.busy=true;
+  const age=Date.now()-LIVE.last;if(age<(Date.now()-(LIVE.useAt||0)>12e4?1e4:3000))return;/* 12-09 모니터링 16시간 방: 2분 넘게 안 만지면 묻기 10초(PC 앞 탭 ver 12시간 9,120번) */const vc=age<60000?await verChanged():null;if(vc===false||(vc===null&&age<18000))return;if(LIVE.busy)return;LIVE.busy=true;
   try{const s=await liveSync();if(s.ok){let lost=false;try{const w=$('liveF').contentWindow;if(!w||typeof w.__giPush!=='function')lost=true;else if(s.ch.length)w.__giPush(s.ch)}catch(x){lost=true}
       /* 관제 화면이 다른 곳으로 넘어가 버렸으면(바깥 주소 열림 등) 다시 띄운다 */
       if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
