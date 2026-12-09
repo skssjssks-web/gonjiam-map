@@ -593,6 +593,8 @@ setInterval(()=>{gackFromApp();if(!document.hidden&&GACK.d&&(GACK.q.length||Date
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GACK.d)gackPull()});
 window.__giTel=function(n){n=String(n||'').replace(/[^\d+]/g,'');if(!n)return;try{const l=document.createElement('a');l.href='tel:'+n;l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){location.href='tel:'+n}};
 if(window.GiNative&&GiNative.saveFile){window.__giSave=(n,m,d,sh)=>GiNative.saveFile(String(n),String(m),d,!!sh);window.__giShareTxt=t=>GiNative.share(String(t))}
+/* SM1209 v3.9: 공지 그림 여러 장을 공유 창 한 번으로 (GiNative.shareAdd → shareGo) */
+if(window.GiNative&&GiNative.shareAdd&&GiNative.shareGo){window.__giShareMany=async function(F,title){const rd=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(bl)});try{GiNative.shareClear&&GiNative.shareClear()}catch(e){}let n=0;for(const o of F||[]){const d=await rd(o.bl);if(!d)continue;GiNative.shareAdd(String(o.n||('Gi_'+Date.now()+'.png')),String(o.m||'image/png'),d);n++}if(!n)throw new Error('empty');GiNative.shareGo(String(title||'공유'));return n}}
 window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const dead=monDead();const nw=!id;id=id||('gi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const b={id:id,new:nw,cat:String(e.cat||''),pin:!!e.pin,title:String(e.title||''),body:String(e.body||''),dt:String(e.dt||''),to:String(e.to||''),who:String(e.who||''),st:e.st==='off'?'off':'on'};
   if(b.title.length>120||b.body.length>4000){toast('제목 120자, 내용 4000자까지 됩니다');return false}
