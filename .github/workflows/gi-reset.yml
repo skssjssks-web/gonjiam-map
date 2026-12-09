@@ -1,0 +1,29 @@
+name: gi-reset
+# 12-09 마스터 「앞으로 정해진 시간대로 초기화되도록」
+# 월~금 14:05 KST: PC·관제앱 탭이 꺼져 있어도 Gi 서버가 조건 입력·현배차를 새 작업일로 비움(서버 함수 rv_gi_day_reset).
+# 이미 14시 뒤에 고쳤거나 초기화했으면 함수가 아무것도 안 함(여러 번 불러도 안전). 토요일은 손으로(마스터 규칙).
+# 끄기: Gi 서버 cfg gi_reset_off='1'. 되돌리기: apk/tools/gi_day_reset_1209.undo.sql
+on:
+  schedule:
+    - cron: '5 5 * * 1-5'    # 14:05 KST
+    - cron: '25 5 * * 1-5'   # 14:25 KST (GitHub 예약이 늦거나 빠질 때 대비)
+    - cron: '55 5 * * 1-5'   # 14:55 KST
+  workflow_dispatch: {}
+concurrency: { group: gi-reset, cancel-in-progress: false }
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://dzizyirxriqkqtxqmjcj.supabase.co/rest/v1/rpc/rv_gi_day_reset
+      PK: sb_publishable_wQtMV2rQSfdn1u_g4Fii4g_IUvl7bxS
+    steps:
+      - name: reset
+        run: |
+          for t in 1 2 3; do
+            c=$(curl -sS -m 60 -o r.json -w '%{http_code}' -X POST "$URL" -H "apikey: $PK" -H "Authorization: Bearer $PK" -H 'Content-Type: application/json' -d '{}') || c=000
+            echo "$c $(cat r.json 2>/dev/null)"
+            [ "$c" = 200 ] && exit 0
+            sleep 10
+          done
+          exit 1
