@@ -686,13 +686,28 @@ window.__giSheet=async function(tool,args,ph){if(!ENG.on&&!(ph&&ME&&ME.admin&&((
     if(r){try{j=await r.json()}catch(e){}if(!j)throw brgErr('http_'+r.status)}}
   if(!j)j=await brgSrv(tool,args);if(!j.ok){if(j.code==='key'){BRG.c=null}throw brgErr(j.code==='key'?'needs_reauth':j.code||'err',j.msg)}ENG.shAt=Date.now();return{payload:j.payload}};
 /* 12-08 모니터링 방 실측: 엔진 탭이 rv_gi_sheet_q 분당 14번·_st 44번 → 같은 시트 읽기는 20초 묶음(같은 요청 동시면 하나만), 쓰기 뒤엔 바로 비움 */
-(function(){const raw=window.__giSheet,C={};window.__giSheetN={hit:0,miss:0};window.__giSheet=function(tool,args,ph){if(tool!=='get_values'){for(const k in C)delete C[k];return raw(tool,args,ph)}const k=JSON.stringify(args||{}),c=C[k],now=Date.now();if(c&&(!c.done||now-c.at<2e4)){window.__giSheetN.hit++;return c.p}window.__giSheetN.miss++;const p=raw(tool,args,ph);const o=C[k]={p,at:now};p.then(()=>{o.done=1;o.at=Date.now()},()=>{if(C[k]===o)delete C[k]});return p}})();
+(function(){const raw=window.__giSheet,C={};window.__giSheetN={hit:0,miss:0};window.__giSheet=function(tool,args,ph){if(tool!=='get_values'){for(const k in C)delete C[k];return raw(tool,args,ph)}const k=JSON.stringify(args||{}),c=C[k],now=Date.now(),hu=ph&&now-(window.__giHumanAt||0)<8000;if(c&&(!c.done||(!hu&&now-c.at<6e4))){window.__giSheetN.hit++;return c.p}window.__giSheetN.miss++;const p=raw(tool,args,ph);const o=C[k]={p,at:now};p.then(()=>{o.done=1;o.at=Date.now()},()=>{if(C[k]===o)delete C[k]});return p}})();
 /* 12-08 22:0x 실전 첫날 「미배차 시트 안 들어감」: 엔진은 시트를 서버 길(pg_net 30초 제한)로 쓰는데, 현배차 탭 통째(700여 줄×104칸) 쓰기가 30초를 넘겨 실패 → 1줄만 남고 동기화가 멈춤.
    → 큰 시트 쓰기(150줄 넘음)는 120줄씩 나눠 차례로 씀. 칸 주소가 「'탭'!A3:CZ702」 꼴일 때만 나눔(그 밖은 그대로). */
 (function(){const prev=window.__giSheet;window.__giSheet=async function(tool,args,ph){try{if(window.__ENGCTL&&window.__ENGCTL.stopW&&/^(update_values|update_spreadsheet)$/.test(tool))throw brgErr('not_granted','엔진 시트 쓰기 멈춤(서버 eng/ctl)')}catch(e){if(e&&e.code)throw e}
   const V=args&&args.values,m=args&&typeof args.range==='string'&&args.range.match(/^(.*!)\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$/);
   if(tool!=='update_values'||!Array.isArray(V)||V.length<=150||!m)return prev(tool,args,ph);
   const r0=+m[3];let last=null;for(let i=0;i<V.length;i+=120){const ch=V.slice(i,i+120);last=await prev(tool,Object.assign({},args,{range:`${m[1]}${m[2]}${r0+i}:${m[4]}${r0+i+ch.length-1}`,values:ch}),ph)}return last}})();
+/* 12-09 모니터링 16시간 방 실측(12시간 rv_gi_sheet_q 14,072번, 쓰기 시간당 648번 — _출고노선 6조각·전체·증차 현황 등 같은 값 다시 씀): 시트 쓰기 지문.
+   같은 칸 주소에 지난번과 똑같은 값이면 30분 안에는 안 씀(답은 지난번 답). 실패·update_spreadsheet·겹치는 칸 쓰기면 그 지문 지움. 끄기 localStorage gi_shdd="0" */
+(function(){const prev=window.__giSheet,F={};window.__giSheetDD={skip:0,put:0};
+  const hs=t=>{let a=0,b=0;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*31+c)|0;b=(b*131+c)|0}return t.length+':'+a+':'+b};
+  const cn=x=>{let n=0;for(const ch of x)n=n*26+ch.charCodeAt(0)-64;return n};
+  const rg=r=>{const m=typeof r==='string'&&r.match(/^(.*)!\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$/);if(!m)return null;return{t:m[1],c1:cn(m[2]),r1:+m[3],c2:cn(m[4]||m[2]),r2:+(m[5]||m[3])}};
+  const ovl=(a,b)=>!a||!b||(a.t===b.t&&a.c1<=b.c2&&b.c1<=a.c2&&a.r1<=b.r2&&b.r1<=a.r2);
+  const off=()=>{try{return localStorage.getItem('gi_shdd')==='0'}catch(e){return false}};
+  window.__giSheet=async function(tool,args,ph){
+    if(tool==='update_spreadsheet'){for(const k in F)delete F[k];return prev(tool,args,ph)}
+    if(tool!=='update_values'||off())return prev(tool,args,ph);
+    const id=String(args&&args.spreadsheetId||''),key=id+'|'+String(args&&args.range||''),R=rg(args&&args.range);let f='';try{f=hs(JSON.stringify([args.values,args.valueInputOption||'']))}catch(e){}
+    const o=F[key];if(f&&o&&o.f===f&&Date.now()-o.t<18e5){window.__giSheetDD.skip++;return o.res}
+    for(const k in F){if(k===key)continue;const [i2]=k.split('|');if(i2===id&&ovl(R,F[k].R))delete F[k]}
+    delete F[key];const res=await prev(tool,args,ph);window.__giSheetDD.put++;if(f)F[key]={f,t:Date.now(),R,res};return res}})();
 /* 12-08 22:0x 서버 스위치 eng/ctl {want:'1'|'live'}: 모니터링 163·164 가 이 창 localStorage gi_eng_want 를 20초마다 읽어 엔진 탭을 연습(1)·실전(live)으로 다시 엶.
    PC 앞에 없어도 지니가 서버 글 하나로 실전↔연습을 바꿀 수 있게. want='1' 이고 지금 실전이면 시트 쓰기를 바로 멈추고(관제앱 탭이 이어받을 때 겹쳐 쓰기 방지) 연습 주소로 다시 엶. */
 window.__ENGCTL={stopW:0,at:0,want:''};
@@ -725,11 +740,15 @@ function engAwake(){if(window.__ENGA)return;const A=window.__ENGA={ac:null,last:
   document.addEventListener('resume',()=>{const t=fz||+localStorage.getItem('gi_eng_frz')||0;fz=0;if(t)gapAdd(t,Date.now()-t,'freeze')});
   try{const t=+localStorage.getItem('gi_eng_frz')||0;if(t&&Date.now()-t<36e5&&document.wasDiscarded){gapAdd(t,Date.now()-t,'discard')}localStorage.removeItem('gi_eng_frz')}catch(e){}
   setTimeout(()=>{awBtn();awPut('start')},3000)}
+/* 12-09 모니터링 16시간 방(12시간 rv_gi_eng_put 2,687번·640MB, livecar 196KB·livein 162KB·live 64KB 를 내용 같아도 다시 씀): 저장 지문.
+   시각 칸(at·ts·okAt 등)만 다르고 나머지가 지난번 보낸 것과 같으면 2분 30초 안에는 안 보냄(넘으면 한 번 보내 eng/~hb(서버 3분 지킴)· 「살아 있음」·폰 기준시각 유지 — 폰 「연동 끊김」은 private/live 10분 기준). 지우기(null)는 늘 보냄. 끄기 localStorage gi_engdd="0" */
+ENG.fp={};const ENGFPIGN=/^(at|ts|okAt|rx|scrAt|putAt|sv|upAt|savedAt)$/;
+function engFp(o){try{if(o==null||localStorage.getItem('gi_engdd')==='0')return '';const t=JSON.stringify(o,(k,v)=>ENGFPIGN.test(k)?undefined:v);let a=0,b=0;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*31+c)|0;b=(b*131+c)|0}return t.length+':'+a+':'+b}catch(e){return ''}}
 async function engFlush(){if(ENG.busy){clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,1000);return}const ks=Object.keys(ENG.q);if(!ks.length)return;ENG.busy=true;
-  try{let part={},sz=0;const send=async()=>{if(!Object.keys(part).length)return;let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:part})}catch(e){}
+  try{let part={},sz=0,pfp={};const send=async()=>{if(!Object.keys(part).length)return;let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:part})}catch(e){}
       if(!j||!j.ok){for(const k in part){const pp=k.indexOf('eng/')===0?k.slice(4):k;if(!(pp in ENG.q))ENG.q[pp]=part[k]}ENG.err=j&&j.err||'net';clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,10000)}
-      else{ENG.n+=j.n||0;ENG.bad+=j.bad||0;ENG.okAt=Date.now();ENG.err=''}part={};sz=0};
-    for(const pp of ks){const o=ENG.q[pp];delete ENG.q[pp];const l=o==null?4:JSON.stringify(o).length;if(sz+l>4500000)await send();part[engKey(pp)]=o;if(!ENG.live&&engSw(pp)){part['eng/'+pp]=o;sz+=l}sz+=l}
+      else{ENG.n+=j.n||0;ENG.bad+=j.bad||0;ENG.okAt=Date.now();ENG.err='';for(const pp in pfp){if(pfp[pp])ENG.fp[pp]={f:pfp[pp],t:Date.now()};else delete ENG.fp[pp]}}if(!j||!j.ok)for(const pp in pfp)delete ENG.fp[pp];part={};sz=0;pfp={}};
+    for(const pp of ks){const o=ENG.q[pp];delete ENG.q[pp];const f=engFp(o),pf=ENG.fp[pp];if(f&&pf&&pf.f===f&&Date.now()-pf.t<15e4){ENG.fpSkip=(ENG.fpSkip||0)+1;continue}const l=o==null?4:JSON.stringify(o).length;if(sz+l>4500000)await send();part[engKey(pp)]=o;pfp[pp]=f;if(!ENG.live&&engSw(pp)){part['eng/'+pp]=o;sz+=l}sz+=l}
     await send()}finally{ENG.busy=false;ENG.at=Date.now();engBar()}}
 function engBar(){let b=$('engBar');if(!ENG.on){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='engBar';b.style.cssText='position:fixed;left:8px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:2147483000;background:#0B1F4D;color:#fff;font:800 12px/1.3 sans-serif;padding:5px 9px;border-radius:9px;pointer-events:none;opacity:.88';document.body.appendChild(b)}
   const f=(()=>{try{return typeof window.CJX_FEED==='function'}catch(e){return false}})();
