@@ -300,6 +300,18 @@ window.gjTabSrch={open:open,close:close,toggle:toggle,isOpen:isOpen,v:975};
 })();
 }catch(e){try{errLog("v975 탭별 검색",e)}catch(x){}}
 </script>
+<script>/* 12-09 엔진 탭 잠 막기(모니터링 방 부탁 「엔진 탭이 뒤에서 잠드는 것 자체를 Gi 쪽에서 막기」): 크롬은 뒤로 간 탭의 타이머를 5분 뒤부터 1분에 한 번으로 묶는다(실측 7분: 1초 시계 420번 중 59~64번). Worker 시계는 안 묶임(420번 다).
+   예전엔 「뒤에 있을 때 새로 건 타이머」만 Worker 로 돌려서, 처음 켤 때 건 setInterval(꺼내기·저장·대기 줄)은 그대로 묶였다(12-09 07:45·08:46 상품추적 80~100초 늦음).
+   이제 엔진 기기(gi_eng)면 이 화면 맨 처음, 어떤 타이머보다 먼저 모든 setTimeout/setInterval 을 Worker 시계로 돌린다. 안쪽 화면도 SHIM 이 앱 코드보다 먼저 같은 것을 건다. */
+window.__giWT=function(W){try{if(W.__wt)return;const src='var T={};onmessage=function(e){var d=e.data;if(d.c){clearTimeout(T[d.i]);clearInterval(T[d.i]);delete T[d.i];return}T[d.i]=(d.r?setInterval:setTimeout)(function(){postMessage(d.i)},d.t)}';
+  const wk=new W.Worker(W.URL.createObjectURL(new W.Blob([src],{type:'text/javascript'})));const cb={};let n=9e8;const oST=W.setTimeout,oSI=W.setInterval,oCT=W.clearTimeout,oCI=W.clearInterval;
+  wk.onmessage=e=>{const c=cb[e.data];if(!c)return;if(!c.r)delete cb[e.data];try{typeof c.f==='function'?c.f.apply(W,c.a):(0,W.eval)(String(c.f))}catch(x){oST.call(W,()=>{throw x},0)}};
+  const mk=r=>function(f,t){const i=++n;cb[i]={f,a:[].slice.call(arguments,2),r};wk.postMessage({i,t:Math.max(0,+t||0),r});return i};
+  const cl=o=>function(i){if(cb[i]){delete cb[i];wk.postMessage({i,c:1});return}return o.call(W,i)};
+  W.setTimeout=mk(0);W.setInterval=mk(1);W.clearTimeout=cl(oCT);W.clearInterval=cl(oCI);W.__wt=1;W.__wtN=()=>Object.keys(cb).length;
+  try{W.navigator.locks&&W.navigator.locks.request('gi-engine-'+Math.random(),()=>new Promise(()=>{}))}catch(e){}}catch(e){}};
+(function(){try{const u=new URLSearchParams(location.search).get('eng');const w=u==='1'||u==='live'||(u!=='0'&&localStorage.getItem('gi_eng'));if(w)window.__giWT(window)}catch(e){}})();
+</script>
 <script>
 const SB='https://dzizyirxriqkqtxqmjcj.supabase.co',SBK='sb_publishable_wQtMV2rQSfdn1u_g4Fii4g_IUvl7bxS';
 const $=id=>document.getElementById(id);
@@ -644,7 +656,7 @@ async function engProbe(){ENG.on=false;const w=engWant();if(!w||!ME||!ME.admin)r
   if(!engMine()){ENG.err='other';engWait();return false}ENG.live=w==='live';ENG.on=true;engHold();
   if(!ENG.live){let g=null;try{g=await rpc('rv_gi_eng_get',{p_token:TOK,p_pre:['eng/'],p_have:{}})}catch(e){}   // 연습 자리에 전에 쓴 것 이어받기(엔진 기억: 첫 총대수 등)
     if(g&&g.ok&&'own' in g)engOwnSet(g.own);if(g&&g.ok)for(const k in g.docs){if(k==='eng/~hb')continue;const pp=k.slice(4);LIVE.db[pp]=g.docs[k].body;ENG.own[pp]=1}try{await engPull()}catch(e){}}
-  try{window.__giWT(window)}catch(e){}engBar();engSelfUp();return true}
+  try{window.__giWT(window)}catch(e){}try{engAwake()}catch(e){}engBar();engSelfUp();return true}
 function engSelfUp(){if(window.__engUp)return;window.__engUp=1;let H0='';const hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};   // 엔진 탭: Gi 새 판이 올라오면 스스로 새로고침(마스터 F5 없이)
   const ck=async()=>{try{const t=await (await fetch(location.pathname+'?gv='+Date.now(),{cache:'no-store'})).text();if(t.length<1000)return;const h=hs(t);if(!H0){H0=h;return}if(h!==H0){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;try{await engFlush()}catch(e){}location.reload()}}catch(e){}};ck();setInterval(ck,6e5)}
 /* 12-07 넘겨받기: 모니터링 스크립트가 관제앱 db 대신 Gi 엔진에 바로 넣는 문(폰 조건·순번·메모 대기 줄, 운송장 답). 관제앱 db 와 같은 모양(doc(path).get()/set()/delete()). 엔진이 켜져 있을 때만, 쓰기는 엔진 길(__engW: 연습 eng/, 실전 원래 이름) 그대로. */
@@ -696,13 +708,23 @@ window.__giFire=async function(trig,text,ph){if(!(ENG.on&&ENG.live)&&!(ph&&ME&&M
   if(!j||!j.ok)throw brgErr(j&&j.err||'timeout');for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,1000));let s=null;try{s=await rpc('rv_gi_fire_st',{p_token:TOK,p_id:j.id})}catch(e){}
     if(s&&s.ok&&!s.wait){if(s.status>=200&&s.status<300)return{payload:{ok:true}};throw brgErr(s.status===429?'rate_limited':s.status===401||s.status===403?'needs_reauth':'http_'+(s.status||0),s.err||s.body)}}throw brgErr('timeout')};
 /* 엔진 탭이 뒤에 가도 안 멈추게: 크롬은 뒤 탭의 타이머를 1분에 한 번으로 묶는다(12-05 19:08~19:30 엔진 멈춤). 뒤에 있을 때 거는 타이머는 Worker 시계로 돌린다 */
-window.__giWT=function(W){try{if(W.__wt)return;const src='var T={};onmessage=function(e){var d=e.data;if(d.c){clearTimeout(T[d.i]);clearInterval(T[d.i]);delete T[d.i];return}T[d.i]=(d.r?setInterval:setTimeout)(function(){postMessage(d.i)},d.t)}';
-  const wk=new W.Worker(W.URL.createObjectURL(new W.Blob([src],{type:'text/javascript'})));const cb={};let n=9e8;const oST=W.setTimeout,oSI=W.setInterval,oCT=W.clearTimeout,oCI=W.clearInterval,D=W.document;
-  wk.onmessage=e=>{const c=cb[e.data];if(!c)return;if(!c.r)delete cb[e.data];try{typeof c.f==='function'?c.f.apply(W,c.a):(0,W.eval)(String(c.f))}catch(x){oST.call(W,()=>{throw x},0)}};
-  const mk=r=>function(f,t){if(!D.hidden)return(r?oSI:oST).apply(W,arguments);const i=++n;cb[i]={f,a:[].slice.call(arguments,2),r};wk.postMessage({i,t:Math.max(0,+t||0),r});return i};
-  const cl=o=>function(i){if(cb[i]){delete cb[i];wk.postMessage({i,c:1});return}return o.call(W,i)};
-  W.setTimeout=mk(0);W.setInterval=mk(1);W.clearTimeout=cl(oCT);W.clearInterval=cl(oCI);W.__wt=1;
-  try{W.navigator.locks&&W.navigator.locks.request('gi-engine-'+Math.random(),()=>new Promise(()=>{}))}catch(e){}}catch(e){}};
+/* __giWT 는 맨 위 <script>(12-09 엔진 탭 잠 막기)로 옮김 */
+/* 12-09 엔진 탭 잠 막기 ②: 소리 나는 탭은 크롬이 묶지도·얼리지도·버리지도 않는다(실측 7분 뒤 탭: 소리 켠 탭 1초 시계 420번 다). 귀에 안 들리는 아주 작은 낮은 소리(30Hz, 0.002)를 켜 둔다.
+   크롬은 사람이 그 탭을 한 번 누르기 전엔 소리를 못 켜게 함 → 꺼져 있으면 엔진 탭에 「🔈 한 번 눌러 주세요」 단추(누르면 사라짐). Worker 시계(①)만으로도 타이머는 안 묶이니 단추를 안 눌러도 엔진은 돈다 — 소리는 얼림·버림까지 막는 덤.
+   ③ 잠든 기록: 15초 시계가 45초 넘게 안 오거나 freeze/resume 이 오면 eng/wake 에 [시작, 길이ms, 까닭] 최근 30개 + 소리 상태를 남김(모니터링 방이 원인 볼 때) */
+function engAwake(){if(window.__ENGA)return;const A=window.__ENGA={ac:null,last:Date.now(),gap:[],st:''};
+  const kick=()=>{try{if(!A.ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ac=new C(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=30;g.gain.value=0.002;o.connect(g);g.connect(ac.destination);o.start();A.ac=ac;ac.onstatechange=()=>{awBtn();awPut('')}}if(A.ac.state!=='running')A.ac.resume().catch(()=>{})}catch(e){}};
+  const awBtn=()=>{let b=$('engAwk');const on=A.ac&&A.ac.state==='running';if(on||!ENG.on){b&&b.remove();return}if(b)return;b=document.createElement('button');b.id='engAwk';b.type='button';
+    b.style.cssText='position:fixed;left:8px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2147483001;background:#3182F6;color:#fff;border:0;font:800 13px/1.3 sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    b.textContent='🔈 엔진 탭 한 번 눌러 주세요 · 뒤에서도 안 잠들게';b.onclick=()=>{kick();setTimeout(awBtn,500)};document.body.appendChild(b)};
+  const awPut=why=>{try{A.st=A.ac?A.ac.state:'none';if(!ENG.on||!window.__engW)return;window.__engW('eng/wake',{at:Date.now(),snd:A.st,vis:document.visibilityState,wt:window.__wtN?window.__wtN():-1,why:why||'',gap:A.gap.slice(-30)})}catch(e){}};
+  const gapAdd=(t0,ms,why)=>{A.gap.push([t0,ms,why]);if(A.gap.length>30)A.gap.shift();awPut(why)};
+  kick();['pointerdown','keydown'].forEach(e=>addEventListener(e,kick,{capture:true,passive:true}));
+  setInterval(()=>{const n=Date.now(),g=n-A.last;A.last=n;if(g>45000)gapAdd(n-g,g,'timer');kick();awBtn()},15000);   // 안쪽 화면을 눌러도 크롬은 바깥 창도 눌린 걸로 침 → 여기서 resume 이 먹음
+  let fz=0;document.addEventListener('freeze',()=>{fz=Date.now();try{localStorage.setItem('gi_eng_frz',String(fz))}catch(e){}});
+  document.addEventListener('resume',()=>{const t=fz||+localStorage.getItem('gi_eng_frz')||0;fz=0;if(t)gapAdd(t,Date.now()-t,'freeze')});
+  try{const t=+localStorage.getItem('gi_eng_frz')||0;if(t&&Date.now()-t<36e5&&document.wasDiscarded){gapAdd(t,Date.now()-t,'discard')}localStorage.removeItem('gi_eng_frz')}catch(e){}
+  setTimeout(()=>{awBtn();awPut('start')},3000)}
 async function engFlush(){if(ENG.busy){clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,1000);return}const ks=Object.keys(ENG.q);if(!ks.length)return;ENG.busy=true;
   try{let part={},sz=0;const send=async()=>{if(!Object.keys(part).length)return;let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:part})}catch(e){}
       if(!j||!j.ok){for(const k in part){const pp=k.indexOf('eng/')===0?k.slice(4):k;if(!(pp in ENG.q))ENG.q[pp]=part[k]}ENG.err=j&&j.err||'net';clearTimeout(ENG.tm);ENG.tm=setTimeout(engFlush,10000)}
