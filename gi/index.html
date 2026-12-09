@@ -188,6 +188,21 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
 </div>
 <div id="toast"></div>
 
+<script type="text/plain" id="giSegSrc">try{/* 12-09 마스터 「실시간을 관제 탭 안에」: 관제판·실시간 화면 맨 위 「관제판 | 실시간」 단추. 누르면 parent.__giSeg 로 바꿈 */
+(function(){if(window.giSegOn)return;window.giSegOn=1;var R=document.documentElement;
+function P(){try{return parent!==window&&parent.__giSeg?parent:null}catch(e){return null}}
+function css(){if(document.getElementById("giSegCss"))return;var st=document.createElement("style");st.id="giSegCss";
+ st.textContent="#giSeg{display:none;gap:4px;margin:0 0 10px;padding:4px;background:var(--surface2,#F2F4F6);border:1px solid var(--line2,#E8ECF0);border-radius:12px;box-sizing:border-box;width:100%;max-width:440px}html.giseg #giSeg{display:flex}#giSeg button{flex:1 1 0;min-width:0;height:38px;border:0;border-radius:9px;background:transparent;color:var(--ink2,#27333F);font-family:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer;white-space:nowrap}#giSeg button.on{background:var(--surface,#fff);color:#3182F6;box-shadow:0 1px 4px rgba(11,27,58,.14)}html[data-theme=\"dark\"] #giSeg button.on{color:#6AA8FF}";
+ document.head.appendChild(st)}
+function vis(id){var e=document.getElementById(id);return !!e&&!e.hidden}
+function mk(){var g=document.getElementById("giSeg");if(g)return g;var f=document.querySelector("section.sec");if(!f)return null;css();
+ g=document.createElement("div");g.id="giSeg";g.setAttribute("role","tablist");g.innerHTML='<button type="button" role="tab" data-t="live">관제판</button><button type="button" role="tab" data-t="plan">실시간</button>';
+ g.addEventListener("click",function(ev){var b=ev.target.closest("button[data-t]");if(!b)return;var p=P();if(p)p.__giSeg(b.dataset.t)});
+ f.parentNode.insertBefore(g,f);return g}
+function f(){try{var p=P(),g=mk();if(!g)return;var ok=!!(p&&p.__giSeg()),L=vis("v-live"),Q=vis("v-plan");R.classList.toggle("giseg",ok&&(L||Q));
+ var a=g.querySelectorAll("button");for(var i=0;i<a.length;i++){var on=a[i].dataset.t==="plan"?Q:L;a[i].classList.toggle("on",on);a[i].setAttribute("aria-selected",on?"true":"false")}}catch(e){}}
+function go(){f();try{["v-live","v-plan"].forEach(function(i){var s=document.getElementById(i);s&&new MutationObserver(f).observe(s,{attributes:true,attributeFilter:["hidden"]})})}catch(e){}setInterval(f,1500)}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()})()}catch(e){}</script>
 <script type="text/plain" id="pipeLvSrc">try{/* 12-08 마스터 「A.B.C.D 분업화 연동 표시는 관제판에만」: 관제판(#v-live)이 안 보이면 html.gi-nolv → #pipeL 숨김 */
 (function(){var R=document.documentElement;function f(){try{var s=document.getElementById("v-live");R.classList.toggle("gi-nolv",!s||!!s.hidden)}catch(e){}}
 f();function go(){f();try{var s=document.getElementById("v-live");s&&new MutationObserver(f).observe(s,{attributes:true,attributeFilter:["hidden"]})}catch(e){}setInterval(f,1500)}
@@ -321,13 +336,13 @@ const ROLE={top:'상위관리자',jo:'조반장',multi:'멀티'};
 // 등급별 메뉴 (마스터 = 관리자 계정은 전부). 임시직은 마스터만.
 const MENU=[
   {k:'live',s:'관제',ic:'M2 12s3.6-7 10-7s10 7 10 7s-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',t:'관제판',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'live'},
-  {k:'rt',s:'실시간',ic:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',t:'실시간',roles:['top','jo'],ready:true,v:'vLive',tab:'plan'},
+  {k:'stat',s:'중계기록',ic:'M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6',t:'중계기록',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'sum'},
   {k:'track',s:'추적',ic:'M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z',t:'상품추적',roles:['top','jo','multi'],ready:true,v:'vLive',tab:'find'},
-  {k:'notice',s:'공지',ic:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
   {k:'map',s:'지도',ic:'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',t:'지도',roles:['top','jo','multi'],ready:true,v:'vMap'},
   {k:'people',s:'인원',ic:'M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.3A6.5 6.5 0 0 1 21.5 20',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
-  {k:'stat',s:'중계기록',ic:'M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6',t:'중계기록',roles:['top'],ready:true,v:'vLive',tab:'log',sub:'sum'},
   {k:'equip',s:'장비',ic:'M14.5 5.5a4 4 0 0 0-5.3 5.3L3.5 16.5v4h4l5.7-5.7a4 4 0 0 0 5.3-5.3l-2.8 2.8l-2.8-.7l-.7-2.8z',t:'장비관리',roles:[],ready:true,v:'vLive',tab:'eqp'},
+  {k:'notice',s:'공지',ic:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
+  {k:'rt',s:'실시간',ic:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',t:'실시간',roles:['top','jo'],ready:true,v:'vLive',tab:'plan',nav:false},
   {k:'input',s:'입력',ic:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4M13 20h7',t:'자료입력',roles:[],ready:true,v:'vIn'}
 ];
 const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
@@ -351,6 +366,8 @@ function giSub(x,b){try{const w=$('liveF').contentWindow,d=w.document,nb=d.query
 window.__giInTab=function(q){if(!ME||!ME.admin)return false;if(q){if(store.get('gi_intab')!=='1'){store.set('gi_intab','1');try{const b=document.querySelector('#nav button[data-k="input"]');if(b){b.remove();$('nav').classList.toggle('n10',document.querySelectorAll('#nav button[data-k]').length>=10)}}catch(e){}}return true}NAVK='stat';view('vIn');return true};
 const GIN_TABS=[['sum','중계내역'],['map','출고분'],['rec','통계'],['hub','조기·직출고'],['look','조회']];
 function ginTabGo(t){const x=MENU.find(m=>m.k==='stat');if(x)navGo(Object.assign({},x,{sub:t}))}
+/* 12-09 마스터 「실시간을 관제 탭 안에」: 하단 실시간 칸 없앰 → 관제 화면 맨 위 「관제판 | 실시간」 단추(giSegSrc)가 이걸 부름. 하단 불은 관제에 그대로. 멀티는 실시간 권한이 없어 단추 안 보임 */
+window.__giSeg=function(t){const r=MENU.find(m=>m.k==='rt'),ok=!!(ME&&r&&(ME.admin||r.roles.includes(ME.role)));if(!t)return ok;if(!ok&&t==='plan')return false;const x=t==='plan'?r:MENU.find(m=>m.k==='live');navGo(Object.assign({},x,{k:'live'}));return true};
 function navGo(x){NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab){liveTab.mv=0;liveTab()}}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
@@ -360,7 +377,7 @@ function showGate(msg,mode){document.body.classList.remove('map');$('app').hidde
 function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   meText();const nb=$('nav');nb.innerHTML='';
-  MENU.filter(x=>x.ready&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};nb.appendChild(b)});
+  MENU.filter(x=>x.ready&&x.nav!==false&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};nb.appendChild(b)});
   /* 하단 메뉴 가운데 검색 단추(마스터 12-04): 다른 색 돋보기 → 관제 화면 아래에서 검색칸이 올라온다(관제앱 v946 gjSrch) */
   {const sb=document.createElement('button');sb.type='button';sb.className='srch';sb.id='navSrch';sb.setAttribute('aria-label','차량·노선 검색');sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg>';sb.onclick=giSearch;const bs=[...nb.children],h=Math.ceil(bs.length/2),L=document.createElement('div'),R=document.createElement('div');L.className=R.className='nvg';bs.slice(0,h).forEach(b=>L.appendChild(b));bs.slice(h).forEach(b=>R.appendChild(b));nb.append(L,sb,R);nb.classList.toggle('n10',bs.length>=10)}
   {const ma=$('meAdm'),va=$('vAdm');ma.hidden=!j.admin;if(j.admin)while(va.firstChild)ma.appendChild(va.firstChild)}
@@ -1075,7 +1092,7 @@ async function liveApp(fast){let info=null,buf=null;
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f0" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f1" src="'+u('ld/ld1.webp')+'" alt=""><img class="f f2" src="'+u('ld/ld2.webp')+'" alt=""><img class="f f3" src="'+u('ld/ld3.webp')+'" alt=""><img class="f f4" src="'+u('ld/ld4.webp')+'" alt=""><img class="f f5" src="'+u('ld/ld5.webp')+'" alt=""><img class="f f6" src="'+u('ld/ld6.webp')+'" alt=""><img class="f f7" src="'+u('ld/ld7.webp')+'" alt=""><img class="f f8" src="'+u('ld/ld8.webp')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
-  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
+  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','giSegSrc','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
