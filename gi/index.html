@@ -207,6 +207,25 @@ function chk(){var a=A();if(!a)return;
    if((!on||c2.m.indexOf("scr")<0)&&b&&typeof b.onclick==="function"){lastG=null;b.onclick()}}catch(e){}}
 function go(){try{new MutationObserver(chk).observe(document.body,{childList:true})}catch(e){}chk();setInterval(chk,1000)}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()})()}catch(e){}</script>
+<script type="text/plain" id="giTopSrc">try{/* 12-09 마스터 「스크롤 내려져 있으면 오른쪽 아래 맨 위로 단추」 */
+(function(){if(window.giTopOn)return;window.giTopOn=1;var R=document.documentElement,OUT=!!window.__giTopOuter;
+function base(){return OUT?(54+12):14}
+function css(){if(document.getElementById("giTopCss"))return;var st=document.createElement("style");st.id="giTopCss";
+ st.textContent="#giTop{position:fixed;right:12px;bottom:14px;z-index:2147480000;width:46px;height:46px;border-radius:50%;border:1.5px solid #D5DEEA;background:#fff;color:#3182F6;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(11,27,58,.22);cursor:pointer;opacity:0;transform:translateY(8px) scale(.9);pointer-events:none;transition:opacity .18s,transform .18s}#giTop.on{opacity:1;transform:none;pointer-events:auto}#giTop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#giTop:active{transform:scale(.92)}html[data-theme=\"dark\"] #giTop,html[data-gi=\"dark\"] #giTop{background:#1E2A36;border-color:#2E3D4C;color:#6AA8FF}";
+ document.head.appendChild(st)}
+var b=null;function mk(){if(b)return b;if(!document.body)return null;css();b=document.createElement("button");b.type="button";b.id="giTop";b.setAttribute("aria-label","맨 위로");b.title="맨 위로";
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5L12 5.5l6 6"/></svg>';
+ b.addEventListener("click",function(){[window,document.body,R].forEach(function(o){try{o.scrollTo({top:0,behavior:"smooth"})}catch(e){try{o.scrollTo(0,0)}catch(x){}}})});document.body.appendChild(b);return b}
+function fixedUp(e){for(var n=e;n&&n!==document.body&&n!==R;n=n.parentElement){var cs=getComputedStyle(n);if(cs.position==="fixed"||cs.position==="sticky")return n}return null}
+/* 다른 떠 있는 것(추적 카메라 단추·알림 띠 등)과 겹치면 그 위로 비켜 감, 화면 반 넘게 올라가야 하면 숨김 */
+function place(){var bt=base(),H=innerHeight,W=innerWidth,x=W-12-23;for(var k=0;k<5;k++){var y=H-bt-23,hit=null;var a=document.elementsFromPoint?document.elementsFromPoint(x,y):[];
+  for(var i=0;i<a.length;i++){if(a[i]===b||b.contains(a[i]))continue;var f=fixedUp(a[i]);if(f){hit=f;break}}
+  if(!hit)return bt;var r=hit.getBoundingClientRect();if(r.height>H*.5)return -1;bt=H-r.top+10;if(bt>H*.5)return -1}return -1}
+function f(){try{var e=mk();if(!e)return;var y=Math.max(window.scrollY||0,R.scrollTop||0,document.body.scrollTop||0),show=y>320&&!(OUT&&document.body.classList.contains("map"))&&!R.classList.contains("gtsopen");
+ if(show){var bt=place();if(bt<0)show=false;else e.style.bottom=OUT?"calc("+bt+"px + env(safe-area-inset-bottom,0px))":bt+"px"}e.classList.toggle("on",show)}catch(x){}}
+var t=0;function q(){if(t)return;t=setTimeout(function(){t=0;f()},120)}
+function go(){f();document.addEventListener("scroll",q,{passive:true,capture:true});addEventListener("resize",q);setInterval(f,1500)}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()})()}catch(e){}</script>
 <script type="text/plain" id="giSegSrc">try{/* 12-09 마스터 「실시간을 관제 탭 안에」: 관제판·실시간 화면 맨 위 「관제판 | 실시간」 단추. 누르면 parent.__giSeg 로 바꿈 */
 (function(){if(window.giSegOn)return;window.giSegOn=1;var R=document.documentElement;
 function P(){try{return parent!==window&&parent.__giSeg?parent:null}catch(e){return null}}
@@ -1111,7 +1130,7 @@ async function liveApp(fast){let info=null,buf=null;
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f0" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f1" src="'+u('ld/ld1.webp')+'" alt=""><img class="f f2" src="'+u('ld/ld2.webp')+'" alt=""><img class="f f3" src="'+u('ld/ld3.webp')+'" alt=""><img class="f f4" src="'+u('ld/ld4.webp')+'" alt=""><img class="f f5" src="'+u('ld/ld5.webp')+'" alt=""><img class="f f6" src="'+u('ld/ld6.webp')+'" alt=""><img class="f f7" src="'+u('ld/ld7.webp')+'" alt=""><img class="f f8" src="'+u('ld/ld8.webp')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
-  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','giSegSrc','al12Src','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
+  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','giSegSrc','giTopSrc','al12Src','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
@@ -1758,4 +1777,5 @@ async function ginPieces(im){const W=im.naturalWidth||im.width,H=im.naturalHeigh
   return out}
 
 function ginOpen(){ginBuild();ginList();ginStList();clearInterval(GIN.tm);GIN.tm=setInterval(()=>{if($('vIn').hidden){clearInterval(GIN.tm);return}if(!document.hidden)ginList()},10000)}
-</script></body></html>
+</script><script>/*12-09 맨 위로(바깥 화면)*/window.__giTopOuter=1;try{(new Function(document.getElementById("giTopSrc").textContent))()}catch(e){}</script>
+</body></html>
