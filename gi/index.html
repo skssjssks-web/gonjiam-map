@@ -61,6 +61,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .acc .cpb{height:26px;padding:0 9px;border-radius:7px;border:1px solid #B9D4FB;background:#EEF5FF;color:#1B64DA;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 #vAdm .acc .row{gap:4px;flex-wrap:nowrap}#vAdm .acc .row .btn.sm{height:30px;font-size:12px;padding:0 7px;border-radius:8px;white-space:nowrap;flex:0 0 auto}#vAdm .acc select{height:30px;font-size:12px;padding:0 2px;border-radius:8px;flex:0 1 auto;min-width:0;max-width:86px}
 #vAdm .acc{padding:9px 0}#vAdm .acc .nm{font-size:14.5px}.cpTip{font-size:12px;font-weight:700;color:var(--sub);margin:-4px 0 8px;line-height:1.5}
+.ares{margin:8px 0 4px;padding:10px 12px;border:1.5px solid #B9D4FB;border-radius:12px;background:#EEF5FF}.ares b{display:block;font-size:13.5px;color:var(--navy);margin-bottom:6px}.ares .cpr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ares .cpl{font-size:12px;font-weight:800;color:var(--sub)}.ares .code{font-size:15px}.ares .cpb,.admH .cpb{height:26px;padding:0 9px;border-radius:7px;border:1px solid #B9D4FB;background:#fff;color:#1B64DA;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .admH{display:flex;align-items:center;gap:8px;margin:2px 0 10px}.admH b{font-size:17px;font-weight:800;color:var(--navy)}
 #meAdm .admGo{width:100%;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--navy);font:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px}#meAdm .admGo small{color:var(--sub);font-size:12.5px;font-weight:700}
 .code{font-family:Inter,monospace;font-weight:800;font-size:17px;color:var(--red);letter-spacing:1px}
@@ -164,21 +165,23 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
     <section id="vLive" hidden><iframe id="liveF" title="관제판" allow="camera; microphone; geolocation; clipboard-write"></iframe><div id="lvBar" hidden></div><div id="lvMsg"><div class="giLd" id="lvLd" aria-hidden="true"><img class="b" src="ld/ld0.webp" alt=""><img class="f f0" src="ld/ld0.webp" alt=""><img class="f f1" src="ld/ld1.webp" alt=""><img class="f f2" src="ld/ld2.webp" alt=""><img class="f f3" src="ld/ld3.webp" alt=""><img class="f f4" src="ld/ld4.webp" alt=""><img class="f f5" src="ld/ld5.webp" alt=""><img class="f f6" src="ld/ld6.webp" alt=""><img class="f f7" src="ld/ld7.webp" alt=""><img class="f f8" src="ld/ld8.webp" alt=""></div><div id="lvTxt">관제판을 여는 중입니다</div><button id="lvRe" hidden>다시 열기</button></div></section>
     <section id="vMap" hidden><iframe id="mapF" title="지도" allow="geolocation; clipboard-write"></iframe><div id="mpLd" class="off" aria-hidden="true"><div class="giLd"><img class="b" src="ld/ld0.webp" alt=""><img class="f f0" src="ld/ld0.webp" alt=""><img class="f f1" src="ld/ld1.webp" alt=""><img class="f f2" src="ld/ld2.webp" alt=""><img class="f f3" src="ld/ld3.webp" alt=""><img class="f f4" src="ld/ld4.webp" alt=""><img class="f f5" src="ld/ld5.webp" alt=""><img class="f f6" src="ld/ld6.webp" alt=""><img class="f f7" src="ld/ld7.webp" alt=""><img class="f f8" src="ld/ld8.webp" alt=""></div><div>지도를 여는 중입니다</div></div></section>
     <section id="vAdm" hidden>
-      <div class="admH"><button class="btn sm ghost" type="button" onclick="view('vMe')">← 내정보</button><b>계정 관리</b></div>
+      <div class="admH"><button class="btn sm ghost" type="button" onclick="view('vMe')">← 내정보</button><b>계정 관리</b><button class="cpb" type="button" data-cp="link" style="margin-left:auto">설치 링크 복사</button></div>
       <div class="card"><h2>새 계정 만들기</h2>
         <button class="btn sm ghost" id="aPk" type="button" hidden style="width:100%;margin-bottom:8px">폰 연락처에서 이름 불러오기</button>
         <div class="grid2"><label>이름<input id="aN" maxlength="20"></label><label>사번<input id="aI" maxlength="32" autocapitalize="off"></label></div>
         <label style="margin-top:8px">등급<select id="aR"><option value="multi">멀티</option><option value="jo">조반장</option><option value="top">상위관리자</option></select></label>
         <button class="btn" id="aGo" style="width:100%;margin-top:10px">등록</button>
         <div class="err" id="aE"></div>
+        <div id="aRes" hidden></div>
         <p style="font-size:13px;font-weight:700;color:var(--sub)">등록하면 확인번호 6자리가 나옵니다. 그 번호를 본인에게 알려 주면, 본인이 처음 들어올 때 PIN을 직접 정합니다.</p>
       </div>
       <div class="card"><h2>오류 보고 <span id="eC" style="font-size:13px;color:var(--sub)"></span></h2><div id="eL" style="font-size:13px;font-weight:700;line-height:1.5;word-break:break-all"></div></div>
-      <div class="card"><h2>계정 목록 <span id="aC" style="font-size:13px;color:var(--sub)"></span></h2><p class="cpTip">PIN 안 정한 사람 줄: 「번호 복사」 = 확인번호 6자리만, 「안내문 복사」 = 이름·사번·확인번호·설치 주소·첫 로그인 방법을 한 번에(카톡에 붙여 넣기)</p><div id="aL"></div></div>
+      <div class="card"><h2>계정 목록 <span id="aC" style="font-size:13px;color:var(--sub)"></span></h2><p class="cpTip">「번호 복사」 = 확인번호 6자리만 · 「안내문 복사」 = 이름·사번·확인번호·설치 주소·첫 로그인 방법 한 번에 · 「설치 링크 복사」 = 설치 안내 주소만. 확인번호는 PIN을 아직 안 정한 사람에게만 있어요(이미 정했으면 「PIN 초기화」로 새 번호).</p><div id="aL"></div></div>
     </section>
     <section id="vIn" hidden></section>
     <section id="vBus" hidden><div class="busH"><button class="btn sm ghost" id="busBk" type="button">← 뒤로</button><b>통근버스 시간표</b><button class="btn sm ghost" id="busRe" type="button">새로 읽기</button></div><div id="busB"></div></section>
     <section id="vMe" hidden>
+      <div id="meAdm" hidden><button type="button" class="admGo" id="admGo" onclick="NAVK='me';view('vAdm')"><span>계정 관리</span><small>등록 · 확인번호 · PIN ›</small></button></div>
       <div class="card" id="meQk"><h2>설치 · 화면</h2>
         <div class="qkr"><button type="button" class="qkb" id="qkApk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M12 7v7M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg><span>폰 앱 설치</span></button><button type="button" class="qkb" id="qkPc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg><span>PC 바로가기 설치</span></button></div>
         <div class="qkt"><b>화면 색</b><span class="seg3" id="thS"><button type="button" data-t="light">☀ 라이트</button><button type="button" data-t="dark">☾ 나이트</button><button type="button" data-t="auto">폰 따라</button></span></div>
@@ -188,7 +191,6 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
       <div class="card"><h2>내 정보</h2><p id="meT"></p><div id="idB" hidden style="margin-top:10px"><label for="idN" style="display:block;font-size:13px;font-weight:800;margin-bottom:6px">아이디 바꾸기</label><div style="display:flex;gap:8px"><input id="idN" maxlength="32" autocomplete="off" autocapitalize="off" placeholder="새 아이디" style="flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-weight:700"><button class="btn" id="idGo" style="flex:none;height:44px">바꾸기</button></div><div class="err" id="idE"></div></div></div>
       <div class="card" id="updB" hidden><h2>새 판</h2><p id="updT"></p><button class="btn" id="updGo" style="width:100%">새 판 받기</button></div>
       <div class="card" id="setB"></div>
-      <div id="meAdm" hidden><button type="button" class="admGo" id="admGo" onclick="NAVK='me';view('vAdm')"><span>계정 관리</span><small>등록 · 확인번호 · PIN ›</small></button></div>
       <button class="btn" id="rfb" style="width:100%;margin-bottom:10px" onclick="location.reload()">새로고침 (새 화면 받기)</button>
       <button class="btn ghost" id="out" style="width:100%">로그아웃</button>
     </section>
@@ -1393,8 +1395,8 @@ async function loadAcc(){const L=$('aL');let j=null;try{j=await rpc('rv_admin_li
   $('aC').textContent=j.accounts.length+'명';
   L.innerHTML=j.accounts.map(a=>{const st=a.admin?'<span class="chip k">마스터</span>':'<span class="chip">'+esc(ROLE[a.role]||'멀티')+'</span>';
     const s2=a.status==='blocked'?'<span class="chip r">막힘</span>':a.admin_locked||a.locked?'<span class="chip r">잠김</span>':a.setup?'<span class="chip r">PIN 안 정함</span>':'<span class="chip g">사용 중</span>';
-    return `<div class="acc" data-id="${esc(a.id)}"><div class="nm">${esc(a.name)} ${st}${s2}</div>
-    <div class="meta">사번 ${esc(a.login)} · 마지막 ${esc(when(a.last))} · 기기 ${a.sessions.length}대</div>${a.setup&&a.code?`<div class="cpr"><span class="cpl">확인번호</span><span class="code">${esc(a.code)}</span><button class="cpb" data-cp="code" data-c="${esc(a.code)}">번호 복사</button><button class="cpb" data-cp="all" data-c="${esc(a.code)}" data-n="${esc(a.name)}" data-l="${esc(a.login)}">안내문 복사</button></div>`:''}
+    return `<div class="acc" data-id="${esc(a.id)}" data-l="${esc(a.login)}"><div class="nm">${esc(a.name)} ${st}${s2}</div>
+    <div class="meta">사번 ${esc(a.login)} · 마지막 ${esc(when(a.last))} · 기기 ${a.sessions.length}대</div>${a.setup&&a.code?`<div class="cpr"><span class="cpl">확인번호</span><span class="code">${esc(a.code)}</span><button class="cpb" data-cp="code" data-c="${esc(a.code)}">번호 복사</button><button class="cpb" data-cp="all" data-c="${esc(a.code)}" data-n="${esc(a.name)}" data-l="${esc(a.login)}">안내문 복사</button><button class="cpb" data-cp="link">설치 링크 복사</button></div>`:''}
     <div class="row">${a.admin?'':`<select data-a="role"><option value="multi"${a.role==='multi'?' selected':''}>멀티</option><option value="jo"${a.role==='jo'?' selected':''}>조반장</option><option value="top"${a.role==='top'?' selected':''}>상위</option></select>`}
     <button class="btn sm ghost" data-a="reset_pw">PIN 초기화</button>
     ${a.admin_locked||a.locked?'<button class="btn sm ghost" data-a="unlock">잠금 풀기</button>':''}
@@ -1407,17 +1409,20 @@ async function giCopy(t){let ok=false;try{if(navigator.clipboard&&window.isSecur
   if(!ok&&window.GiNative&&typeof window.GiNative.copy==='function'){try{window.GiNative.copy(t);ok=true}catch(e){}}
   if(!ok){try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);ok=document.execCommand('copy');x.remove()}catch(e){}}
   return ok}
+function aResShow(n,l,c,why){const r=$('aRes');if(!r)return;if(!c){r.hidden=true;return}r.hidden=false;
+  r.innerHTML=`<div class="ares"><b>${esc(why)}: ${esc(n)} · 사번 ${esc(l)}</b><div class="cpr"><span class="cpl">확인번호</span><span class="code">${esc(c)}</span><button class="cpb" data-cp="code" data-c="${esc(c)}">번호 복사</button><button class="cpb" data-cp="all" data-c="${esc(c)}" data-n="${esc(n)}" data-l="${esc(l)}">안내문 복사</button><button class="cpb" data-cp="link">설치 링크 복사</button></div></div>`}
 function giInvite(n,l,c){return `[Gi 계정 안내]\n${n} 님, 곤지암 상차 관제 Gi 계정이 만들어졌어요.\n\n사번: ${l}\n확인번호: ${c}\n\n1) 설치·접속: ${GI_INST}\n2) 사번만 넣고 「로그인」을 누르세요\n3) 확인번호 ${c} 와 새 PIN(숫자 4자리 이상)을 넣으면 끝`}
-$('aL').addEventListener('click',async e=>{const b=e.target.closest('button[data-cp]');if(!b)return;e.stopImmediatePropagation();
-  const c=b.dataset.c,t=b.dataset.cp==='code'?c:giInvite(b.dataset.n,b.dataset.l,c);
-  const ok=await giCopy(t);toast(ok?(b.dataset.cp==='code'?'확인번호 '+c+' 복사했습니다':'안내문을 복사했습니다 · 카톡에 붙여 넣으세요'):'복사가 막혔습니다 · 번호를 길게 눌러 복사해 주세요')},true);
+$('vAdm').addEventListener('click',async e=>{const b=e.target.closest('button[data-cp]');if(!b)return;e.stopImmediatePropagation();
+  const c=b.dataset.c,k=b.dataset.cp;if(k==='link'){const ok=await giCopy(GI_INST);toast(ok?'설치 안내 링크를 복사했습니다 · 카톡에 붙여 넣으세요':'복사가 막혔습니다');return}
+  const t=k==='code'?c:giInvite(b.dataset.n,b.dataset.l,c);
+  const ok=await giCopy(t);toast(ok?(k==='code'?'확인번호 '+c+' 복사했습니다':'안내문을 복사했습니다 · 카톡에 붙여 넣으세요'):'복사가 막혔습니다 · 번호를 길게 눌러 복사해 주세요')},true);
 const ACT={reset_pw:'PIN 초기화',unlock:'잠금 풀기',kill_all:'기기 로그아웃',block:'막기',unblock:'막기 풀기',delete:'삭제'};
 let armed=null;
 $('aL').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.acc').dataset.id,act=b.dataset.a;
   if(['reset_pw','block','delete','kill_all'].includes(act)&&armed!==id+act){armed=id+act;b.textContent='한 번 더 누르면 '+ACT[act];setTimeout(()=>{if(armed===id+act){armed=null;b.textContent=ACT[act]}},3500);return}
   armed=null;b.disabled=true;let j=null;try{j=await rpc('rv_admin_act',{p_token:TOK,p_account:id,p_action:act,p_arg:null})}catch(e){}
   if(!j||!j.ok){toast(j&&j.err==='self'?'내 계정은 막거나 지울 수 없습니다':'안 됐습니다. 다시 해 주세요');b.disabled=false;return}
-  toast(ACT[act]+' 했습니다'+(j.code?' · 새 확인번호 '+j.code:''));loadAcc()});
+  toast(ACT[act]+' 했습니다'+(j.code?' · 새 확인번호 '+j.code:''));if(j.code){const ac=b.closest('.acc'),nm=ac.querySelector('.nm');aResShow(nm?nm.firstChild.textContent.trim():'',ac.dataset.l||'',j.code,'PIN 초기화');try{$('aRes').scrollIntoView({block:'center'})}catch(e){}}loadAcc()});
 $('aL').addEventListener('change',async e=>{const s=e.target.closest('select[data-a="role"]');if(!s)return;const id=s.closest('.acc').dataset.id;let j=null;
   try{j=await rpc('rv_admin_act',{p_token:TOK,p_account:id,p_action:'role',p_arg:s.value})}catch(e){}
   toast(j&&j.ok?'등급을 '+ROLE[s.value]+'(으)로 바꿨습니다':'등급을 못 바꿨습니다');loadAcc()});
@@ -1428,7 +1433,7 @@ $('aGo').onclick=async()=>{const n=$('aN').value.trim(),i=$('aI').value.trim(),r
   if(j&&j.ok&&r!=='multi'){try{await rpc('rv_admin_act',{p_token:TOK,p_account:j.id,p_action:'role',p_arg:r})}catch(e){}}
   $('aGo').disabled=false;
   if(!j||!j.ok){$('aE').textContent=j&&j.err==='dup'?'이미 있는 사번입니다':j&&j.err==='not_admin'?'관리자만 할 수 있습니다':'등록을 못 했습니다';return}
-  $('aN').value='';$('aI').value='';toast(n+' 등록 · 확인번호 '+(j.code||''));loadAcc()};
+  $('aN').value='';$('aI').value='';toast(n+' 등록 · 확인번호 '+(j.code||''));aResShow(n,i,j.code,'방금 등록');loadAcc()};
 
 (async()=>{const t=store.get('gj_rv_tok');if(t)await openWith(t);else showGate('')})();
 
