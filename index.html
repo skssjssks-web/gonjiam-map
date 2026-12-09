@@ -97,6 +97,7 @@ td{white-space:nowrap}
 .mark{display:inline-flex;align-items:baseline;justify-content:center;gap:.35em;flex-wrap:wrap;line-height:1.15;font-size:26px;margin:2px 0 6px}
 .mark .kr{font-weight:800;color:var(--rv1);letter-spacing:-.01em}
 .mark .en{font-family:"Montserrat",inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8em;background:linear-gradient(90deg,var(--rv1),var(--rv2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gimk{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 10px}.gimk img{width:88px;height:88px;border-radius:22px;display:block}.gimk b{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1;color:var(--rv1)}
 .gate p{font-size:13px;color:var(--mute);margin:0 0 14px;line-height:1.5}
 .gate form{display:flex;flex-direction:column;gap:8px}[hidden]{display:none!important}
 .gate input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:18px;text-align:center}
@@ -472,7 +473,7 @@ body.phin .vq{border-color:#C2620A}
 <div class="mnp" id="mnp" hidden><div class="bx"><div class="hd"><h3>메뉴</h3><button class="pbtn" id="mnX" type="button">닫기</button></div><div class="tb" id="mnT"><button type="button" data-t="ban">반별</button><button type="button" data-t="car">간선사</button><button type="button" data-t="reg">권역묶음</button></div><input id="mnQ" type="search" placeholder="간선사 이름 검색" autocomplete="off" hidden><div class="ls" id="mnL"></div><button class="all" id="mnA" type="button">전체 보기</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="gate" id="gate"><div class="box">
-<div class="mark"><span class="kr">곤지암</span><span class="en">Road View</span></div>
+<div class="gimk"><img src="gi/logo-o.png" alt="Gi 로고" width="88" height="88"><b>Gi</b></div>
 <form id="gf" autocomplete="on"><p id="gsub">관리자에게 받은 아이디로 로그인하세요</p>
 <input id="gid" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false">
 <input id="gpw" type="password" placeholder="비밀번호" autocomplete="current-password">
