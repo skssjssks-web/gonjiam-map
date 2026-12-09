@@ -74,6 +74,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .srow.col{flex-direction:column;align-items:stretch;gap:6px}.srow input[type=text]{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-weight:700;color:var(--navy);width:100%;min-width:0}
 .qt{display:inline-flex;align-items:center;gap:4px;flex:none}.qt i{font-style:normal;font-weight:800}.qt input{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;font-weight:700;color:var(--navy);width:120px}
 #meQk .qkr{display:grid;grid-template-columns:1fr 1fr;gap:8px}#meQk .qkb{min-width:0;min-height:64px;padding:8px 6px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--navy);font-weight:800;font-size:14px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;word-break:keep-all}#meQk .qkb svg{width:24px;height:24px;fill:none;stroke:var(--blue);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}#meQk .qkb:active{background:var(--bg)}#meQk .qkt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}#meQk .qkt>b{font-size:14.5px;font-weight:800;color:var(--navy);white-space:nowrap}#meQk .seg3 button{min-height:40px;padding:0 9px;white-space:nowrap}#meQk .qkd{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}#meQk .qkd dt{font-size:13px;font-weight:800;color:var(--navy);margin-top:7px}#meQk .qkd dt:first-child{margin-top:0}#meQk .qkd dd{margin:1px 0 0;font-size:13px;font-weight:700;line-height:1.45;color:var(--ink);word-break:keep-all}
+#al12 .alh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px}#al12 .alh b{font-size:15px;font-weight:800;color:var(--navy);min-width:0;word-break:keep-all}#al12 .alh small{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-top:2px}#al12 .alk{padding:10px 0 12px;border-bottom:1px solid var(--line)}#al12 .alk:last-of-type{border-bottom:0}#al12 .alm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}#al12 .alm button{min-width:0;height:40px;padding:0 2px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--navy);font:inherit;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#al12 .alm button.on{border-color:var(--blue);background:#E8F1FE;color:#1B64DA}html[data-gi=dark] #al12 .alm button.on{background:#16304F;color:#8EC0FF}#al12 .alm button:disabled{opacity:.45}#al12 .alf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}#al12 .alf p{margin:0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45;word-break:keep-all;min-width:0}#al12 .alf p.w{color:#C4001A}#al12 .alf button{flex:none;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--navy);font:inherit;font-size:12.5px;font-weight:800}#al12 .ald{margin:10px 0 0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.5;word-break:keep-all}
 .hint{font-size:12.5px;font-weight:700;color:var(--sub);margin:8px 0 10px;word-break:keep-all}
 #updB{background:#E8F1FE;border:1px solid #9CC2FB}
 #vMap{position:fixed;left:0;right:0;top:0;bottom:calc(54px + env(safe-area-inset-bottom));z-index:4;background:#fff}
@@ -176,6 +177,7 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
         <div class="qkt"><b>화면 색</b><span class="seg3" id="thS"><button type="button" data-t="light">☀ 라이트</button><button type="button" data-t="dark">☾ 나이트</button><button type="button" data-t="auto">폰 따라</button></span></div>
         <dl class="qkd"><dt>폰 앱 설치</dt><dd>안드로이드 폰에 Gi 앱을 받아 깝니다. PC에서 누르면 폰으로 찍는 QR이 나옵니다.</dd><dt>PC 바로가기 설치</dt><dd>PC 바탕화면에 Gi 아이콘을 만듭니다. Gi 폰 앱에서 누르면 PC로 주소를 보낼 수 있습니다.</dd><dt>라이트 · 나이트</dt><dd>화면을 밝게 또는 어둡게 바꿉니다. 「폰 따라」는 폰 설정대로 바뀝니다.</dd></dl>
       </div>
+      <div class="card" id="al12" hidden><h2>알림 설정</h2><div id="al12B"></div></div>
       <div class="card"><h2>내 정보</h2><p id="meT"></p><div id="idB" hidden style="margin-top:10px"><label for="idN" style="display:block;font-size:13px;font-weight:800;margin-bottom:6px">아이디 바꾸기</label><div style="display:flex;gap:8px"><input id="idN" maxlength="32" autocomplete="off" autocapitalize="off" placeholder="새 아이디" style="flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-weight:700"><button class="btn" id="idGo" style="flex:none;height:44px">바꾸기</button></div><div class="err" id="idE"></div></div></div>
       <div class="card" id="updB" hidden><h2>새 판</h2><p id="updT"></p><button class="btn" id="updGo" style="width:100%">새 판 받기</button></div>
       <div class="card" id="setB"></div>
@@ -188,6 +190,23 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
 </div>
 <div id="toast"></div>
 
+<script type="text/plain" id="al12Src">try{/* 12-09 마스터 「내정보 알림 설정」: 안쪽 화면 함수는 boot 안에 있어 못 감쌈 → 화면에 뜨는 것(새 증·회차 추천 띠 #pipeGa, 수배완료 창 #g15m .g15c.ok)을 지켜보다 parent.__giAl12 설정대로 울리고/숨김.
+ 반 잠금·멀티 숨김·알림 확인(계정 기록) 거름은 원래 코드가 먼저 해서 여기 오는 건 진짜 뜰 알림만. 숨길 때는 확인(ack)을 남기지 않음(onclick 만 부름). 긴급하차요청 창(.g15c.urg)은 안 건드림 */
+(function(){if(window.al12On)return;window.al12On=1;
+function A(){try{return parent!==window&&parent.__giAl12?parent.__giAl12:null}catch(e){return null}}
+/* 웹 브라우저 폰 알림(pipeG) 은 설정 쪽(fx)이 맡음 — 원래 코드가 바로 띄우던 것은 막음, 다른 알림(긴급하차 등)은 그대로 */
+try{var N0=window.Notification;if(N0&&!N0.__al12){var W=function(t,o){if(o&&o.tag==="pipeG"&&A())return{close:function(){}};return new N0(t,o)};W.__al12=1;W.prototype=N0.prototype;
+ Object.defineProperty(W,"permission",{get:function(){return N0.permission}});W.requestPermission=function(){return N0.requestPermission.apply(N0,arguments)};window.Notification=W}}catch(e){}
+var lastP="",lastG=null;
+function chk(){var a=A();if(!a)return;
+ try{var el=document.getElementById("pipeGa");if(el){var sg=(el.dataset.k981||"")+"|"+el.textContent;if(sg!==lastP){lastP=sg;var c=a.cfg("jc");
+   if(!c.on||!c.m.length){el.remove();lastP=""}else{var ti=el.querySelector("i"),tb=el.querySelector("b");a.fx("jc","곤지암 "+(ti?ti.textContent:"새 증·회차 추천"),tb?tb.textContent:"");if(c.m.indexOf("scr")<0){el.remove();lastP=""}}}}else lastP=""}catch(e){}
+ try{var d=document.getElementById("g15m"),ok=d&&d.querySelector(".g15c.ok");if(!ok){lastG=null;return}if(lastG===d)return;lastG=d;var c2=a.cfg("mb"),b=d.querySelector(".g15ok");
+   var on=c2.on&&c2.m.length;if(on){var n=d.querySelector(".g15n b"),sp=d.querySelector(".g15n span"),v=d.querySelector(".g15v");
+    a.fx("mb","✅ 수배완료 "+(n?n.textContent:""),((sp?sp.textContent:"")+" "+(v?v.textContent:"")).replace(/\s+/g," ").trim())}
+   if((!on||c2.m.indexOf("scr")<0)&&b&&typeof b.onclick==="function"){lastG=null;b.onclick()}}catch(e){}}
+function go(){try{new MutationObserver(chk).observe(document.body,{childList:true})}catch(e){}chk();setInterval(chk,1000)}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()})()}catch(e){}</script>
 <script type="text/plain" id="giSegSrc">try{/* 12-09 마스터 「실시간을 관제 탭 안에」: 관제판·실시간 화면 맨 위 「관제판 | 실시간」 단추. 누르면 parent.__giSeg 로 바꿈 */
 (function(){if(window.giSegOn)return;window.giSegOn=1;var R=document.documentElement;
 function P(){try{return parent!==window&&parent.__giSeg?parent:null}catch(e){return null}}
@@ -384,7 +403,7 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   const m=$('menu');m.innerHTML='';
   MENU.filter(x=>j.admin||x.roles.includes(j.role)).forEach(x=>{const b=document.createElement('button');b.className=x.ready?'':'off';b.innerHTML=esc(x.t)+(x.ready?'':'<small>준비 중</small>');
     b.onclick=()=>{if(x.ready&&x.v)navGo(x);else toast(x.t+' 화면은 준비 중입니다')};m.appendChild(b)});
-  const mc=document.querySelector('#vHome .card');if(mc)$('vMe').insertBefore(mc,$('meQk').nextSibling);
+  const mc=document.querySelector('#vHome .card');if(mc)$('vMe').insertBefore(mc,$('meQk').nextSibling);$('vMe').insertBefore($('al12'),$('meQk').nextSibling);al12Ui();
   setUI();updCheck(false);
   nv('setAdm',!!j.admin);
   const qv=new URLSearchParams(location.search).get('v');NAVK=qv==='map'?'map':qv==='me'?'me':'live';view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive');
@@ -1092,7 +1111,7 @@ async function liveApp(fast){let info=null,buf=null;
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f0" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f1" src="'+u('ld/ld1.webp')+'" alt=""><img class="f f2" src="'+u('ld/ld2.webp')+'" alt=""><img class="f f3" src="'+u('ld/ld3.webp')+'" alt=""><img class="f f4" src="'+u('ld/ld4.webp')+'" alt=""><img class="f f5" src="'+u('ld/ld5.webp')+'" alt=""><img class="f f6" src="'+u('ld/ld6.webp')+'" alt=""><img class="f f7" src="'+u('ld/ld7.webp')+'" alt=""><img class="f f8" src="'+u('ld/ld8.webp')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
-  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','giSegSrc','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
+  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','giSegSrc','al12Src','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
@@ -1213,12 +1232,47 @@ async function updCheck(say){let j=LIVE.db['gi/apk']||null;if(!j||!j.v||say)try{
     /* v3.0 앱 안에서 스스로 업데이트(마스터 12-06 26번): 앱을 열 때 새 판이 있으면 바로 묻는다(판마다 한 번) */
     if(!say){let k='';try{k=sessionStorage.getItem('gi_updask')||''}catch(e){}if(k!==j.v){try{sessionStorage.setItem('gi_updask',j.v)}catch(e){}giSheet('Gi 새 판 '+j.v,['지금 판은 '+cur+'입니다.'+(j.note?' '+j.note:''),'「새 판 받기」를 누르면 받아서 설치 창이 뜹니다. 「설치」만 누르면 끝납니다.'],[{t:'새 판 받기',pri:1,f:go}])}}}
   else{$('updB').hidden=true;if(say)toast('지금 판('+cur+')이 최신입니다')}}
+
+/* ── 12-09 마스터 「내정보에 증회차 추천 알림 켜기·끄기 / 미배차·증차 알림 켜기·끄기, 각각 알림 방식 고르기」 ──
+   계정마다 따로(localStorage gi_al12_<아이디>, 기기마다). 기본값 = 예전 그대로(증·회차 = 화면 띠+폰 알림, 미배차·증차 = 화면 창).
+   안쪽 화면(al12Src)이 pipeGAlert(새 증·회차 추천 띠)·g15Pop(수배완료 창)을 감싸 이 설정을 따름. 반 잠금·멀티 숨김·알림 확인(계정 기록)은 그대로 안쪽에서 먼저 거름.
+   긴급하차요청(🔔)·앱 설정의 「경보 알림」·폰 앱 백그라운드 경보는 안 건드림. 음성(말소리)은 넣지 않음(마스터 12-06) — 「소리」 = 짧은 삐 소리. */
+const AL12={K:{jc:{t:'증·회차 추천 알림',d:'새 증차·회차 추천이 뜰 때',scr:'화면 띠'},mb:{t:'미배차·증차 알림',d:'수배중이던 미배차·증차 노선에 차가 잡혔을 때 (수배완료)',scr:'화면 창'}},
+  M:[['scr','화면'],['push','폰 알림'],['vib','진동'],['snd','소리']],D:{jc:{on:1,m:['scr','push']},mb:{on:1,m:['scr']}},ac:null};
+function al12Key(){return 'gi_al12_'+(ME&&ME.login||'')}
+function al12Get(){let o=null;try{o=JSON.parse(store.get(al12Key())||'null')}catch(e){}const r={};['jc','mb'].forEach(k=>{const x=o&&o[k],d=AL12.D[k];r[k]={on:x&&'on'in x?!!x.on:!!d.on,m:x&&Array.isArray(x.m)?x.m.filter(v=>AL12.M.some(z=>z[0]===v)):d.m.slice()}});return r}
+function al12Put(c){store.set(al12Key(),JSON.stringify(c))}
+function al12Mul(){return !!ME&&!ME.admin&&(ROLE[ME.role]||'멀티')==='멀티'}
+function al12Ac(){try{const C=AL12.ac||(AL12.ac=new (window.AudioContext||window.webkitAudioContext)());C.state==='suspended'&&C.resume();return C}catch(e){return null}}
+function al12Beep(k){const C=al12Ac();if(!C)return;try{(k==='jc'?[[0,880],[.22,1175]]:[[0,1046],[.2,1046]]).forEach(([t,f])=>{const o=C.createOscillator(),g=C.createGain(),s=C.currentTime+t;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(1e-4,s);g.gain.exponentialRampToValueAtTime(.4,s+.02);g.gain.exponentialRampToValueAtTime(1e-4,s+.18);o.connect(g);g.connect(C.destination);o.start(s);o.stop(s+.2)})}catch(e){}}
+document.addEventListener('pointerdown',()=>{if(AL12.ac&&AL12.ac.state==='suspended')try{AL12.ac.resume()}catch(e){}},true);
+/* 화면 말고 나머지 방식(폰 알림·진동·소리)을 울림. 안쪽에서 부름 */
+function al12Fx(k,title,body,test){const c=al12Get()[k];if(!c||(!c.on&&!test))return;const m=new Set(c.m);
+  if(m.has('push')){if(NV)nv('notify',title,body||'',k==='jc'?9310+Math.floor(Math.random()*40):9360+Math.floor(Math.random()*40));
+    else try{'Notification'in window&&Notification.permission==='granted'&&new Notification(title,{body:body||'',tag:'al12'+k+(body||'')})}catch(e){}}
+  if(m.has('vib')){if(NV)nv('vibrate',k==='jc'?500:700);else try{navigator.vibrate&&navigator.vibrate(k==='jc'?[250,120,250]:[400,150,400])}catch(e){}}
+  if(m.has('snd'))al12Beep(k)}
+window.__giAl12={cfg:k=>al12Get()[k]||{on:true,m:['scr']},fx:al12Fx};
+function al12Ui(){const box=$('al12B');if(!box||!ME)return;$('al12').hidden=false;const c=al12Get(),mul=al12Mul();
+  box.innerHTML=['jc','mb'].map(k=>{const K=AL12.K[k],x=c[k];if(k==='jc'&&mul)return '<div class="alk"><div class="alh"><b>'+K.t+'<small>멀티 등급은 증·회차 추천을 보지 않아 이 알림이 오지 않아요.</small></b></div></div>';
+    const none=x.on&&!x.m.length;
+    return '<div class="alk" data-k="'+k+'"><div class="alh"><b>'+K.t+'<small>'+K.d+'</small></b><button type="button" class="tg '+(x.on?'on':'')+'" data-a="on" aria-pressed="'+(x.on?'true':'false')+'">'+(x.on?'켜짐':'꺼짐')+'</button></div>'+
+     '<div class="alm" role="group" aria-label="'+K.t+' 방식">'+AL12.M.map(z=>'<button type="button" data-m="'+z[0]+'" class="'+(x.m.includes(z[0])?'on':'')+'" aria-pressed="'+(x.m.includes(z[0])?'true':'false')+'"'+(x.on?'':' disabled')+'>'+(z[0]==='scr'?K.scr:z[1])+'</button>').join('')+'</div>'+
+     '<div class="alf"><p class="'+(none?'w':'')+'">'+(!x.on?'꺼져 있어요. 이 알림은 오지 않아요.':none?'방식을 하나 이상 골라야 알림이 와요.':'고른 방식: '+x.m.map(v=>v==='scr'?K.scr:AL12.M.find(z=>z[0]===v)[1]).join(' · '))+'</p>'+(x.on?'<button type="button" data-a="test">시험</button>':'')+'</div></div>'}).join('')+
+   '<p class="ald">여러 개 골라도 돼요. 「🔒 내 반 잠금」을 켜면 잠근 반 알림만 와요. 폰 알림·진동·소리는 Gi 가 켜져 있을 때 울려요. 🔔 긴급하차 알림은 따로라 그대로예요.</p>';
+  box.onclick=e=>{const w=e.target.closest('.alk[data-k]');if(!w)return;const k=w.dataset.k,c=al12Get(),x=c[k];const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.a==='on'){x.on=!x.on;if(x.on&&!x.m.length)x.m=AL12.D[k].m.slice()}
+    else if(b.dataset.m){const v=b.dataset.m,i=x.m.indexOf(v);if(i>=0)x.m.splice(i,1);else{x.m.push(v);x.m.sort((a,b)=>AL12.M.findIndex(z=>z[0]===a)-AL12.M.findIndex(z=>z[0]===b));
+        if(v==='push'){if(NV){if(nv('notiAllowed')===false)nv('askNoti')}else try{'Notification'in window&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}}
+        if(v==='snd')al12Ac()}}
+    else if(b.dataset.a==='test'){al12Ac();const K=AL12.K[k];if(x.m.includes('scr'))toast(K.t+' 시험 — 실제 알림 때 '+K.scr+'가 떠요');else if(!x.m.length)toast('방식을 먼저 골라 주세요');al12Fx(k,'(시험) '+K.t,K.d,true);return}
+    al12Put(c);al12Ui()}}
 // 경보: 관제 자료의 경보 줄이 새로 생기면 알림·음성 (숫자만 바뀐 것은 다시 안 울림)
 /* 12-07 마스터 「주기 확인 말고 새 판이 필요할 때만 Gi 에 보내라」: 새 판을 올릴 때 서버 문서 gi/apk {v,code,all,note} 를 쓴다 → Gi 가 원래 받던 자료 갱신에 실려 오는 그 순간에만 설치 안내(따로 확인 안 함) */
 const AL={seen:null};
 function liveAlerts(){const L=LIVE.db['private/live'],a=L&&L.snap&&Array.isArray(L.snap.alerts)?L.snap.alerts.map(String):[];const key=s=>s.replace(/\d+/g,'#');
   const now=new Set(a.map(key));if(AL.seen===null){AL.seen=now;return}
-  const fresh=a.filter(s=>!AL.seen.has(key(s)));AL.seen=now;if(!fresh.length||!NV)return;
+  const fresh=a.filter(s=>!AL.seen.has(key(s))).filter(s=>{try{const c=al12Get();if(!/증차|회차/.test(s))return true;return c.jc.on&&!al12Mul()}catch(e){return true}});AL.seen=now;if(!fresh.length||!NV)return;
   if(opt.get('noti')){nv('notify','관제 경보',fresh.join(' / '),9100);nv('vibrate',500)}
   /* v3.0 마스터 12-06: 음성 경보 울리지 않음 */}
 
