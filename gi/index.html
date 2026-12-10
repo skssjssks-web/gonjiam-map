@@ -68,7 +68,7 @@ input:focus,select:focus{border-color:var(--blue)}
 #pmB table{width:100%;border-collapse:collapse;font-size:13.5px}#pmB th{font-size:12.5px;font-weight:800;color:var(--sub);padding:4px 2px 8px;text-align:center}#pmB th:first-child{text-align:left}
 #pmB td{padding:5px 2px;border-top:1px solid var(--line);text-align:center}#pmB td:first-child{text-align:left;font-weight:800;color:var(--navy);word-break:keep-all}#pmB td:first-child small{display:block;font-size:11.5px;font-weight:700;color:var(--sub)}
 #pmB .pmt{min-width:54px;height:32px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);font:inherit;font-size:13px;font-weight:800;cursor:pointer}#pmB .pmt.on{background:#3182F6;border-color:#3182F6;color:#fff}#pmB .pmx{font-size:12px;font-weight:700;color:var(--sub)}
-#pmB .pmf{display:flex;align-items:center;gap:8px;margin-top:10px}#pmB .pmf .btn{flex:1}#pmB .pme{font-size:12.5px;font-weight:800;color:var(--red);margin-top:6px}#pmB .pmok{color:#17794A}
+#pmB .pmsel{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--navy);margin:0 0 10px}#pmB .pmsel select{flex:1;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;font-size:14px;font-weight:800;background:var(--card);color:var(--navy)}#pmB .pmn{font-size:12.5px;font-weight:800;color:#1B64DA;margin:8px 0 0}#pmB .pmf{display:flex;align-items:center;gap:8px;margin-top:10px}#pmB .pmf .btn{flex:1}#pmB .pme{font-size:12.5px;font-weight:800;color:var(--red);margin-top:6px}#pmB .pmok{color:#17794A}
 #meAdm .admSw{position:relative;display:flex;align-items:center;gap:12px;height:60px;padding:0 16px 0 6px;margin-bottom:10px;border-radius:16px;background:linear-gradient(90deg,#1B64DA,#3182F6);color:#fff;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;box-shadow:0 4px 14px rgba(49,130,246,.28)}
 #meAdm .admK{flex:none;width:48px;height:48px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(11,27,58,.18);will-change:transform;z-index:1}
 #meAdm .admK svg{width:24px;height:24px;fill:none;stroke:#1B64DA;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -473,7 +473,7 @@ window.__giSeg=function(t){const r=MENU.find(m=>m.k==='rt'),ok=giCan('rt');if(!t
 /*LK1210c 등급별 보기: 기본 = 지금 등급표(마스터 12-09), 마스터가 계정 관리 「등급별 보기 설정」에서 끈 것만 빠짐. 화면만 가림(빈 화면), 메뉴 칸·탭은 그대로*/
 const PERM_IT=[['stat','중계기록','메뉴',['top','jo']],['track','추적','메뉴',['top','jo','multi']],['map','지도','메뉴',['top','jo','multi']],['people','인원','메뉴',['top','jo']],['equip','장비','메뉴',['top','jo']],['notice','공지','메뉴',['top','jo']],['rt','실시간 배차표','관제 안',['top','jo']],['gjstf','배차 기준 · 공정별 인원','중계기록 안',['top']],['trk','운송장 조회','추적 안',['top','jo']],['bc','바코드 생성','추적 안',['top','jo']]];
 function permDoc(){try{const d=LIVE.db['gi/perm'];return d&&typeof d==='object'?d:{}}catch(e){return {}}}
-function giCan(k){if(!ME)return false;if(ME.admin)return true;const it=PERM_IT.find(x=>x[0]===k);if(!it)return true;const r=ME.role||'multi';if(!it[3].includes(r))return false;const m=permDoc()[r];return !(m&&m[k]===false)}
+function giCan(k){if(!ME)return false;if(ME.admin)return true;const it=PERM_IT.find(x=>x[0]===k);if(!it)return true;const r=ME.role||'multi';if(!it[3].includes(r))return false;const m=permDoc()[r];if(m&&m[k]===false)return false;/*LK1210d 사람별*/const ac=permDoc().acc,a=ac&&ME.login!=null&&ac[String(ME.login)];return !(a&&a[k]===false)}
 window.__giCan=giCan;
 function roleOk(x){return !!ME&&(x.k==='live'||(x.k==='input'?ME.admin:giCan(x.k)))}
 function lockView(x){NAVK=x.k==='rt'?'live':x.k;$('vLock').innerHTML='';view('vLock')}
@@ -510,13 +510,19 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',()=>{x0=null;back()});
   sw.addEventListener('click',()=>{if(!mv)open()});sw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})})();
 /*LK1210c 등급별 보기 설정판(계정 관리 안, 마스터만). 켜짐 = 보임, 꺼짐 = 그 등급 화면에서 빈 화면. 기본 등급표에 없는 칸은 「—」(서버가 자료를 안 줌)*/
-const PM={w:null};
-function pmUi(){const B=$('pmB');if(!B||!ME||!ME.admin)return;const d=permDoc(),w=PM.w||(PM.w={top:Object.assign({},d.top||{}),jo:Object.assign({},d.jo||{}),multi:Object.assign({},d.multi||{})});const RS=[['top','상위'],['jo','조반장'],['multi','멀티']];
-  B.innerHTML='<table><thead><tr><th>칸</th>'+RS.map(r=>'<th>'+r[1]+'</th>').join('')+'</tr></thead><tbody>'+PERM_IT.map(it=>'<tr><td>'+esc(it[1])+'<small>'+esc(it[2])+'</small></td>'+RS.map(r=>{if(!it[3].includes(r[0]))return '<td><span class="pmx">—</span></td>';const on=w[r[0]][it[0]]!==false;return '<td><button type="button" class="pmt'+(on?' on':'')+'" data-r="'+r[0]+'" data-k="'+it[0]+'" aria-pressed="'+on+'">'+(on?'보임':'숨김')+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table>'+
-  '<div class="pmf"><button class="btn" type="button" id="pmS">저장 · 모두에게 적용</button><button class="btn ghost" type="button" id="pmR">처음대로</button></div><div class="pme" id="pmE"></div>';
-  B.querySelectorAll('.pmt').forEach(b=>b.onclick=()=>{const r=b.dataset.r,k=b.dataset.k;if(w[r][k]===false)delete w[r][k];else w[r][k]=false;pmUi()});
-  $('pmR').onclick=()=>{PM.w={top:{},jo:{},multi:{}};pmUi();$('pmE').textContent='처음 등급표로 돌렸어요 · 저장을 눌러야 적용돼요'};
-  $('pmS').onclick=async()=>{const e=$('pmE');e.className='pme';e.textContent='저장하는 중…';$('pmS').disabled=true;let j=null;const body={top:w.top,jo:w.jo,multi:w.multi};
+const PM={w:null,sel:'',acc:[]};/*LK1210d 등급별 큰 틀 + 사람(계정)별로 더 숨기기*/
+function pmUi(){const B=$('pmB');if(!B||!ME||!ME.admin)return;const d=permDoc();
+  const w=PM.w||(PM.w={top:Object.assign({},d.top||{}),jo:Object.assign({},d.jo||{}),multi:Object.assign({},d.multi||{}),acc:JSON.parse(JSON.stringify(d.acc&&typeof d.acc==='object'?d.acc:{}))});
+  const RS=[['top','상위'],['jo','조반장'],['multi','멀티']],RN={top:'상위관리자',jo:'조반장',multi:'멀티'};const A=PM.acc.find(a=>String(a.login)===PM.sel);if(!A)PM.sel='';
+  const nAcc=Object.keys(w.acc).filter(l=>Object.keys(w.acc[l]||{}).length).length;
+  let h='<label class="pmsel">누구<select id="pmP"><option value="">등급별 (큰 틀)</option>'+PM.acc.map(a=>{const n=Object.keys(w.acc[String(a.login)]||{}).length;return '<option value="'+esc(a.login)+'"'+(String(a.login)===PM.sel?' selected':'')+'>'+esc(a.name)+' · '+esc(RN[a.role]||'멀티')+(n?' · 숨김 '+n:'')+'</option>'}).join('')+'</select></label>';
+  if(!A){h+='<table><thead><tr><th>칸</th>'+RS.map(r=>'<th>'+r[1]+'</th>').join('')+'</tr></thead><tbody>'+PERM_IT.map(it=>'<tr><td>'+esc(it[1])+'<small>'+esc(it[2])+'</small></td>'+RS.map(r=>{if(!it[3].includes(r[0]))return '<td><span class="pmx">—</span></td>';const on=w[r[0]][it[0]]!==false;return '<td><button type="button" class="pmt'+(on?' on':'')+'" data-r="'+r[0]+'" data-k="'+it[0]+'" aria-pressed="'+on+'">'+(on?'보임':'숨김')+'</button></td>'}).join('')+'</tr>').join('')+'</tbody></table>'+(nAcc?'<p class="pmn">사람별로 따로 숨긴 계정 '+nAcc+'명 · 위 「누구」에서 골라 보기</p>':'')}
+  else{const r=A.role||'multi',m=w.acc[String(A.login)]||{};h+='<table><thead><tr><th>칸</th><th>'+esc(A.name)+'</th></tr></thead><tbody>'+PERM_IT.map(it=>{let c;if(!it[3].includes(r))c='<span class="pmx">— 등급에 없음</span>';else if(w[r][it[0]]===false)c='<span class="pmx">등급에서 숨김</span>';else{const on=m[it[0]]!==false;c='<button type="button" class="pmt'+(on?' on':'')+'" data-a="'+esc(A.login)+'" data-k="'+it[0]+'" aria-pressed="'+on+'">'+(on?'보임':'숨김')+'</button>'}return '<tr><td>'+esc(it[1])+'<small>'+esc(it[2])+'</small></td><td>'+c+'</td></tr>'}).join('')+'</tbody></table>'}
+  B.innerHTML=h+'<div class="pmf"><button class="btn" type="button" id="pmS">저장 · 모두에게 적용</button><button class="btn ghost" type="button" id="pmR">'+(A?'이 사람 처음대로':'처음대로')+'</button></div><div class="pme" id="pmE"></div>';
+  $('pmP').onchange=e=>{PM.sel=e.target.value;pmUi()};
+  B.querySelectorAll('.pmt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let o;if(b.dataset.a!=null){const l=b.dataset.a;o=w.acc[l]||(w.acc[l]={})}else o=w[b.dataset.r];if(o[k]===false)delete o[k];else o[k]=false;if(b.dataset.a!=null&&!Object.keys(o).length)delete w.acc[b.dataset.a];pmUi()});
+  $('pmR').onclick=()=>{if(A)delete w.acc[String(A.login)];else{const ac=w.acc;PM.w={top:{},jo:{},multi:{},acc:ac}}pmUi();$('pmE').textContent='처음대로 돌렸어요 · 저장을 눌러야 적용돼요'};
+  $('pmS').onclick=async()=>{const e=$('pmE');e.className='pme';e.textContent='저장하는 중…';$('pmS').disabled=true;let j=null;const W=PM.w,ac={};Object.keys(W.acc).forEach(l=>{if(Object.keys(W.acc[l]||{}).length)ac[l]=W.acc[l]});const body={top:W.top,jo:W.jo,multi:W.multi,acc:ac};
     try{j=await rpc('rv_gi_perm_set',{p_token:TOK,p_body:body})}catch(x){}$('pmS').disabled=false;
     if(j&&j.ok){LIVE.db['gi/perm']=Object.assign({},body,{at:Date.now()});e.className='pme pmok';e.textContent='✅ 저장했어요 · 다른 폰은 1분 안에 바뀝니다'}
     else e.textContent=j&&j.err==='role'?'마스터 계정만 바꿀 수 있어요':'🔴 저장이 안 됐어요 · 서버 준비(Run) 전이면 안 됩니다'}}
@@ -1493,7 +1499,7 @@ async function loadErr(){const L=$('eL');let j=null;try{j=await rpc('rv_gi_err_l
   L.innerHTML=j.list.length?j.list.slice(0,20).map(x=>'<div style="padding:7px 0;border-bottom:1px solid var(--line)"><span style="color:var(--sub)">'+esc(when(x.at))+' · '+esc(x.ver)+'</span><br>'+esc(x.msg)+'</div>').join(''):'<p>아직 들어온 오류가 없습니다.</p>'}
 async function loadAcc(){const L=$('aL');let j=null;try{j=await rpc('rv_admin_list',{p_token:TOK})}catch(e){}
   if(!j||!j.ok){L.innerHTML='<p>'+esc(j?'관리자만 볼 수 있습니다':ERR.net)+'</p>';return}
-  $('aC').textContent=j.accounts.length+'명';
+  $('aC').textContent=j.accounts.length+'명';try{PM.acc=j.accounts.filter(a=>!a.admin).map(a=>({login:a.login,name:a.name,role:a.role}));pmUi()}catch(e){}
   L.innerHTML=j.accounts.map(a=>{const st=a.admin?'<span class="chip k">마스터</span>':'<span class="chip">'+esc(ROLE[a.role]||'멀티')+'</span>';
     const s2=a.status==='blocked'?'<span class="chip r">막힘</span>':a.admin_locked||a.locked?'<span class="chip r">잠김</span>':a.setup?'<span class="chip r">PIN 안 정함</span>':'<span class="chip g">사용 중</span>';
     return `<div class="acc" data-id="${esc(a.id)}" data-l="${esc(a.login)}"><div class="nm">${esc(a.name)} ${st}${s2}</div>
