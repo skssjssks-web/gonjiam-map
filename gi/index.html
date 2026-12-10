@@ -341,6 +341,11 @@ setInterval(function(){try{if(pend&&!act()&&mine()){var c=pend;pend=null;window.
 })();
 /* 조건 칸 머리 오른쪽 글: 보냄·PC 반영 상태 */
 setInterval(function(){try{if(!on())return;var t=P.__giPlanSt?P.__giPlanSt():"";document.querySelectorAll(".cond-card .ch").forEach(function(h){h.getAttribute("data-gip")!==t&&h.setAttribute("data-gip",t)})}catch(e){}},1000);
+/* AW1210(마스터 12-10 「앞으로 똑같은 문제 없게」): 조건 자동값(입고·공차·무분류·PLT)이 비어 있으면 이유를 조건 칸 머리 아래에 보여 줌 */
+setInterval(function(){try{if(!on())return;var db=P.__GI_DB||{},c=db["cur/plan"],d=null,t="";try{d=c&&(typeof c.d==="string"?JSON.parse(c.d):c.d)}catch(e){}
+if(d&&(d.z===true||!(+d.N>0))){var la=+((db["mon/hb_lois"]||{}).at)||0,ea=+((db["mon/app_hb"]||{}).at)||0,m=Math.max(la,ea),hm=function(x){var k=new Date(x+9*3600e3);return String(k.getUTCHours()).padStart(2,"0")+":"+String(k.getUTCMinutes()).padStart(2,"0")};
+t=!m?"⏳ 자동값 기다리는 중 · 입고·공차·무분류·PLT는 PC 모니터링이 로이스를 읽으면 저절로 채워져요":Date.now()-m>5*60e3?"⏳ 자동값 기다리는 중 · PC 모니터링이 꺼져 있어요(마지막 "+hm(m)+") · PC를 켜면 몇 분 안에 입고·공차·무분류·PLT가 채워져요":"⏳ 자동값 기다리는 중 · PC 모니터링 켜짐 · 로이스에 오늘 입고가 잡히면 바로 채워져요"}
+document.querySelectorAll(".cond-card .ch").forEach(function(h){if(!h.querySelector("#plreset"))return;var g=h.parentNode.querySelector(":scope>.gaw");if(!t){g&&g.remove();return}if(!g){g=document.createElement("div");g.className="gaw";g.style.cssText="margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:#FFF4E5;color:#A84808;font-weight:700;font-size:13px;line-height:1.4";h.after(g)}g.textContent!==t&&(g.textContent=t)})}catch(e){}},1500);
 })();
 </script>
 <script type="text/plain" id="tabSrchSrc">
