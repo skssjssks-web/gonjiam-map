@@ -970,9 +970,12 @@ async function engFlush(){if(ENG.busy){clearTimeout(ENG.tm);ENG.tm=setTimeout(en
       else{ENG.n+=j.n||0;ENG.bad+=j.bad||0;ENG.okAt=Date.now();ENG.err='';for(const pp in pfp){if(pfp[pp])ENG.fp[pp]={f:pfp[pp],t:Date.now()};else delete ENG.fp[pp]}}if(!j||!j.ok)for(const pp in pfp)delete ENG.fp[pp];part={};sz=0;pfp={}};
     for(const pp of ks){const o=ENG.q[pp];delete ENG.q[pp];const f=engFp(o),pf=ENG.fp[pp];if(f&&pf&&pf.f===f&&Date.now()-pf.t<15e4){ENG.fpSkip=(ENG.fpSkip||0)+1;continue}const l=o==null?4:JSON.stringify(o).length;if(sz+l>4500000)await send();part[engKey(pp)]=o;pfp[pp]=f;if(!ENG.live&&engSw(pp)){part['eng/'+pp]=o;sz+=l}sz+=l}
     await send()}finally{ENG.busy=false;ENG.at=Date.now();engBar()}}
-function engBar(){let b=$('engBar');if(!ENG.on){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='engBar';b.style.cssText='position:fixed;left:8px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:2147483000;background:#0B1F4D;color:#fff;font:800 12px/1.3 sans-serif;padding:5px 9px;border-radius:9px;pointer-events:none;opacity:.88';document.body.appendChild(b)}
-  const f=(()=>{try{return typeof window.CJX_FEED==='function'}catch(e){return false}})();
-  b.textContent=(ENG.live?'Gi 엔진 실전':'Gi 엔진 연습')+' · 모니터링 '+(f?'연결':'없음')+' · 저장 '+ENG.n+(ENG.err?' · 🔴 '+ENG.err:'')}
+/* BAR1211 마스터 「모니터링 탭 하단 칩이 겹쳐 이동도 안 됨」: 엔진 상태 칩을 아래에 늘 띄우지 않음(모니터링 칩·하단 메뉴와 겹침). 상태는 window.__giEngSt 로만 두고, 저장 오류일 때만 왼쪽 위 작은 빨간 칩 */
+function engBar(){let b=$('engBar');const f=(()=>{try{return typeof window.CJX_FEED==='function'}catch(e){return false}})();
+  window.__giEngSt=ENG.on?(ENG.live?'Gi 엔진 실전':'Gi 엔진 연습')+' · 모니터링 '+(f?'연결':'없음')+' · 저장 '+ENG.n+(ENG.err?' · 🔴 '+ENG.err:''):'';
+  if(!ENG.on||!ENG.err){b&&b.remove();return}
+  if(!b){b=document.createElement('div');b.id='engBar';b.style.cssText='position:fixed;left:4px;top:4px;z-index:2147483000;background:#D32F2F;color:#fff;font:800 11px/1.2 sans-serif;padding:3px 7px;border-radius:8px;pointer-events:none;opacity:.92';document.body.appendChild(b)}
+  b.textContent='🔴 엔진 저장 오류 '+ENG.err}
 setInterval(()=>{ENG.on&&engBar()},15000);
 // 스크립트 → 안쪽 화면: 이 창으로 온 cjx- 글은 안쪽으로 넘김(안쪽이 보낸 건 다시 안 넘김)
 window.addEventListener('message',e=>{try{const m=e.data;if(!ENG.on||!m||typeof m.cjx!=='string'||m.cjx.indexOf('cjx-')!==0)return;const w=$('liveF')&&$('liveF').contentWindow;if(!w||e.source===w)return;w.postMessage(m,'*')}catch(x){}});
