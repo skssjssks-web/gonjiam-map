@@ -705,7 +705,7 @@ window.__giPlan=async function(o){if(!window.__GIWP||!ME||!(ME.admin||(ME.role==
   if(o.k==='reset'){const cd=plnClockDay();if(!o.day||o.day!==cd){toast('🔴 조건 초기화 안 보냄 · 이 화면 작업일('+(o.day||'?')+')이 오늘 작업일('+cd+')과 달라요 · 화면을 새로고침해 주세요',7000);throw new Error('stale reset')}}
   const dead=!window.__GIPP&&monDead();
   if(dead)outAdd('plan',o,o.k==='reset'?'plan|reset':'plan|'+Object.keys(o.set).sort().join(','));
-  else{let j=await plnSend(o,false);if(j&&j.err==='master'){const yes=await plnWarn(j,o);if(!yes){plnBack();toast('바꾸지 않았어요 · 원래 조건 그대로');throw new Error('cancel')}j=await plnSend(o,true)}if(!j||!j.ok){PLN.bad=inErr(j);toast(inErr(j));throw new Error('send')}if(j.warned)toast('바꿨어요 · 모두에게 적용 · 마스터에게 알림이 갔어요')}
+  else{let j=await plnSend(o,false);if(j&&j.err==='master'){const yes=await plnWarn(j,o);if(!yes){plnBack();toast('바꾸지 않았어요 · 원래 조건 그대로');throw new Error('cancel')}j=await plnSend(o,true)}if(!j||!j.ok){PLN.bad=inErr(j);toast(inErr(j));throw new Error('send')}if(j.warned)toast('바꿨어요 · 모두에게 적용 · 마스터에게 알림이 갔어요');PLN.dir=!!j.direct/*PD1210*/}
   if(o.k==='reset'){let d={};try{d=JSON.parse(o.d)}catch(e){}PLN.rst=d;PLN.set={}}else PLN.set=Object.assign(PLN.set||{},o.set);
   PLN.at=Date.now()+(dead?12*3600e3:0);PLN.sent=Date.now();PLN.ok=0;PLN.bad='';planOver(LIVE.db['cur/plan'])};
 /* EDIT1210 마스터 12-10 「상위관리자는 다 변경되게, 내가 설정해 놓은 건 다른 사람이 바꾸려 하면 마스터 설정값 수정 경고 → 확인 누르고도 바꾸면 바꾸고 모두에게 적용, 나에게 누가 뭘 수정했는지 알림」
@@ -738,14 +738,15 @@ function plnAlarm(){try{if(!ME||!ME.admin||PWN.open||document.hidden)return;cons
   PWN.open=1;plnBox('<h3>🔔 마스터 설정값이 바뀌었어요</h3><ul class="gpwl">'+rows+'</ul><p class="gpwn">바뀐 값은 이미 모두에게 적용됐어요.</p>',[{t:'확인',c:'pri'}]).then(()=>{PWN.open=0;const m=Math.max.apply(null,nw.map(x=>+x.at));PWN.seen=m;try{localStorage.setItem(K,String(m))}catch(e){}})}catch(e){}}
 setInterval(plnAlarm,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(plnAlarm,800)});
 function giLiveRe(w,ch){try{if(!w||!ch||!ch.length)return;if(ch.includes('private/hbord')&&w.__giOrdRe)w.__giOrdRe();if(ch.includes('private/g15x')&&w.__giG15Re)w.__giG15Re();if(ch.includes('private/vmemo')&&w.__giVmRe)w.__giVmRe()}catch(e){}}/*EDIT1210b*/
-function plnSame(d){const S2=Object.assign({},PLN.rst?pick(PLN.rst):{},PLN.set||{});return Object.keys(S2).every(k=>JSON.stringify(S2[k]===null?undefined:S2[k])===JSON.stringify(d[k]))}
+/* PD1210 서버(jsonb)가 칸 순서를 바꿔 돌려줘도 같은 값이면 같음 */const plnCj=v=>v===null||v===undefined?undefined:Array.isArray(v)?'['+v.map(x=>plnCj(x)===undefined?'null':plnCj(x)).join(',')+']':typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+(plnCj(v[k])===undefined?'null':plnCj(v[k]))).join(',')+'}':JSON.stringify(v);
+function plnSame(d){const S2=Object.assign({},PLN.rst?pick(PLN.rst):{},PLN.set||{});return Object.keys(S2).every(k=>plnCj(S2[k])===plnCj(d[k]))}
 function pick(o){const r={};PLN_KS.forEach(k=>{r[k]=k in o?o[k]:null});return r}
 function planOver(b){if(!(PLN.set||PLN.rst)||!b||typeof b.d!=='string')return;let d;try{d=JSON.parse(b.d)}catch(e){return}
   if(plnSame(d)){PLN.ok=Date.now();PLN.set=null;PLN.rst=null;return}
-  if(Date.now()-PLN.at>180000){PLN.set=null;PLN.rst=null;PLN.bad='PC 반영 안 됨';toast('🔴 조건 입력이 3분 안에 PC 관제앱에 안 들어갔습니다 · 모니터링 PC를 확인해 주세요');return}
+  if(Date.now()-PLN.at>180000){PLN.set=null;PLN.rst=null;PLN.bad=PLN.dir?'반영 안 됨':'PC 반영 안 됨';toast(PLN.dir?'🔴 조건 입력이 3분 안에 서버 조건에 안 보입니다 · 인터넷을 확인하고 다시 눌러 주세요':'🔴 조건 입력이 3분 안에 PC 관제앱에 안 들어갔습니다 · 모니터링 PC를 확인해 주세요');return}
   if(PLN.rst){const c=d.cur;d=JSON.parse(JSON.stringify(PLN.rst));if(c!==undefined)d.cur=c}for(const k in PLN.set||{}){if(PLN.set[k]===null&&k==='dcSel')delete d[k];else d[k]=PLN.set[k]}b.d=JSON.stringify(d)}
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-window.__giPlanSt=function(){if(PLN.bad)return '🔴 '+PLN.bad;if(PLN.set||PLN.rst)return PLN.at>Date.now()+60000?'PC 꺼짐 · 폰에 보관':'PC로 보내는 중';if(PLN.ok)return 'PC 반영 ✓ '+hm(PLN.ok);return '바꾸면 모두에게 적용돼요'};
+window.__giPlanSt=function(){if(PLN.bad)return '🔴 '+PLN.bad;if(PLN.set||PLN.rst)return PLN.at>Date.now()+60000?'PC 꺼짐 · 폰에 보관':PLN.dir?'저장 중':'PC로 보내는 중';if(PLN.ok)return (PLN.dir?'모두에게 반영 ✓ ':'PC 반영 ✓ ')+hm(PLN.ok);return '바꾸면 모두에게 적용돼요'};
 function ordOver(b){if(!b||!b.m)return;for(const k of Object.keys(ORD.pend)){const q=ORD.pend[k];if(Date.now()-q.at>90000||q.d!==b.opDay||JSON.stringify(b.m[k])===JSON.stringify(q.l))delete ORD.pend[k];else b.m[k]=q.l}}
 window.__giOrd=async function(o){if(!o||!o.m||!window.__GIW)return;const dead=!window.__GILV&&monDead();const cur=LIVE.db['private/hbord'],old=cur&&cur.opDay===o.opDay?cur.m||{}:{};
   const ch=Object.keys(o.m).filter(k=>JSON.stringify(o.m[k])!==JSON.stringify(old[k]));if(!ch.length)return;LIVE.db['private/hbord']=o;
