@@ -477,8 +477,8 @@ window.__giSeg=function(t){const r=MENU.find(m=>m.k==='rt'),ok=giCan('rt');if(!t
 
 /*GK1210 마스터 12-10 23:27 「조건입력을 하단 관제탭에 넣어 관제탭을 누르면 메뉴가 보이게 · 통계와 클레임도 관제탭으로 · 클레임 = 지표관리」
   위 「관제판 | 조건입력」 단추(giSegSrc)는 안 넣음. 통계·지표관리 = 안쪽 중계기록 화면의 rec·clm 칸(안쪽 GK1210 이 중계기록 머리를 숨김). 권한: 조건입력 = rt, 통계·지표관리 = stat(예전과 같음) */
-const GKM=[['live','관제판','하차·상차 실시간 현황','M2 12s3.6-7 10-7s10 7 10 7s-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z'],['plan','조건입력','입고·무분류·가동 조건','M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5'],['rec','통계','날짜별 콘솔누락·스캔율·오도착','M4 20V10M10 20V4M16 20v-7M22 20H2'],['clm','지표관리','주간·월간 지표 · 브리핑','M3 17l5-5l4 4l8-8M15 8h5v5']];
-function gkCur(){try{if($('vLive').hidden||NAVK!=='live')return '';if(LIVE.tab==='plan')return 'plan';if(LIVE.tab==='log'){const R=$('liveF').contentWindow.document.documentElement;return R.classList.contains('gk-clm')?'clm':R.classList.contains('gk-rec')?'rec':(LIVE.sub==='clm'?'clm':'rec')}return LIVE.tab==='live'?'live':''}catch(e){return ''}}
+const GKM=[['live','관제판','하차·상차 실시간 현황','M2 12s3.6-7 10-7s10 7 10 7s-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z'],['disp','실시간 배차표','고른 반 배차표만 크게','M3 4h18v16H3zM3 9h18M8 13h8M8 16.5h5'],['plan','조건입력','입고·무분류·가동 조건','M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h5'],['rec','통계','날짜별 콘솔누락·스캔율·오도착','M4 20V10M10 20V4M16 20v-7M22 20H2'],['clm','지표관리','주간·월간 지표 · 브리핑','M3 17l5-5l4 4l8-8M15 8h5v5']];
+function gkCur(){try{if($('vLive').hidden||NAVK!=='live')return '';if(LIVE.tab==='plan')return 'plan';if(LIVE.tab==='log'){const R=$('liveF').contentWindow.document.documentElement;return R.classList.contains('gk-clm')?'clm':R.classList.contains('gk-rec')?'rec':(LIVE.sub==='clm'?'clm':'rec')}if(LIVE.tab==='live'){/*DSP1211*/try{if($('liveF').contentWindow.document.documentElement.classList.contains('gi-dsp'))return 'disp'}catch(e){}return 'live'}return ''}catch(e){return ''}}
 function gkMenuClose(){const m=$('gkMenu');if(m){m.classList.remove('on');setTimeout(()=>{if(!m.classList.contains('on'))m.hidden=true},160)}const g=$('gkMbg');if(g)g.hidden=true}
 function gkMenu(b){let m=$('gkMenu');if(m&&!m.hidden&&m.classList.contains('on')){gkMenuClose();return}
   if(!m){m=document.createElement('div');m.id='gkMenu';m.setAttribute('role','menu');m.hidden=true;document.body.appendChild(m);const g=document.createElement('div');g.id='gkMbg';g.hidden=true;g.onclick=gkMenuClose;document.body.appendChild(g);
@@ -488,7 +488,7 @@ function gkMenu(b){let m=$('gkMenu');if(m&&!m.hidden&&m.classList.contains('on')
   $('gkMbg').hidden=false;m.hidden=false;requestAnimationFrame(()=>m.classList.add('on'));}
 function gkGo(k){gkMenuClose();giSubClose();const cur=gkCur(),top=()=>{try{$('liveF').contentWindow.scrollTo({top:0,behavior:'smooth'})}catch(e){}};
   if(k===cur){top();return}
-  if(k==='live'){navGo(MENU.find(m=>m.k==='live'));return}
+  if(k==='live'||k==='disp'){/*DSP1211 마스터 12-11 「관제에 실시간 배차표만 보는 고정 단추」: 관제판 = 배차표만 끔, 실시간 배차표 = 켬(안쪽 __giDsp)*/const on=k==='disp';navGo(MENU.find(m=>m.k==='live'));let n=0;const f=()=>{try{const w=$('liveF').contentWindow;if(w&&typeof w.__giDsp==='function'&&LIVE.tab==='live'){w.__giDsp(on);return}}catch(e){}if(++n<40)setTimeout(f,250)};f();return}
   if(k==='plan'){const r=MENU.find(m=>m.k==='rt');if(!giCan('rt')){lockView(r);return}navGo(Object.assign({},r,{k:'live'}));return}
   if(!giCan('stat')){NAVK='live';$('vLock').innerHTML='';view('vLock');return}
   navGo({k:'live',v:'vLive',tab:'log',sub:k,roles:[]})}
@@ -1486,6 +1486,7 @@ setInterval(v37Wg,15000);
 window.__giNav=v=>{if(!TOK)return;if(v==='map'){const x=MENU.find(m=>m.k==='map');if(x)navGo(x)}else if(v==='me'){NAVK='me';view('vMe')}else if(v==='bar')barTool();else if(v==='search')giSearch();else{if($('vLive').hidden){const x=MENU.find(m=>m.k==='live');if(x)navGo(x)}}};
 /* Gi 칩 */
 window.__giChipShow=()=>!!(NV&&typeof NV.chip==='function'&&TOK);
+window.__giChipGo=()=>{/*DSP1211*/if(!window.__giChipShow())return false;let c=null;try{c=JSON.parse(nv('getChip'))}catch(e){}if(c&&!c.overlay)return window.__giChip();nv('chip',true);return true};
 window.__giChip=()=>{if(!window.__giChipShow())return false;let c=null;try{c=JSON.parse(nv('getChip'))}catch(e){}
   if(c&&!c.overlay){giSheet('Gi 칩으로 바꾸기',['Gi 를 작은 칩으로 만들어 다른 앱 위에 늘 띄웁니다. 칩을 누르면 바로 Gi 로 돌아옵니다.','처음 한 번만 「다른 앱 위에 표시」를 허용해 주세요. 허용한 뒤 칩 단추를 다시 누르면 됩니다.','칩은 끌어서 옮기고, 꾹 누르면 꺼집니다.'],[{t:'허용하러 가기',pri:1,f:()=>nv('chip',true)}]);return true}
   if(c&&c.on){giSheet('Gi 칩',['지금 Gi 칩이 켜져 있어요.','칩 끄기 = 다른 앱 위 칩이 사라집니다. 칩에 붙은 ✕, 꾹 누르기, 아래 「✕ 끄기」로 끌기, 알림의 「Gi 칩 끄기」로도 끌 수 있어요.'],[{t:'칩 끄기',pri:1,f:()=>nv('chip',false)},{t:'칩으로 보내기',f:()=>nv('chip',true)}]);return true}
