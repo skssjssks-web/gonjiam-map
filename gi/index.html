@@ -154,7 +154,8 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
 
 <div class="gate" id="gate">
   <img src="logo-o.png" alt="Gi"><h1>Gi</h1><p class="tag">곤지암 상차 관제</p>
-  <form id="gf" autocomplete="on">
+  <p class="tag" id="gw" style="margin:8px 0 0;font-size:15px;color:var(--navy)">확인하는 중입니다…</p>
+  <form id="gf" autocomplete="on" hidden>
     <label>사번<input id="gid" inputmode="text" autocomplete="username" autocapitalize="off" maxlength="32" required></label>
     <label>PIN (숫자 4자리 이상)<input id="gpw" type="password" inputmode="numeric" autocomplete="current-password" maxlength="32"></label>
     <button class="btn" id="gbtn">로그인</button>
@@ -524,9 +525,11 @@ const PERM_W={j:''};setInterval(()=>{try{if(!ME||ME.admin)return;const j=JSON.st
 function navGo(x){if(!roleOk(x)){lockView(x);return}NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab){liveTab.mv=0;liveTab()}}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
-async function rpc(n,a){const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a)});if(!r.ok)throw new Error('net');return r.json()}
+/*KEEP1211 서버가 답 없이 매달리면(12-11 06:05 2분씩 매달림) 끝없이 기다리지 않게 시간 한도. 기본 45초, 로그인·세션 확인은 짧게*/
+async function rpc(n,a,ms){const c=typeof AbortController==='function'?new AbortController():null,t=c?setTimeout(()=>{try{c.abort()}catch(e){}},ms||45000):0;try{const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a),signal:c?c.signal:undefined});if(!r.ok)throw new Error('net');return await r.json()}finally{clearTimeout(t)}}
 function errMsg(j){if(!j)return ERR.net;if(j.err==='locked')return `여러 번 틀려 ${j.min||10}분 동안 잠겼습니다`;if(j.err==='bad'&&j.left!=null)return `사번 또는 PIN이 달라요 · ${j.left}번 더 틀리면 10분 잠깁니다`;return ERR[j.err]||'안 됐습니다. 다시 해 주세요'}
-function showGate(msg,mode){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
+function showWait(msg){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=true;$('sf').hidden=true;$('gw').hidden=false;$('gw').textContent=msg||'확인하는 중입니다…';$('ge').textContent=''}
+function showGate(msg,mode){$('gw').hidden=true;document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
 function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   meText();const nb=$('nav');nb.innerHTML='';
@@ -584,15 +587,33 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
 let mpT0=0,mpTm=0;function mpHide(){const d=$('mpLd');if(!d||!mpT0)return;const w=Math.max(0,1400-(Date.now()-mpT0));mpT0=0;clearTimeout(mpTm);setTimeout(()=>{d.classList.add('off');setTimeout(()=>{if(!mpT0)d.classList.add('gone')},400)},w)}
 function mapOpen(){const d=$('mpLd'),f=$('mapF');if(d){d.classList.remove('gone','off')}mpT0=Date.now();clearTimeout(mpTm);mpTm=setTimeout(mpHide,12000);f.onload=mpHide;f.src='../'}
 function view(v){['vHome','vLive','vMap','vAdm','vMe','vBus','vIn','vLock'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr();PM.w=null;pmUi()}window.scrollTo(0,0)}
-async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
-  if(!j){let m=null;try{m=JSON.parse(store.get('gi_me')||'null')}catch(e){}if(m&&m.tok===tok&&m.me){TOK=tok;start(m.me);return}showGate(ERR.net);return}
-  if(!j.ok){offForget();store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
-  TOK=tok;store.set('gj_rv_tok',tok);nv('setToken',tok);store.set('gi_me',JSON.stringify({tok,me:{ok:true,name:j.name,login:j.login,admin:!!j.admin,role:j.role}}));start(j)}
-async function afterAuth(j){if(j&&j.ok&&j.token){await openWith(j.token);return}
+/*KEEP1211 마스터 12-11 「한 번 로그인한 기기는 장기 미사용 말고는 로그인 안 뜨게」.
+  ① 기기에 남은 토큰+내 정보가 있으면 서버 답을 기다리지 않고 바로 연다(새로고침·새 판·탭 다시 열림·엔진 탭 자동 재시작 모두). 확인은 뒤에서.
+  ② 서버가 「이 토큰은 끝났다」(없음·기간 지남·오래 안 씀·막힘)고 분명히 답했을 때만 로그인 화면. 서버가 느리거나 죽은 것은 로그인 화면으로 안 보냄.
+  ③ PIN 은 기기에 저장 안 함(서버가 준 기기 토큰만, 서버에는 토큰 지문만).*/
+const SESS_END=['none','expired','idle','blocked','admin_locked'];
+function meCache(tok){try{const m=JSON.parse(store.get('gi_me')||'null');return m&&m.tok===tok&&m.me&&m.me.login?m.me:null}catch(e){return null}}
+function meSave(tok,j){const me={ok:true,name:j.name,login:j.login,admin:!!j.admin,role:j.role};store.set('gi_me',JSON.stringify({tok,me}));return me}
+function sessDrop(why){offForget();store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;try{liveClose()}catch(e){}showGate(why==='none'?'':why==='idle'?'오래 쓰지 않아 다시 로그인이 필요합니다':why==='blocked'||why==='admin_locked'?(ERR[why]||ERR.login):'다시 로그인해 주세요')}
+function sessOpen(tok,j){TOK=tok;store.set('gj_rv_tok',tok);nv('setToken',tok);start(j)}
+const SV={n:0,tm:0};
+async function sessVerify(tok){clearTimeout(SV.tm);if(TOK!==tok)return;let j=null;try{j=await rpc('rv_session',{p_token:tok},15000)}catch(e){}if(TOK!==tok)return;
+  if(j&&j.ok){SV.n=0;const b=ME||{},ch=(!!j.admin)!==(!!b.admin)||j.role!==b.role||j.name!==b.name||j.login!==b.login;meSave(tok,j);
+    if(ch){let once='';try{once=sessionStorage.getItem('gi_me_re')||''}catch(e){}if(!once){try{sessionStorage.setItem('gi_me_re','1')}catch(e){}location.reload()}}
+    else{try{sessionStorage.removeItem('gi_me_re')}catch(e){}}return}
+  if(j&&j.ok===false&&SESS_END.includes(j.err)){sessDrop(j.err);return}
+  SV.tm=setTimeout(()=>sessVerify(tok),Math.min(60000,5000*(++SV.n)))}
+async function openWith(tok){const c=meCache(tok);if(c){sessOpen(tok,c);sessVerify(tok);return}
+  showWait('확인하는 중입니다…');
+  for(let i=0;;i++){let j=null;try{j=await rpc('rv_session',{p_token:tok},12000)}catch(e){}
+    if(j&&j.ok){sessOpen(tok,meSave(tok,j));return}
+    if(j&&j.ok===false&&SESS_END.includes(j.err)){sessDrop(j.err);return}
+    showWait('서버 연결을 기다리는 중입니다 · 로그인은 그대로이고 자동으로 다시 엽니다');await new Promise(r=>setTimeout(r,Math.min(30000,3000*(i+1))))}}
+async function afterAuth(j){if(j&&j.ok&&j.token){if(j.login){sessOpen(j.token,meSave(j.token,j))}else await openWith(j.token);return}
   if(j&&j.need_setup){$('sid').value=$('gid').value.trim();showGate('','setup');$('sck').focus();return}
   $('ge').textContent=errMsg(j)}
 $('gf').addEventListener('submit',async e=>{e.preventDefault();const id=$('gid').value.trim(),pw=$('gpw').value;if(!id){$('gid').focus();return}
-  $('gbtn').disabled=true;$('ge').textContent='확인 중…';let j=null;try{j=await rpc('rv_login',{p_id:id,p_pw:pw,p_device:dev()})}catch(e){}
+  $('gbtn').disabled=true;$('ge').textContent='확인 중…';let j=null;try{j=await rpc('rv_login',{p_id:id,p_pw:pw,p_device:dev()},20000)}catch(e){}
   $('gbtn').disabled=false;if(j&&j.need_setup)$('ge').textContent='';await afterAuth(j)});
 $('sf').addEventListener('submit',async e=>{e.preventDefault();const a=$('sp1').value,b=$('sp2').value,c=$('sck').value.trim();
   if(!c){$('ge').textContent='확인번호 6자리를 넣어 주세요';return}
@@ -1346,7 +1367,7 @@ async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관
     let fast=false;if(cAt&&LIVE.key&&LIVE.db['private/live']){try{fast=await liveApp(true)}catch(e){fast=false}}
     if(fast){LIVE.ok=true;$('lvMsg').hidden=true;themeApply();liveTab()}
     let s=await pS;if(!s.ok&&s.err==='net'&&(fast||await offLoad())){if(fast){OFF.on=true;OFF.at=cAt}s={ok:true,ch:[]}}
-    if(!s.ok){if(fast)liveClose();if(s.err==='login'){store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요');return}throw new Error('net')}
+    if(!s.ok){if(fast)liveClose();if(s.err==='login')sessVerify(TOK);throw new Error('net')}
     if(!LIVE.db['private/live']){if(fast)liveClose();throw new Error('nodata')}if(!LIVE.key){if(fast)liveClose();throw new Error('key')}
     if(fast){try{const w=$('liveF').contentWindow;if(s.ch.length&&w&&typeof w.__giPush==='function'){w.__giPush(s.ch);giLiveRe(w,s.ch)}}catch(e){}
       if(OFF.on)offBar();else{await pP;try{const w=$('liveF').contentWindow;if(w&&typeof w.__giPush==='function')w.__giPush(['private/live','private/hbord'])}catch(e){}LIVE.hAt=Date.now()}}
@@ -1368,7 +1389,7 @@ async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.vi
       if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
       /* 12-07 마스터: 보는 중엔 새 판으로 바꿔 끼우지 않음(2분마다 → 없앰). 앱을 30초 넘게 내려 뒀다 돌아올 때만 새 판 확인 */
       else if(!lost&&(LIVE.resume||(document.visibilityState==='visible'&&Date.now()-(LIVE.useAt||Date.now())>3600000))&&!frameBusy()&&!frameTouch()){LIVE.resume=false;LIVE.useAt=Date.now();NEWV.on=false;NEWV.ask='';giNewDot();try{if(await liveApp())liveTab()}catch(e){}}}
-    else if(s.err==='login'){liveClose();store.del('gj_rv_tok');TOK='';showGate('다시 로그인해 주세요')}
+    else if(s.err==='login'){sessVerify(TOK)}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MIR.got={};MIR.x={};for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
 /* 12-07 마스터 「새판이 나오면 새로고침에 알림표시나 화면 중앙에 새판설치 알림창」: 새 화면이 나오면 바로 바꾸지 않고 ↻ 단추에 빨간 점 + 가운데 알림창(지금 적용 / 나중에). 확인은 작은 app.json·index 머리(ETag)만 — 앱으로 돌아올 때와 켜 둔 동안 10분마다. 화면은 안 건드림 */
