@@ -63,6 +63,16 @@ input:focus,select:focus{border-color:var(--blue)}
 #vAdm .acc{padding:9px 0}#vAdm .acc .nm{font-size:14.5px}.cpTip{font-size:12px;font-weight:700;color:var(--sub);margin:-4px 0 8px;line-height:1.5}
 .ares{margin:8px 0 4px;padding:10px 12px;border:1.5px solid #B9D4FB;border-radius:12px;background:#EEF5FF}.ares b{display:block;font-size:13.5px;color:var(--navy);margin-bottom:6px}.ares .cpr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ares .cpl{font-size:12px;font-weight:800;color:var(--sub)}.ares .code{font-size:15px}.ares .cpb,.admH .cpb{height:26px;padding:0 9px;border-radius:7px;border:1px solid #B9D4FB;background:#fff;color:#1B64DA;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .admH{display:flex;align-items:center;gap:8px;margin:2px 0 10px}.admH b{font-size:17px;font-weight:800;color:var(--navy)}
+/*LK1210 계정 관리 밀기 줄·권한 가림막*/
+#meAdm .admSw{position:relative;display:flex;align-items:center;gap:12px;height:60px;padding:0 16px 0 6px;margin-bottom:10px;border-radius:16px;background:linear-gradient(90deg,#1B64DA,#3182F6);color:#fff;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;box-shadow:0 4px 14px rgba(49,130,246,.28)}
+#meAdm .admK{flex:none;width:48px;height:48px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(11,27,58,.18);will-change:transform;z-index:1}
+#meAdm .admK svg{width:24px;height:24px;fill:none;stroke:#1B64DA;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#meAdm .admT{display:flex;flex-direction:column;gap:2px;min-width:0}#meAdm .admT b{font-size:16px;font-weight:800;line-height:1.15}#meAdm .admT small{font-size:12px;font-weight:700;color:rgba(255,255,255,.85)}
+#meAdm .admH2{margin-left:auto;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.9);white-space:nowrap}
+#meAdm .admSw.go .admK{transition:transform .18s ease}
+#vLock{padding-top:6px}.gilk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:34px 20px 26px;border:1.5px solid #F2C9CB;border-radius:18px;background:#FFF7F7}
+.gilk i{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:#FDE2E2;font-style:normal}.gilk i svg{width:28px;height:28px;fill:none;stroke:#D93A3A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gilk b{font-size:19px;font-weight:800;color:#C52828}.gilk p{margin:0;font-size:14px;font-weight:700;color:var(--navy);line-height:1.5;word-break:keep-all}.gilk .btn{margin-top:8px;min-width:170px}
 #meAdm .admGo{width:100%;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--navy);font:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px}#meAdm .admGo small{color:var(--sub);font-size:12.5px;font-weight:700}
 .code{font-family:Inter,monospace;font-weight:800;font-size:17px;color:var(--red);letter-spacing:1px}
 .acc select{height:38px;font-size:13px;width:auto;padding:0 8px}
@@ -180,9 +190,10 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
       <div class="card"><h2>계정 목록 <span id="aC" style="font-size:13px;color:var(--sub)"></span></h2><p class="cpTip">「번호 복사」 = 확인번호 6자리만 · 「안내문 복사」 = 이름·사번·확인번호·설치 주소·첫 로그인 방법 한 번에 · 「설치 링크 복사」 = 설치 안내 주소만. 확인번호는 PIN을 아직 안 정한 사람에게만 있어요(이미 정했으면 「PIN 초기화」로 새 번호).</p><div id="aL"></div></div>
     </section>
     <section id="vIn" hidden></section>
+    <section id="vLock" hidden></section>
     <section id="vBus" hidden><div class="busH"><button class="btn sm ghost" id="busBk" type="button">← 뒤로</button><b>통근버스 시간표</b><button class="btn sm ghost" id="busRe" type="button">새로 읽기</button></div><div id="busB"></div></section>
     <section id="vMe" hidden>
-      <div id="meAdm" hidden><button type="button" class="admGo" id="admGo" onclick="NAVK='me';view('vAdm')"><span>계정 관리</span><small>등록 · 확인번호 · PIN ›</small></button></div>
+      <div id="meAdm" hidden><div class="admSw" id="admGo" role="button" tabindex="0" aria-label="계정 관리 열기 (오른쪽으로 밀기)"><span class="admK" id="admK"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6l-6 6M12 6l6 6l-6 6"/></svg></span><span class="admT"><b>계정 관리</b><small>등록 · 확인번호 · PIN</small></span><span class="admH2">밀어서 열기 ›</span></div></div>
       <div class="card" id="meQk"><h2>설치 · 화면</h2>
         <div class="qkr"><button type="button" class="qkb" id="qkApk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M12 7v7M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg><span>폰 앱 설치</span></button><button type="button" class="qkb" id="qkPc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg><span>PC 바로가기 설치</span></button></div>
         <div class="qkt"><b>화면 색</b><span class="seg3" id="thS"><button type="button" data-t="light">☀ 라이트</button><button type="button" data-t="dark">☾ 나이트</button><button type="button" data-t="auto">폰 따라</button></span></div>
@@ -255,6 +266,26 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go)
 (function(){var R=document.documentElement;function f(){try{var s=document.getElementById("v-live");R.classList.toggle("gi-nolv",!s||!!s.hidden)}catch(e){}}
 f();function go(){f();try{var s=document.getElementById("v-live");s&&new MutationObserver(f).observe(s,{attributes:true,attributeFilter:["hidden"]})}catch(e){}setInterval(f,1500)}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()})()}catch(e){}</script>
+<script type="text/plain" id="giLockSrc">try{/*LK1210 안쪽 대외비 칸 가림막: 권한 없는 등급에 칸은 보이되 「권한이 없습니다」로 가림. 자료는 서버가 안 줌(지금 그대로)*/
+(function(){if(window.giLkOn)return;window.giLkOn=1;
+function P(){try{return parent!==window?parent:null}catch(e){return null}}
+function role(){try{var p=P();return p&&p.__giRole?String(p.__giRole()||""):""}catch(e){return""}}
+var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg>';
+var st=document.createElement("style");st.textContent=".gilkc{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:8px 0;border:1.5px solid #F2C9CB;border-radius:12px;background:#FFF7F7;color:#C52828;font-family:inherit}.gilkc svg{flex:none;width:22px;height:22px;fill:none;stroke:#D93A3A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.gilkc b{font-size:14.5px;font-weight:800}.gilkc small{display:block;font-size:12px;font-weight:700;color:#4E5968;margin-top:1px}"+
+ "html.gimul #tk-card,html.gimul .card.fbcm{display:block!important;position:relative!important;min-height:92px;overflow:hidden!important}html.gimul #tk-card>*:not(.gilkm),html.gimul .card.fbcm>*:not(.gilkm){visibility:hidden!important}"+
+ ".gilkm{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#FFF7F7;border-radius:inherit;text-align:center;padding:10px}.gilkm svg{width:26px;height:26px;fill:none;stroke:#D93A3A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.gilkm b{font-size:15px;font-weight:800;color:#C52828}.gilkm small{font-size:12px;font-weight:700;color:#4E5968}"+
+ "#gilkO{position:fixed;inset:0;z-index:2147483001;background:rgba(11,27,58,.45);display:flex;align-items:center;justify-content:center;padding:20px}#gilkO .gilkd{width:100%;max-width:340px;background:#fff;border-radius:18px;padding:26px 20px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}#gilkO i{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#FDE2E2}#gilkO i svg{width:28px;height:28px;fill:none;stroke:#D93A3A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#gilkO b{font-size:18px;font-weight:800;color:#C52828}#gilkO p{margin:0;font-size:14px;font-weight:700;color:#191F28;line-height:1.5}#gilkO button{margin-top:6px;height:44px;min-width:140px;border:0;border-radius:12px;background:#3182F6;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}";
+document.head.appendChild(st);
+function card(t,w){return '<div class="gilkc" role="note">'+IC+'<div><b>'+t+' · 권한이 없습니다</b><small>'+w+'만 볼 수 있어요</small></div></div>'}
+function pop(t,w){var o=document.getElementById("gilkO");if(o)o.remove();o=document.createElement("div");o.id="gilkO";o.innerHTML='<div class="gilkd" role="alertdialog"><i>'+IC+'</i><b>권한이 없습니다</b><p>「'+t+'」은(는)<br>'+w+'만 볼 수 있어요.</p><button type="button">확인</button></div>';o.addEventListener("click",function(e){if(e.target===o||e.target.closest("button"))o.remove()});document.body.appendChild(o)}
+/* 🔒 배차 기준·공정별 인원(중계 인수인계 안): 마스터·상위관리자만 → 다른 등급은 그 자리에 가림막 */
+function gjLk(){var r=role();if(!r||r==="마스터"||r==="상위관리자")return;document.querySelectorAll(".rlb").forEach(function(x){if(x.querySelector(":scope>.gjb,:scope>.gilkc"))return;var d=document.createElement("div");d.innerHTML=card("배차 기준 · 공정별 인원","마스터·상위관리자");x.insertBefore(d.firstChild,x.firstChild)})}
+/* 임시직 탭: 마스터만 → 다른 등급은 탭은 보이고 누르면 가림막 */
+function tmpTab(){var r=role();if(!r||r==="마스터")return;var bar=document.querySelector('#v-ppl .subtabs[data-key="pl"]');if(!bar||bar.querySelector('[data-t="tmp"],[data-gilk]'))return;var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("data-gilk","tmp");b.setAttribute("aria-selected","false");b.textContent="임시직 🔒";b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();pop("임시직","마스터")},true);bar.appendChild(b)}
+/* 멀티: 운송장 조회·바코드 생성 카드 = 숨김 대신 가림막 */
+function mulCards(){if(!document.documentElement.classList.contains("gimul"))return;["#tk-card",".card.fbcm"].forEach(function(q){document.querySelectorAll(q).forEach(function(c){if(c.querySelector(":scope>.gilkm"))return;var n=q==="#tk-card"?"운송장 조회":"바코드 생성";var m=document.createElement("div");m.className="gilkm";m.innerHTML=IC+'<b>'+n+' · 권한이 없습니다</b><small>마스터·상위관리자·조반장만 쓸 수 있어요</small>';c.appendChild(m)})})}
+function run(){try{gjLk()}catch(e){}try{tmpTab()}catch(e){}try{mulCards()}catch(e){}}
+var t=0;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;run()},150)}).observe(document.documentElement,{childList:true,subtree:true});run();setInterval(run,2000)})()}catch(e){}</script>
 <script type="text/plain" id="chipBtnSrc">try{/* v3.0 「Gi 칩」 단추(마스터 12-06 04:21 「Gi 상단에 칩으로 전환하는 버튼」): Gi 폰 앱 안에서만 보임. 누르면 Gi 가 작은 칩이 되어 다른 앱 위에 뜬다 */
 (function(){
 if(window.gjChipBtn)return;window.gjChipBtn=1;
@@ -441,8 +472,16 @@ window.__giInTab=function(q){if(!ME||!ME.admin)return false;if(q){if(store.get('
 const GIN_TABS=[['sum','중계내역'],['map','출고분'],['rec','통계'],['hub','조기·직출고'],['look','조회']];
 function ginTabGo(t){const x=MENU.find(m=>m.k==='stat');if(x)navGo(Object.assign({},x,{sub:t}))}
 /* 12-09 마스터 「실시간을 관제 탭 안에」: 하단 실시간 칸 없앰 → 관제 화면 맨 위 「관제판 | 실시간」 단추(giSegSrc)가 이걸 부름. 하단 불은 관제에 그대로. 멀티는 실시간 권한이 없어 단추 안 보임 */
-window.__giSeg=function(t){const r=MENU.find(m=>m.k==='rt'),ok=!!(ME&&r&&(ME.admin||r.roles.includes(ME.role)));if(!t)return ok;if(!ok&&t==='plan')return false;const x=t==='plan'?r:MENU.find(m=>m.k==='live');navGo(Object.assign({},x,{k:'live'}));return true};
-function navGo(x){NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab){liveTab.mv=0;liveTab()}}
+window.__giSeg=function(t){const r=MENU.find(m=>m.k==='rt'),ok=!!(ME&&r&&(ME.admin||r.roles.includes(ME.role)));if(!t)return !!ME;if(!ok&&t==='plan'){lockView(r);return true}const x=t==='plan'?r:MENU.find(m=>m.k==='live');navGo(Object.assign({},x,{k:'live'}));return true};
+/*LK1210 마스터 12-10 「탭을 지우지 말고, 권한 없는 등급이 들어가면 경고 문구로 가리기」: 메뉴는 다 보이고 막힌 탭은 가림막. 자료는 서버가 그대로 안 내려 줌(rv_private.gi_role_ok)*/
+function roleOk(x){return !!(ME&&(ME.admin||!x.roles||x.roles.includes(ME.role)))}
+const LK_RN={top:'상위관리자',jo:'조반장',multi:'멀티'};
+function lkWho(x){return ['마스터'].concat((x.roles||[]).map(r=>LK_RN[r])).join('·')}
+const LK_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg>';
+function lockView(x){NAVK=x.k==='rt'?'live':x.k;$('vLock').innerHTML='<div class="gilk" role="alert">'+'<i>'+LK_IC+'</i><b>권한이 없습니다</b><p>「'+esc(x.t||x.s)+'」 화면은<br>'+esc(lkWho(x))+'만 볼 수 있어요.</p><button class="btn" type="button" id="lkBack">관제로 돌아가기</button></div>';
+  $('lkBack').onclick=()=>{const l=MENU.find(m=>m.k==='live');if(l)navGo(l)};view('vLock')}
+window.__giLockMsg=k=>{const x=MENU.find(m=>m.k===k);return x?lkWho(x):'마스터'};
+function navGo(x){if(!roleOk(x)){lockView(x);return}NAVK=x.k;if(x.tab){LIVE.tab=x.tab;LIVE.sub=x.sub||''}view(x.v);if(x.tab){liveTab.mv=0;liveTab()}}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
 async function rpc(n,a){const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a)});if(!r.ok)throw new Error('net');return r.json()}
@@ -451,7 +490,7 @@ function showGate(msg,mode){document.body.classList.remove('map');$('app').hidde
 function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   meText();const nb=$('nav');nb.innerHTML='';
-  MENU.filter(x=>x.ready&&x.nav!==false&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.roles.includes(j.role))).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};nb.appendChild(b)});
+  MENU.filter(x=>x.ready&&x.nav!==false&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.k!=='input')).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};nb.appendChild(b)});
   /* 하단 메뉴 가운데 검색 단추(마스터 12-04): 다른 색 돋보기 → 관제 화면 아래에서 검색칸이 올라온다(관제앱 v946 gjSrch) */
   {const sb=document.createElement('button');sb.type='button';sb.className='srch';sb.id='navSrch';sb.setAttribute('aria-label','차량·노선 검색');sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg>';sb.onclick=giSearch;const bs=[...nb.children],h=Math.ceil(bs.length/2),L=document.createElement('div'),R=document.createElement('div');L.className=R.className='nvg';bs.slice(0,h).forEach(b=>L.appendChild(b));bs.slice(h).forEach(b=>R.appendChild(b));nb.append(L,sb,R);nb.classList.toggle('n10',bs.length>=10)}
   {const ma=$('meAdm');ma.hidden=!j.admin}
@@ -463,6 +502,15 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   nv('setAdm',!!j.admin);
   const qv=new URLSearchParams(location.search).get('v');NAVK=qv==='map'?'map':qv==='me'?'me':'live';view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive');
   if(qv==='bar')setTimeout(()=>barTool(),500);if(qv==='search')setTimeout(giSearch,400)}
+/*LK1210 계정 관리 줄: 오른쪽으로 밀면 열림(눌러도 열림)*/
+(function(){const sw=$('admGo'),k=$('admK');if(!sw||!k)return;let x0=null,dx=0,mv=false,pid=null;const open=()=>{NAVK='me';view('vAdm')};
+  const max=()=>Math.max(40,sw.clientWidth-k.offsetWidth-12);
+  const back=()=>{sw.classList.add('go');k.style.transform='';setTimeout(()=>sw.classList.remove('go'),200)};
+  sw.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;mv=false;pid=e.pointerId;sw.classList.remove('go')});
+  sw.addEventListener('pointermove',e=>{if(x0==null||e.pointerId!==pid)return;dx=e.clientX-x0;if(Math.abs(dx)>6&&!mv){mv=true;try{sw.setPointerCapture(pid)}catch(x){}}if(mv)k.style.transform='translateX('+Math.max(0,Math.min(max(),dx))+'px)'});
+  const end=e=>{if(x0==null)return;const d=dx,m=mv;x0=null;if(!m){back();return}if(d>max()*0.55){sw.classList.add('go');k.style.transform='translateX('+max()+'px)';setTimeout(()=>{open();k.style.transform='';sw.classList.remove('go')},180)}else back()};
+  sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',()=>{x0=null;back()});
+  sw.addEventListener('click',()=>{if(!mv)open()});sw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})})();
 function meText(){const j=ME;$('wn').textContent=j.name+' ('+j.login+')';$('meT').innerHTML='<b>'+esc(j.name)+'</b><br>'+(j.admin?'아이디 ':'사번 ')+esc(j.login)+'<br>등급 '+(j.admin?'마스터':esc(ROLE[j.role]||'멀티'));$('idB').hidden=!j.admin}
 $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za-z0-9가-힣._-]{2,32}$/.test(n)){e.textContent='글자·숫자 2~32자로 넣어 주세요 (띄어쓰기 안 됨)';return}
   if(n===ME.login){e.textContent='지금 아이디와 같습니다';return}
@@ -473,7 +521,7 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
   e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
 let mpT0=0,mpTm=0;function mpHide(){const d=$('mpLd');if(!d||!mpT0)return;const w=Math.max(0,1400-(Date.now()-mpT0));mpT0=0;clearTimeout(mpTm);setTimeout(()=>{d.classList.add('off');setTimeout(()=>{if(!mpT0)d.classList.add('gone')},400)},w)}
 function mapOpen(){const d=$('mpLd'),f=$('mapF');if(d){d.classList.remove('gone','off')}mpT0=Date.now();clearTimeout(mpTm);mpTm=setTimeout(mpHide,12000);f.onload=mpHide;f.src='../'}
-function view(v){['vHome','vLive','vMap','vAdm','vMe','vBus','vIn'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr()}window.scrollTo(0,0)}
+function view(v){['vHome','vLive','vMap','vAdm','vMe','vBus','vIn','vLock'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr()}window.scrollTo(0,0)}
 async function openWith(tok){let j=null;try{j=await rpc('rv_session',{p_token:tok})}catch(e){}
   if(!j){let m=null;try{m=JSON.parse(store.get('gi_me')||'null')}catch(e){}if(m&&m.tok===tok&&m.me){TOK=tok;start(m.me);return}showGate(ERR.net);return}
   if(!j.ok){offForget();store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':'다시 로그인해 주세요');return}
@@ -1214,7 +1262,7 @@ async function liveApp(fast){let info=null,buf=null;
   {const u=n=>new URL(n,location.href).href;html=html.replace(/<div class="icw"[^>]*>[\s\S]*?<\/svg><\/div><\/div>/,'<div class="giLd" aria-hidden="true"><img class="b" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f0" src="'+u('ld/ld0.webp')+'" alt=""><img class="f f1" src="'+u('ld/ld1.webp')+'" alt=""><img class="f f2" src="'+u('ld/ld2.webp')+'" alt=""><img class="f f3" src="'+u('ld/ld3.webp')+'" alt=""><img class="f f4" src="'+u('ld/ld4.webp')+'" alt=""><img class="f f5" src="'+u('ld/ld5.webp')+'" alt=""><img class="f f6" src="'+u('ld/ld6.webp')+'" alt=""><img class="f f7" src="'+u('ld/ld7.webp')+'" alt=""><img class="f f8" src="'+u('ld/ld8.webp')+'" alt=""></div>')}
   // 폰의 「움직임 줄이기」 설정이 켜져 있어도 로딩 그림은 움직이게 (마스터 12-04)
   html=html.split('@media (prefers-reduced-motion:reduce){#gjspl *{animation:none!important}}').join('');
-  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','giSegSrc','giTopSrc','al12Src','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
+  const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','giSegSrc','giLockSrc','giTopSrc','al12Src','chipBtnSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   liveSeed();
   if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));LIVE.h=info.h;
@@ -1296,8 +1344,8 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
    '<div class="srow"><b>앱 잠금 (지문·얼굴·패턴)</b><button class="tg '+(lock?'on':'')+'" id="lkB">'+(lock?'켜짐':'꺼짐')+'</button></div>'+
    (()=>{const g=bgGet();if(!g)return '<p class="hint">경보 알림과 음성은 Gi 앱이 켜져 있는 동안 울립니다. 앱이 꺼져도 울리게 하려면 새 판(2.2)을 받아 주세요.</p>';
      return '<div class="srow"><b>앱 꺼져도 경보 받기</b><button class="tg '+(g.bg?'on':'')+'" id="bgB">'+(g.bg?'켜짐':'꺼짐')+'</button></div>'+
-      (typeof NV.chip==='function'?'<div class="srow"><b>Gi 칩 (다른 앱 위 작은 칩)</b><button class="tg '+(g.chip&&g.overlay?'on':'')+'" id="chB">'+(g.chip&&g.overlay?'켜짐':'꺼짐')+'</button></div><p class="hint" style="margin:4px 0 8px">칩을 누르면 Gi 로 바로 들어옵니다. 끌어서 옮기고(놓으면 옆에 붙음), 끄기 = 칩의 ✕ · 꾹 누르기 · 아래 「✕ 끄기」로 끌기 · 알림 「Gi 칩 끄기」 · 이 단추.</p>':'')+
-      (typeof NV.setUrgent==='function'?'<p class="hint" style="margin:4px 0 8px">🔔 긴급하차: 관제판 차량 줄의 「알림」을 켠 차는 Gi 를 닫아도 입고되면 푸시·진동·빨간 띠로 알립니다(소리 내어 읽지 않음). 빨간 띠는 「다른 앱 위에 표시」를 허용해야 보입니다.</p>':'')+
+      (typeof NV.chip==='function'?'<div class="srow"><b>Gi 칩 (다른 앱 위 작은 칩)</b><button class="tg '+(g.chip&&g.overlay?'on':'')+'" id="chB">'+(g.chip&&g.overlay?'켜짐':'꺼짐')+'</button></div>':'')+
+      
       (typeof NV.pinWidget==='function'?'<div class="srow col"><b>홈 화면 위젯 놓기</b><span class="seg3" id="wpS"><button data-p="board">관제판</button><button data-p="unl">하차 진행</button><button data-p="ban">반별 배차표</button></span></div>':'')+
       (g.bg?'<div class="srow"><b>떠 있는 동그라미 (경보 숫자)</b><button class="tg '+(g.bubble&&g.overlay?'on':'')+'" id="bgO">'+(g.bubble&&g.overlay?'켜짐':'꺼짐')+'</button></div>'+
        (g.battery?'':'<div class="srow"><b>배터리 절약에서 빼기 (끊기지 않게)</b><button class="tg" id="bgP">설정</button></div>')+
@@ -1305,10 +1353,10 @@ function setUI(){const box=$('setB');if(!box)return;const and=/Android/.test(nav
          return '<div class="srow col"><b>조용한 시간 (이 시간엔 안 울림)</b><span class="qt"><input type="time" id="qS" value="'+esc(o[0]||'')+'" aria-label="시작"><i>~</i><input type="time" id="qE" value="'+esc(o[1]||'')+'" aria-label="끝"></span></div>'+
           '<div class="srow col"><b>울리지 않을 낱말 (쉼표로 나눔)</b><input type="text" id="qM" maxlength="200" placeholder="예: 적재 사진" value="'+esc(o.slice(2).join(' ')||'')+'"></div>'+
           '<div class="srow"><b>'+(typeof NV.getWidgetSkin==='function'?'경보 종류별 소리·켜기/끄기':'알림 소리·진동 바꾸기')+'</b><button class="tg" id="qN">설정</button></div>'+
-          (typeof NV.getWidgetSkin==='function'?'<p class="hint" style="margin:4px 0 8px">종류 = 증차·회차 / 하차 지연 / 적재 사진·봉인 / 그 밖 / 점소 도착. 종류마다 소리를 고르거나 끌 수 있습니다.</p><div class="srow"><b>위젯 모양</b><span class="seg3" id="wkS">'+[[0,'밝게'],[1,'어둡게'],[2,'파랑']].map(x=>'<button data-w="'+x[0]+'" class="'+((nv('getWidgetSkin')||0)===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</span></div><p class="hint" style="margin:4px 0 8px">위젯 크기는 홈 화면을 길게 눌러 「위젯」 → Gi 에서 작게·보통·크게 중에 고릅니다.</p>':'')+
+          (typeof NV.getWidgetSkin==='function'?'<div class="srow"><b>위젯 모양</b><span class="seg3" id="wkS">'+[[0,'밝게'],[1,'어둡게'],[2,'파랑']].map(x=>'<button data-w="'+x[0]+'" class="'+((nv('getWidgetSkin')||0)===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</span></div>':'')+
           '<div class="srow"><b>점소 도착 알림</b><button class="tg '+(ar.on&&ar.fine?'on':'')+'" id="arB">'+(ar.on&&ar.fine?'켜짐':'꺼짐')+'</button></div>'+
           (ar.on&&ar.fine&&!ar.always?'<div class="srow"><b>화면을 꺼도 도착 알림 (위치 항상 허용)</b><button class="tg" id="arA">설정</button></div>':'')})():''):'')+
-      '<p class="hint">「앱 꺼져도 경보」를 켜면 1분마다 경보만 확인합니다. 알림 줄에 「Gi 관제」가 늘 떠 있고, 홈 화면 위젯도 같이 바뀝니다. 점소 도착 알림의 위치는 폰 안에서만 쓰고 어디에도 보내지 않습니다.</p>'})()+
+      ''})()+
    '<div class="grid2"><button class="btn sm ghost" id="tN">알림 시험</button><button class="btn sm ghost" id="tC">화면 찍어 공유</button><button class="btn sm ghost" id="tP">지금 화면 인쇄</button><button class="btn sm ghost" id="tU">새 판 확인</button></div>';
   if($('wkS'))$('wkS').onclick=e=>{const b=e.target.closest('button[data-w]');if(!b)return;nv('setWidgetSkin',+b.dataset.w);setTimeout(setUI,150)};
   $('zS').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;nv('setZoom',+b.dataset.z);setTimeout(setUI,150)};
