@@ -261,7 +261,7 @@ function css(){if(document.getElementById("giSegCss"))return;var st=document.cre
  document.head.appendChild(st)}
 function vis(id){var e=document.getElementById(id);return !!e&&!e.hidden}
 function mk(){var g=document.getElementById("giSeg");if(g)return g;var f=document.querySelector("section.sec");if(!f)return null;css();
- g=document.createElement("div");g.id="giSeg";g.setAttribute("role","tablist");g.innerHTML='<button type="button" role="tab" data-t="live">관제판</button><button type="button" role="tab" data-t="plan">실시간</button>';
+ g=document.createElement("div");g.id="giSeg";g.setAttribute("role","tablist");g.innerHTML='<button type="button" role="tab" data-t="live">관제판</button><button type="button" role="tab" data-t="plan">조건입력</button>';
  g.addEventListener("click",function(ev){var b=ev.target.closest("button[data-t]");if(!b)return;var p=P();if(p)p.__giSeg(b.dataset.t)});
  f.parentNode.insertBefore(g,f);return g}
 function f(){try{var p=P(),g=mk();if(!g)return;var ok=!!(p&&p.__giSeg()),L=vis("v-live"),Q=vis("v-plan");R.classList.toggle("giseg",ok&&(L||Q));
@@ -443,7 +443,7 @@ const MENU=[
   {k:'people',s:'인원',ic:'M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.3A6.5 6.5 0 0 1 21.5 20',t:'인원 관리',roles:['top','jo'],ready:true,v:'vLive',tab:'ppl'},
   {k:'equip',s:'장비',ic:'M14.5 5.5a4 4 0 0 0-5.3 5.3L3.5 16.5v4h4l5.7-5.7a4 4 0 0 0 5.3-5.3l-2.8 2.8l-2.8-.7l-.7-2.8z',t:'장비관리',roles:['top','jo'],ready:true,v:'vLive',tab:'eqp'},
   {k:'notice',s:'공지',ic:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',t:'공지',roles:['top','jo'],ready:true,v:'vLive',tab:'ntc'},
-  {k:'rt',s:'실시간',ic:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',t:'실시간',roles:['top','jo'],ready:true,v:'vLive',tab:'plan',nav:false},
+  {k:'rt',s:'조건입력',ic:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',t:'조건입력',roles:['top','jo'],ready:true,v:'vLive',tab:'plan',nav:false},
   {k:'input',s:'입력',ic:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4M13 20h7',t:'자료입력',roles:[],ready:true,v:'vIn'}
 ];
 const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'사번 또는 PIN이 달라요',busy:'시도가 너무 많습니다. 10분 뒤 다시 해 주세요',blocked:'막힌 계정입니다. 관리자에게 말해 주세요',admin_locked:'여러 번 틀려 잠겼습니다. 관리자가 풀어야 합니다',short:'PIN은 4자리 이상이어야 합니다',login:'다시 로그인해 주세요'};
@@ -469,6 +469,9 @@ const GIN_TABS=[['sum','중계내역'],['map','출고분'],['rec','통계'],['hu
 function ginTabGo(t){const x=MENU.find(m=>m.k==='stat');if(x)navGo(Object.assign({},x,{sub:t}))}
 /* 12-09 마스터 「실시간을 관제 탭 안에」: 하단 실시간 칸 없앰 → 관제 화면 맨 위 「관제판 | 실시간」 단추(giSegSrc)가 이걸 부름. 하단 불은 관제에 그대로. 멀티는 실시간 권한이 없어 단추 안 보임 */
 window.__giSeg=function(t){const r=MENU.find(m=>m.k==='rt'),ok=giCan('rt');if(!t)return !!ME;if(!ok&&t==='plan'){lockView(r);return true}const x=t==='plan'?r:MENU.find(m=>m.k==='live');navGo(Object.assign({},x,{k:'live'}));return true};
+/*DR1210 예비 초기화: 14:12 지니 예약·GitHub 예약이 빠져도, 평일 14:15 뒤 Gi 를 연 기기 하나가 서버 rv_gi_day_reset 을 부름(서버가 오늘 이미 했거나 오늘 조건이 들어왔으면 아무것도 안 함). 기기마다 하루 한 번 */
+function giDayRst(){try{if(!ME)return;const n=new Date(Date.now()+9*3600e3),dw=n.getUTCDay(),mm=n.getUTCHours()*60+n.getUTCMinutes(),day=n.toISOString().slice(0,10);if(dw<1||dw>5||mm<14*60+15)return;const c=LIVE.db['cur/plan'];if(c&&c.rd===day)return;if(store.get('gi_drst')===day)return;store.set('gi_drst',day);rpc('rv_gi_day_reset',{p_src:'gi'}).catch(()=>{})}catch(e){}}
+setInterval(giDayRst,5*60e3);setTimeout(giDayRst,20e3);
 /*LK1210 마스터 12-10 「탭을 지우지 말고, 권한 없는 등급이 들어가면 경고 문구로 가리기」: 메뉴는 다 보이고 막힌 탭은 가림막. 자료는 서버가 그대로 안 내려 줌(rv_private.gi_role_ok)*/
 /*LK1210c 등급별 보기: 기본 = 지금 등급표(마스터 12-09), 마스터가 계정 관리 「등급별 보기 설정」에서 끈 것만 빠짐. 화면만 가림(빈 화면), 메뉴 칸·탭은 그대로*/
 const PERM_IT=[['stat','중계기록','메뉴',['top','jo']],['track','추적','메뉴',['top','jo','multi']],['map','지도','메뉴',['top','jo','multi']],['people','인원','메뉴',['top','jo']],['equip','장비','메뉴',['top','jo']],['notice','공지','메뉴',['top','jo']],['rt','실시간 배차표','관제 안',['top','jo']],['gjstf','배차 기준 · 공정별 인원','중계기록 안',['top']],['trk','운송장 조회','추적 안',['top','jo']],['bc','바코드 생성','추적 안',['top','jo']]];
@@ -488,7 +491,7 @@ function showGate(msg,mode){document.body.classList.remove('map');$('app').hidde
 function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   meText();const nb=$('nav');nb.innerHTML='';
-  MENU.filter(x=>x.ready&&x.nav!==false&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.k!=='input')).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};nb.appendChild(b)});
+  MENU.filter(x=>x.ready&&x.nav!==false&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.k!=='input')).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{/*DR1210 마스터 12-10 「관제 탭을 누르면 조건입력이 보이게」: 관제 = 조건입력 화면(맨 위), 관제판은 위 「관제판 | 조건입력」 단추로. 조건입력 권한 없는 등급은 그대로 관제판*/if(x.k==='live'&&ME&&giCan('rt')){giSubClose();const r=MENU.find(m=>m.k==='rt');const on=!$('vLive').hidden&&LIVE.tab==='plan';navGo(Object.assign({},r,{k:'live'}));if(on){try{$('liveF').contentWindow.scrollTo({top:0,behavior:'smooth'})}catch(e){}}return}if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};nb.appendChild(b)});
   /* 하단 메뉴 가운데 검색 단추(마스터 12-04): 다른 색 돋보기 → 관제 화면 아래에서 검색칸이 올라온다(관제앱 v946 gjSrch) */
   {const sb=document.createElement('button');sb.type='button';sb.className='srch';sb.id='navSrch';sb.setAttribute('aria-label','차량·노선 검색');sb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg>';sb.onclick=giSearch;const bs=[...nb.children],h=Math.ceil(bs.length/2),L=document.createElement('div'),R=document.createElement('div');L.className=R.className='nvg';bs.slice(0,h).forEach(b=>L.appendChild(b));bs.slice(h).forEach(b=>R.appendChild(b));nb.append(L,sb,R);nb.classList.toggle('n10',bs.length>=10)}
   {const ma=$('meAdm');ma.hidden=!j.admin}
@@ -761,7 +764,8 @@ window.__giNt=async function(id,e){if(!window.__GIWN||!e)return false;const dead
    돌아올 때까지(3분, PC 꺼짐이면 12시간) 이 폰 화면은 바꾼 값을 그대로 보여 준다. 돌아온 cur/plan 이 바꾼 값과 같으면 「PC 반영」. */
 const PLN={set:null,rst:null,at:0,sent:0,ok:0,bad:''};window.__GIWP=false;
 const PLN_KS=["z","N","M","mu","kon","plt","ich","E","pvIn","pvTxt","txIn","txD","wd","t","hub","dc","dcN","dcSel","st","pex","padd","ex","dec","ovr","decSig","tr","vt","cl","fl","from"];
-function plnDay(){const L=LIVE.db['private/live'];return L&&L.opDay||''}
+/* DR1210 마스터 12-10 「조건입력 리셋이 안 됐다」: 엔진(PC) 꺼지면 private/live opDay 가 옛 날로 멈춰 화면이 12/9 로 보내고 초기화 단추도 막힘 → 평일은 시계 작업일(14시 기준)이 더 새것이면 그걸 씀 */
+function plnDay(){const L=LIVE.db['private/live'],od=L&&L.opDay||'',cd=plnClockDay(),w=new Date(Date.now()-14*3600e3).getDay();return w>=1&&w<=5&&cd>od?cd:od}
 /* 12-08 23:2x 사고: 22:58 Gi 화면 하나가 어제(12-07) 날짜로 「reset」을 늦게 보내 마스터가 넣은 오늘 조건(비교일·전일잔류·가동시각)을 통째로 지움 → 초기화는 시계로 센 오늘 작업일(14시 기준)과 화면 작업일이 같을 때만 보냄 */
 function plnClockDay(){const d=new Date(Date.now()-14*3600e3);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 window.__giPlan=async function(o){if(!window.__GIWP||!ME||!(ME.admin||(ME.role==='top'&&window.__GIPP))||!o)throw new Error('off');o=JSON.parse(JSON.stringify(o));o.day=plnDay();

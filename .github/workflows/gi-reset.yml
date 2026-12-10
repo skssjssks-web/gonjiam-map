@@ -5,9 +5,9 @@ name: gi-reset
 # 끄기: Gi 서버 cfg gi_reset_off='1'. 되돌리기: apk/tools/gi_day_reset_1209.undo.sql
 on:
   schedule:
-    - cron: '5 5 * * 1-5'    # 14:05 KST
-    - cron: '25 5 * * 1-5'   # 14:25 KST (GitHub 예약이 늦거나 빠질 때 대비)
-    - cron: '55 5 * * 1-5'   # 14:55 KST
+    - cron: '14 5 * * 1-5'   # 14:14 KST (12-10: 주 예약은 지니 14:12, 이건 예비 · GitHub 예약은 자주 빠짐)
+    - cron: '33 5 * * 1-5'   # 14:33 KST
+    - cron: '57 5 * * 1-5'   # 14:57 KST
   workflow_dispatch: {}
 concurrency: { group: gi-reset, cancel-in-progress: false }
 jobs:
@@ -21,7 +21,7 @@ jobs:
       - name: reset
         run: |
           for t in 1 2 3; do
-            c=$(curl -sS -m 60 -o r.json -w '%{http_code}' -X POST "$URL" -H "apikey: $PK" -H "Authorization: Bearer $PK" -H 'Content-Type: application/json' -d '{}') || c=000
+            c=$(curl -sS -m 60 -o r.json -w '%{http_code}' -X POST "$URL" -H "apikey: $PK" -H "Authorization: Bearer $PK" -H 'Content-Type: application/json' -d '{"p_src":"gh"}') || c=000
             echo "$c $(cat r.json 2>/dev/null)"
             [ "$c" = 200 ] && exit 0
             sleep 10
