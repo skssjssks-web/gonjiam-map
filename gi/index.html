@@ -1065,7 +1065,7 @@ function outAdd(kind,body,key){const a=outGet().filter(x=>!(key&&x.key===key));a
   toast('PC가 꺼져 있어 이 폰에 저장했습니다 · PC가 켜지면 관제앱에 들어갑니다 (대기 '+outGet().length+'건)')}
 function outBadge(){const n=outGet().length,b=$('lvBar');if(b&&!b.hidden&&n)b.textContent=b.textContent.replace(/ · (폰에 )?대기 \d+건$/,'')+' · 대기 '+n+'건'}
 async function outFlush(){if(OUTB.busy||LIVE.dead||!TOK)return;let a=outGet();if(!a.length)return;OUTB.busy=true;let sent=0;
-  try{a=a.filter(x=>Date.now()-x.at<12*3600e3);while(a.length){const x=a[0];let j=null;try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:x.kind,p_body:x.body})}catch(e){}
+  try{a=a.filter(x=>Date.now()-x.at<12*3600e3);while(a.length){const x=a[0];let j=null;/* WQD1210: 모아 둔 조건(plan)은 그 화면 작업일이 오늘 작업일과 같을 때만 보내고(어제 날짜 조건이 오늘을 덮던 것 · 12-10 gi_wq 53~55), 서버 바로 길이 있으면 그 길로 */if(x.kind==='plan'){const cd=plnClockDay();if(!x.body||x.body.day!==cd){a.shift();continue}if(window.__GIPP){try{j=await plnSend(x.body,false)}catch(e){}if(!j||j.err==='busy'||j.err==='login')break;a.shift();if(j.ok)sent++;continue}}try{j=await rpc('rv_gi_wq_put',{p_token:TOK,p_kind:x.kind,p_body:x.body})}catch(e){}
       if(!j)break;if(j.ok||j.err==='form'||j.err==='kind'||j.err==='role')a.shift();if(j.ok)sent++;else if(j.err==='busy'||j.err==='login')break}}
   finally{outPut(a);OUTB.busy=false}if(sent){const now=Date.now();for(const pp in INP.pend)for(const k in INP.pend[pp])if(INP.pend[pp][k].at>now)INP.pend[pp][k].at=now;for(const k in ORD.pend)if(ORD.pend[k].at>now)ORD.pend[k].at=now}if(sent)toast('PC가 켜져서 폰에 모아 둔 입력 '+sent+'건을 관제앱으로 보냈습니다')}
 /* 12-07 19:1x 엔진 탭 첫 열기 실패(첫 받기 약 12MB 한 번에 → 서버 시간 한도): 받은 게 거의 없을 때는 이름·크기 목록(rv_gi_list)을 먼저 받고 약 1.5MB씩 나눠 받는다. 한 덩어리는 3번까지 다시 시도 */
