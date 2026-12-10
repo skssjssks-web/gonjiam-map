@@ -525,8 +525,13 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   const mc=document.querySelector('#vHome .card');if(mc)$('vMe').insertBefore(mc,$('meQk').nextSibling);$('vMe').insertBefore($('al12'),$('meQk').nextSibling);al12Ui();
   setUI();updCheck(false);
   nv('setAdm',!!j.admin);
-  const qv=new URLSearchParams(location.search).get('v');NAVK=qv==='map'?'map':qv==='me'?'me':'live';view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive');
+  const qv=new URLSearchParams(location.search).get('v');
+  /*SCR1211 마스터 12-11 05:35 「새로고침되더라도 보던 화면으로」: 2시간 안에 보던 메뉴·탭(관제판·조건입력·통계·지표관리·중계기록·추적·인원·장비·공지·지도·내정보)으로 다시 열기. 링크로 열면(?v=) 그 화면 먼저. 스크롤·반·고정은 안쪽(gj_scr1211·gj_dsp1211)이 되살림*/
+  let rs=false;if(!qv){try{const o=JSON.parse(store.get('gi_vw1211')||'null');if(o&&Date.now()-(+o.at||0)<72e5){if(o.v==='vLive'){const x=MENU.find(m=>m.k===o.k&&m.v==='vLive');const ok=x&&roleOk(x)&&!(o.tab==='plan'&&!giCan('rt'))&&!(o.tab==='log'&&!giCan('stat'));if(ok){navGo(Object.assign({},x,{tab:o.tab||x.tab,sub:o.sub||''}));rs=true}}else if(o.v==='vMap'){const x=MENU.find(m=>m.k==='map');if(x&&roleOk(x)){navGo(x);rs=true}}else if(o.v==='vMe'){NAVK='me';view('vMe');rs=true}}}catch(e){}}
+  if(!rs){NAVK=qv==='map'?'map':qv==='me'?'me':'live';view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive')}
+  setInterval(giVwSave,2000);addEventListener('pagehide',giVwSave);document.addEventListener('visibilitychange',giVwSave);
   if(qv==='bar')setTimeout(()=>barTool(),500);if(qv==='search')setTimeout(giSearch,400)}
+function giVwSave(){try{if(!ME)return;const v=['vLive','vMap','vMe'].find(i=>!$(i).hidden);if(!v)return;store.set('gi_vw1211',JSON.stringify({k:NAVK,v,tab:LIVE.tab,sub:LIVE.sub||'',at:Date.now()}))}catch(e){}}
 /*LK1210 계정 관리 줄: 오른쪽으로 밀면 열림(눌러도 열림)*/
 (function(){const sw=$('admGo'),k=$('admK');if(!sw||!k)return;let x0=null,dx=0,mv=false,pid=null;const open=()=>{NAVK='me';view('vAdm')};
   const max=()=>Math.max(40,sw.clientWidth-k.offsetWidth-12);
