@@ -227,7 +227,7 @@ function scr12Key(){return 'gi_scr12_'+(ME&&ME.login||'')}
 function scr12Get(){let o=null;try{o=JSON.parse(store.get(scr12Key())||'null')}catch(e){}return{hd:!!(o&&o.hd)}}
 window.__giScr12=scr12Get;
 function scr12Ui(){const c=$('scr12'),box=$('scr12B');if(!c||!box)return;if(!ME){c.hidden=true;return}c.hidden=false;const x=scr12Get();
- box.innerHTML='<div class="alk"><div class="alh"><b>실시간 배차표 완료 차량 제외<small>켜면 노선 카드엔 상차중·남은 차만 보여요. 완료 차는 노선 ▾ 상세보기에서 1호부터 봐요. 숫자(총·완료)는 그대로예요.</small></b><button type="button" class="tg '+(x.hd?'on':'')+'" data-a="hd" aria-pressed="'+(x.hd?'true':'false')+'">'+(x.hd?'켜짐':'꺼짐')+'</button></div></div>';
+ box.innerHTML='<div class="alk"><div class="alh"><b>실시간 배차표 완료 차량 제외</b><button type="button" class="tg '+(x.hd?'on':'')+'" data-a="hd" aria-pressed="'+(x.hd?'true':'false')+'">'+(x.hd?'켜짐':'꺼짐')+'</button></div></div>';
  box.onclick=e=>{const b=e.target.closest('button[data-a=hd]');if(!b)return;const v=!scr12Get().hd;store.set(scr12Key(),JSON.stringify({hd:v,at:Date.now()}));scr12Ui();scr12Push();toast(v?'완료 차량을 노선 카드에서 뺐어요':'완료 차량을 다시 보여요')}}
 function scr12Push(){try{const w=$('liveF').contentWindow;w&&w.__giHdSet&&w.__giHdSet(scr12Get().hd)}catch(e){}}
 </script>
