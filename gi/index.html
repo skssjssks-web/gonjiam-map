@@ -896,11 +896,13 @@ try{document.documentElement.classList.add('gigsb')}catch(e){}
 /* 바깥 주소 링크를 화면 안에서 열면 관제 화면이 사라진다 → 새 창으로 */
 document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!t)return;var h=t.getAttribute('href')||'';if(!/^https?:/i.test(h))return;e.preventDefault();P.open(h,'_blank')}catch(x){}},true);
 function cp(d){return d?JSON.parse(JSON.stringify(d)):undefined}
-function sd(path,id){var d=G()[path+'/'+id];return{id:id,exists:!!d,ref:{id:id,path:path+'/'+id},data:function(){return cp(d)}}}
+/* MEM1210b 마스터 「기본 틀에 덮어쓰기」: 목록 구독(private 등)은 문서가 하나만 바뀌어도 전체를 다시 복사했다(쓰기마다 약 15MB) → 바뀌지 않은 문서는 지난 복사본 그대로 씀(원본 문서가 바뀌면 새 객체라 새로 복사) */
+var CW=typeof WeakMap==='function'?new WeakMap():null;function cpc(d){if(!d||typeof d!=='object'||!CW)return cp(d);var c=CW.get(d);if(c===undefined){c=cp(d);CW.set(d,c)}return c}
+function sd(path,id,k){var d=G()[path+'/'+id];return{id:id,exists:!!d,ref:{id:id,path:path+'/'+id},data:function(){return k?cpc(d):cp(d)}}}
 function ids(path){var p=path+'/',o=[];for(var k in G())if(k.indexOf(p)===0&&k.slice(p.length).indexOf('/')<0&&k.charAt(p.length)!=='~')o.push(k.slice(p.length));return o}
 function mw(p,c){try{return P.__giMir?P.__giMir(p,!!c):null}catch(e){return null}}
 function wh(d,w){var v=d==null?undefined:d[w[0]],x=w[2];switch(w[1]){case'==':return v===x;case'!=':return v!==x;case'<':return v<x;case'<=':return v<=x;case'>':return v>x;case'>=':return v>=x;case'in':return Array.isArray(x)&&x.indexOf(v)>=0;case'not-in':return Array.isArray(x)&&x.indexOf(v)<0;case'array-contains':return Array.isArray(v)&&v.indexOf(x)>=0;default:return true}}
-function qs(path,W){var docs=ids(path).map(function(i){return sd(path,i)});if(W&&W.length)docs=docs.filter(function(s){var d=G()[s.ref.path];return W.every(function(w){return wh(d,w)})});return{docs:docs,size:docs.length,empty:!docs.length,metadata:{fromCache:!docs.length},forEach:function(f){docs.forEach(f)},docChanges:function(){return[]}}}
+function qs(path,W){var docs=ids(path).map(function(i){return sd(path,i,1)});if(W&&W.length)docs=docs.filter(function(s){var d=G()[s.ref.path];return W.every(function(w){return wh(d,w)})});return{docs:docs,size:docs.length,empty:!docs.length,metadata:{fromCache:!docs.length},forEach:function(f){docs.forEach(f)},docChanges:function(){return[]}}}
 var no=function(){return Promise.resolve()};
 /* 마스터 계정 손 입력(12-05 「Gi 입력 전부」): 인원·장비·근태 달력·청소·공지 지우기·전화·임시직·휴무 근태·링고벨 문서를 사람이 누른 직후(20초 안)에만 서버(rv_gi_adm_set)로 → 모니터링 PC 가 관제앱 db 에 넣는다 */
 var ACT=0;['pointerdown','click','input','change','keydown'].forEach(function(k){document.addEventListener(k,function(e){if(e.isTrusted)ACT=Date.now()},true)});
