@@ -471,6 +471,9 @@ const ERR={net:'연결이 안 됩니다. 잠시 뒤 다시 해 주세요',bad:'�
 let TOK='',ME=null,NAVK='live';
 const NAVX=[{k:'me',s:'내정보',v:'vMe',ic:'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0'}];
 async function giSearch(){const gs=()=>{try{const w=$('liveF').contentWindow;return w&&w.gjSrch||null}catch(e){return null}};
+  /*BS1212 마스터: 지도 탭에서는 하단 돋보기 = 지도 검색(점소·노선·간선사·일반 장소), 지도 위 검색칸은 없앰*/
+  if(!$('vMap').hidden){let r=null;for(let i=0;i<40;i++){try{r=$('mapF').contentWindow.rvSrch}catch(e){r=null}if(r)break;await new Promise(z=>setTimeout(z,250))}
+    if(r)r.toggle();else toast('지도를 여는 중입니다 · 잠시 뒤 다시 눌러 주세요');return}
   if($('vLive').hidden){const x=MENU.find(m=>m.k==='live');if(x)navGo(x)}
   for(let i=0;i<40&&!gs();i++)await new Promise(r=>setTimeout(r,250));
   const g=gs();if(!g){toast('관제 화면을 여는 중입니다 · 잠시 뒤 다시 눌러 주세요');return}

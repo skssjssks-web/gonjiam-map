@@ -407,6 +407,24 @@ body.phin .vq{border-color:#C2620A}
 .vk.pu{color:#1B64DA;border-color:#1B64DA;background:#fff}.vk.dj{color:#6A1FB0;border-color:#6A1FB0;background:#fff}
 @media (prefers-color-scheme:dark){.vk.hd{background:#E8EEF4;color:#191F28;border-color:#E8EEF4}.vk.sh,.vk.t11{color:#fff;border-color:#AEB9C6;background:transparent}.vk.pu{color:#8EBBFF;border-color:#8EBBFF;background:transparent}.vk.dj{color:#D2B0FF;border-color:#D2B0FF;background:transparent}}
 .vkw{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px}.vkw .vk{font-size:12.5px;line-height:20px;padding:1px 7px}
+/* BS1212 Gi 안에서는 위 검색칸 대신 Gi 하단 돋보기 → 아래 검색칸 */
+html.gim .acct.app{display:none}html.bso #loc{display:none}
+html.gim .row1 .phs{margin-top:0;height:34px}
+.qc{align-self:flex-start;max-width:100%;height:34px;display:flex;align-items:center;gap:6px;border-radius:99px;border:1.5px solid #3182F6;background:var(--card);color:#1B64DA;font:inherit;font-size:13px;font-weight:800;padding:0 4px 0 12px;box-shadow:var(--sh);cursor:pointer}
+.qc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qc i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#E8F1FE;color:#1B64DA;flex:0 0 auto}
+html.gim .row1{justify-content:flex-start}html.gim .row1 #live{margin-left:auto}
+.bs{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:10px;z-index:45;display:flex;flex-direction:column;gap:6px}
+.bsr{display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow:auto;border-radius:12px}
+.bsi{display:flex;gap:6px;align-items:center;background:var(--card);border:2px solid #3182F6;border-radius:14px;padding:5px 5px 5px 12px;box-shadow:0 10px 30px rgba(11,27,58,.28)}
+.bsi svg{flex:0 0 auto;width:20px;height:20px;fill:none;stroke:#3182F6;stroke-width:2.4;stroke-linecap:round}
+.bsi .search{flex:1;border:0;box-shadow:none;height:40px;padding:0 4px;font-size:15px;background:transparent}
+.bsi .search:focus{outline:none}
+.bsi button{flex:0 0 auto;height:40px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;padding:0 14px;cursor:pointer}
+.sq{background:var(--card);border:1.5px solid #3182F6;border-radius:12px;box-shadow:var(--sh);display:flex;flex-direction:column;flex:0 0 auto}
+.sq .ph{display:flex;align-items:center;gap:6px;padding:7px 12px;font-size:12.5px;font-weight:800;color:#1B64DA;border-bottom:1px solid var(--line)}.sq .ph b{margin-left:auto;font-size:12px;color:var(--ink2)}
+.sq button{display:flex;align-items:center;gap:6px;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:800}
+.sq button .m{font-size:12.5px;color:var(--ink2)}.sq button .c{margin-left:auto;font-size:12px;color:#C0265A}
+.bsr .vq,.bsr .pq{flex:0 0 auto;max-height:none}
 /* 일반 장소 검색(PQ1212) */
 .pq{background:var(--card);border:1.5px solid #0E9F6E;border-radius:12px;box-shadow:var(--sh);max-height:42vh;overflow:auto;display:flex;flex-direction:column}
 .vq:not([hidden])+.pq{max-height:26vh}
@@ -712,7 +730,7 @@ function init(){
   $('q').addEventListener('focus',()=>{lvLoad(false);vqDraw()});
   if(ME){lvChips();lvLoad(true);setInterval(()=>{if(!document.hidden)lvLoad(false)},120000)}
   $('live').addEventListener('click',toggleLive);
-  phInit();
+  phInit();if(GIM)bsInit();
   apply(false);
 }
 function lbl(){const l=map.getLevel();document.body.classList.add('lbl');document.body.classList.toggle('lbls',l>=10);document.body.classList.toggle('lblx',l>=12)}
@@ -735,6 +753,7 @@ function apply(fit){
   const tgt=q?hits:vis;
   if(tgt.length&&(fit||q)){const b=new kakao.maps.LatLngBounds();tgt.forEach(p=>b.extend(new kakao.maps.LatLng(p[10],p[11])));b.extend(new kakao.maps.LatLng(HUB.lat,HUB.lon));map.setBounds(b)}
   SHIT=hits.length;pqKick();
+  if(GIM){sqDraw(q?hits:[],false);return}
   if(q&&!hits.length&&!vqHas()&&q.length<2)toast('「'+$('q').value.trim()+'」 찾는 점소가 없어요',1800);
   if(q&&hits.length===1)pick(hits[0]);
 }
@@ -1191,12 +1210,33 @@ async function seSave(){if(!SE)return;const r=SE.row;
   if(!j||!j.ok){toast('저장 못 했어요 · '+(j&&SERR[j.err]||j&&j.err||'연결'),2800);return}
   toast((j.added?'추가했어요':'저장했어요')+' · 지도를 다시 불러와요',1500);setTimeout(()=>{store.del(RVD);location.reload()},1500)}
 
+// ===== BS1212: Gi 안(iframe)에서는 위 검색칸 없애고 Gi 하단 돋보기로 여는 아래 검색칸 =====
+const GIM=(()=>{try{return window.parent!==window}catch(e){return true}})();
+let BSO=false,SQH=[],SQI=false;
+function bsInit(){document.documentElement.classList.add('gim');
+  const r1=document.querySelector('.row1'),ph=document.querySelector('.phs');if(ph)r1.insertBefore(ph,r1.firstChild);
+  const qc=document.createElement('button');qc.type='button';qc.className='qc';qc.id='qc';qc.hidden=true;qc.innerHTML='<span></span><i aria-label="검색 지우기">✕</i>';$('top').insertBefore(qc,document.querySelector('.row2'));
+  qc.addEventListener('click',e=>{if(e.target.closest('i')){bsClear();return}bsOpen()});
+  const b=document.createElement('div');b.className='bs';b.id='bs';b.hidden=true;
+  b.innerHTML='<div class="bsr" id="bsr"><div class="sq" id="sq" hidden></div></div><div class="bsi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg><button type="button" id="bsX">닫기</button></div>';
+  document.body.appendChild(b);b.querySelector('.bsi').insertBefore($('q'),$('bsX'));
+  $('bsX').addEventListener('click',bsClose);
+  $('sq').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const h=SQH[+t.dataset.i];if(!h)return;bsClose();if(SQI)pickIn(h);else pick(h)});
+  window.rvSrch={open:bsOpen,close:bsClose,toggle:()=>BSO?bsClose():bsOpen(),isOpen:()=>BSO}}
+function bsOpen(){if(!GIM)return;BSO=true;document.documentElement.classList.add('bso');$('bs').hidden=false;$('qc').hidden=true;closeSheet();setTimeout(()=>{try{$('q').focus()}catch(e){}},30)}
+function bsClose(){if(!GIM||!BSO)return;BSO=false;document.documentElement.classList.remove('bso');$('bs').hidden=true;try{$('q').blur()}catch(e){}qcSync()}
+function bsClear(){$('q').value='';VQ=[];if($('vq'))$('vq').hidden=true;apply(true);qcSync()}
+function qcSync(){if(!GIM)return;const q=$('q').value.trim(),c=$('qc');c.hidden=BSO||!q;c.querySelector('span').textContent='🔎 '+q}
+function sqDraw(h,isIn){if(!GIM)return;const x=$('sq');SQH=h.slice(0,30);SQI=isIn;if(!SQH.length){x.hidden=true;x.innerHTML='';qcSync();return}
+  x.innerHTML='<div class="ph">🏢 점소<b>'+h.length+'곳</b></div>'+SQH.map((p,i)=>isIn?'<button type="button" data-i="'+i+'">'+esc(String(p[1]).replace(/(Sub|Hub)$/,''))+'<span class="c">'+esc(p[0])+'</span></button>':
+    '<button type="button" data-i="'+i+'"><span class="m">'+esc(p[0])+(p[3]==='상차 노선'?'반':'')+'</span><span class="m">'+esc(p[1]||'')+'</span>'+esc(fnm(p))+'<span class="c">'+esc(p[5])+'</span></button>').join('');x.hidden=false;qcSync()}
+
 // ===== 일반 장소 검색 (PQ1212): 점소 결과는 그대로, 카카오 장소·주소 검색을 아래에 덧붙임 =====
 let SHIT=0,PQ=[],PQQ='',PQT=null,PQOV=null,PQCUR=null,PQSEQ=0;
 const PQCACHE={};
-function pqBox(){let x=$('pq');if(x)return x;x=document.createElement('div');x.id='pq';x.className='pq';x.hidden=true;$('top').insertBefore(x,$('top').querySelector('.row2')||$('chips'));
+function pqBox(){let x=$('pq');if(x)return x;x=document.createElement('div');x.id='pq';x.className='pq';x.hidden=true;if(GIM)$('bsr').appendChild(x);else $('top').insertBefore(x,$('top').querySelector('.row2')||$('chips'));
   x.addEventListener('click',e=>{const g=e.target.closest('.pgo');if(g){pqRun($('q').value.trim(),true);return}
-    const b=e.target.closest('.pr');if(!b)return;const it=PQ[+b.dataset.i];if(!it)return;x.hidden=true;$('q').blur();pqPick(it)});return x}
+    const b=e.target.closest('.pr');if(!b)return;const it=PQ[+b.dataset.i];if(!it)return;x.hidden=true;$('q').blur();bsClose();pqPick(it)});return x}
 function pqKick(){clearTimeout(PQT);const q=$('q').value.trim(),x=pqBox();
   if(q.length<2){x.hidden=true;PQ=[];PQQ='';pqClear();return}
   if(q===PQQ&&PQ.length){x.hidden=false;return}
@@ -1313,6 +1353,7 @@ function applyIn(fit){inBuild();
   const tgt=q?hits:vis;
   if(tgt.length&&(fit||q)){const b=new kakao.maps.LatLngBounds();tgt.forEach(r=>b.extend(new kakao.maps.LatLng(r[6],r[7])));b.extend(new kakao.maps.LatLng(HUB.lat,HUB.lon));map.setBounds(b)}
   SHIT=hits.length;pqKick();
+  if(GIM){sqDraw(q?hits:[],true);return}
   if(q&&!hits.length&&!vqHas()&&q.length<2)toast('「'+$('q').value.trim()+'」 찾는 '+(isEt()?'그외':'입고')+' 점소가 없어요',1800);
   if(q&&hits.length===1)pickIn(hits[0]);
 }
@@ -1675,8 +1716,8 @@ function vqFind(q){const out=[];if(!LV||!q)return out;const qs=q.replace(/\s/g,'
     if(/환적|plt/.test(qs))K.push(['iplt','환적PLT '+S.iplt[1].length+'대','']);if(/미입고|미출발/.test(qs))K.push(['ino','미입고 '+S.ino[1].length+'대',''])}
   return K.map(k=>({t:'k',k})).concat(out.slice(0,30))}
 let VQ=[];
-function vqDraw(){let x=$('vq');if(!x){x=document.createElement('div');x.id='vq';x.className='vq';$('top').insertBefore(x,$('top').children[1]);
-    x.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=VQ[+b.dataset.i];if(!it)return;x.hidden=true;$('q').blur();
+function vqDraw(){let x=$('vq');if(!x){x=document.createElement('div');x.id='vq';x.className='vq';if(GIM)$('bsr').insertBefore(x,$('pq'));else $('top').insertBefore(x,$('top').children[1]);
+    x.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=VQ[+b.dataset.i];if(!it)return;x.hidden=true;$('q').blur();bsClose();
       if(it.t==='k')lvList(it.k[0],it.k[2]);else lvCar(it.v)})}
   const q=$('q').value.trim();if(!ME||PH==='etc'||!q){x.hidden=true;VQ=[];return}
   if(!LV){x.hidden=true;return}VQ=vqFind(q);if(!VQ.length){x.hidden=true;return}
