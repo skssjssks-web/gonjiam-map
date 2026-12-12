@@ -609,8 +609,10 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
   $('idGo').disabled=false;$('idGo').textContent='바꾸기';delete $('idGo').dataset.ok;
   if(j&&j.ok){ME.login=j.login;meText();$('idN').value='';e.textContent='';toast('아이디를 '+j.login+' 로 바꿨습니다');return}
   e.textContent=!j?ERR.net:j.err==='dup'?'이미 쓰는 아이디입니다':j.err==='form'?'글자·숫자 2~32자로 넣어 주세요':j.err==='not_admin'?'다시 로그인해 주세요':'안 됐습니다. 다시 해 주세요'};
-let mpT0=0,mpTm=0;function mpHide(){const d=$('mpLd');if(!d||!mpT0)return;const w=Math.max(0,1400-(Date.now()-mpT0));mpT0=0;clearTimeout(mpTm);setTimeout(()=>{d.classList.add('off');setTimeout(()=>{if(!mpT0)d.classList.add('gone')},400)},w)}
-function mapOpen(){const d=$('mpLd'),f=$('mapF');if(d){d.classList.remove('gone','off')}mpT0=Date.now();clearTimeout(mpTm);mpTm=setTimeout(mpHide,12000);f.onload=mpHide;f.src='../'}
+/*LD1212 마스터 「로딩 화면 더 짧게」: 최소 1.4초 → 0.3초, 지도 그려진 신호(rv ready)를 받으면 바로 닫음*/
+let mpT0=0,mpTm=0;function mpHide(){const d=$('mpLd');if(!d||!mpT0)return;const w=Math.max(0,300-(Date.now()-mpT0));mpT0=0;clearTimeout(mpTm);setTimeout(()=>{d.classList.add('off');setTimeout(()=>{if(!mpT0)d.classList.add('gone')},400)},w)}
+function mapOpen(){const d=$('mpLd'),f=$('mapF');if(d){d.classList.remove('gone','off')}mpT0=Date.now();clearTimeout(mpTm);mpTm=setTimeout(mpHide,12000);f.onload=()=>{clearTimeout(mpTm);mpTm=setTimeout(mpHide,2500)};f.src='../'}
+addEventListener('message',e=>{try{if(e.data&&e.data.rv==='ready'&&e.source===$('mapF').contentWindow)mpHide()}catch(x){}});
 function view(v){['vHome','vLive','vMap','vAdm','vMe','vBus','vIn','vLock'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr();PM.w=null;pmUi()}window.scrollTo(0,0)}
 /*KEEP1211 마스터 12-11 「한 번 로그인한 기기는 장기 미사용 말고는 로그인 안 뜨게」.
   ① 기기에 남은 토큰+내 정보가 있으면 서버 답을 기다리지 않고 바로 연다(새로고침·새 판·탭 다시 열림·엔진 탭 자동 재시작 모두). 확인은 뒤에서.

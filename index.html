@@ -8,8 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="곤지암로드"><meta name="application-name" content="곤지암로드">
 <title>곤지암 Road View</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+KR:wght@400..800&family=Montserrat:wght@700&display=swap">
+<!-- LD1212 빨리 열기: 서버·지도 미리 연결, 글꼴은 화면 막지 않게 -->
+<link rel="preconnect" href="https://dzizyirxriqkqtxqmjcj.supabase.co" crossorigin><link rel="preconnect" href="https://dapi.kakao.com"><link rel="preconnect" href="https://t1.daumcdn.net"><link rel="preconnect" href="https://map.daumcdn.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+KR:wght@400..800&family=Montserrat:wght@700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--rv1:#191F28;--rv2:#3182F6;--rvb:#3182F6;--rvi:#fff;--bg:#F2F4F6;--card:#fff;--card2:#F7F8FA;--ink:#191F28;--ink2:#4E5968;--mute:#333D4B;--line:#E5E8EB;--line2:#D1D6DB;--acc:#C2620A;--ok:#3182F6;--no:#F04452;--up:#F04452;--down:#0E9F6E;--sh:0 4px 20px rgba(25,31,40,.10)}
 @media (prefers-color-scheme:dark){:root{--rv1:#F2F4F6;--rv2:#4C9AFF;--rvb:#3182F6;--rvi:#fff;--bg:#101013;--card:#1C1C21;--card2:#25252B;--ink:#F2F4F6;--ink2:#B0B8C1;--mute:#D1D6DB;--line:#33333B;--line2:#45454E;--acc:#FFA94D;--ok:#4C9AFF;--no:#FF6B7A;--up:#FF6B7A;--down:#3DD598;--sh:0 4px 20px rgba(0,0,0,.5)}}
@@ -567,10 +569,10 @@ let TOK='',ME=null,ST=[],map=null,items=[],cur=null,liveOn=false,traffic=false,f
 let POS=null,meOv=null,meCir=null,watchId=null,follow=false,nearOpen=false,nearAt=0,lines={hub:[],me:[]},fitKey='',RP=null,mf=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function toast(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>e.style.display='none',ms)}
-function loadSdk(){return new Promise((res,rej)=>{
+let SDKP=null;function loadSdk(){if(SDKP)return SDKP;return SDKP=new Promise((res,rej)=>{
   if(window.kakao&&kakao.maps&&kakao.maps.Map){res();return}
   const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+JSKEY+'&autoload=false&libraries=services';
-  s.onload=()=>{try{kakao.maps.load(res)}catch(e){rej(e)}};s.onerror=()=>rej(new Error('sdk'));document.head.appendChild(s);
+  s.onload=()=>{try{kakao.maps.load(res)}catch(e){rej(e)}};s.onerror=()=>{SDKP=null;rej(new Error('sdk'))};document.head.appendChild(s);
   setTimeout(()=>rej(new Error('timeout')),15000);
 })}
 async function rpc(n,a){
@@ -586,7 +588,7 @@ const ERR={bad:'아이디나 비밀번호가 달라요',locked:'5번 틀려서 �
   expired:'로그인 기간(30일)이 지나서 다시 로그인해 주세요',idle:'2주 동안 쓰지 않아 로그아웃됐어요. 다시 로그인해 주세요',net:'연결이 안 돼요. 인터넷을 확인해 주세요'};
 function errMsg(j){if(!j)return ERR.net;if(j.err==='bad'&&j.left!=null)return ERR.bad+` · ${j.left}번 더 틀리면 10분 동안 잠겨요`;
   if(j.err==='locked')return ERR.locked+` · ${j.min||10}분 뒤 다시 해 주세요`;return ERR[j.err]||'다시 해 주세요'}
-function showGate(msg,mode){if(!/[?&]old=1/.test(location.search)){try{(window.top||window).location.replace(new URL('gi/',location.href).href);return}catch(e){location.replace('gi/');return}}$('gate').style.display='flex';$('top').hidden=true;$('ge').textContent=msg||'';
+function showGate(msg,mode){store.del(RVD);if(!/[?&]old=1/.test(location.search)){try{(window.top||window).location.replace(new URL('gi/',location.href).href);return}catch(e){location.replace('gi/');return}}$('gate').style.display='flex';$('top').hidden=true;$('ge').textContent=msg||'';
   $('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';setTimeout(()=>{(mode==='setup'?$('sck'):($('gid').value?$('gpw'):$('gid'))).focus()},50)}
 let started=false;
 async function start(j){
@@ -598,12 +600,25 @@ async function start(j){
   $('top').hidden=false;$('loc').hidden=false;
   try{await loadSdk()}catch(e){toast('카카오 지도를 불러오지 못했어요.\n인터넷을 확인하고 새로고침해 주세요.');return}
   started=true;init();
+  try{if(parent!==window)parent.postMessage({rv:'ready'},'*')}catch(e){}
 }
+const RVD='gj_rv_data',rvSig=j=>JSON.stringify([j.stores,j.inbound,j.etc]);
 async function openWith(tok){
-  TOK=tok;let j=null;try{j=await rpc('rv_data_get',{p_token:tok})}catch(e){}
+  TOK=tok;loadSdk().catch(()=>{});
+  // LD1212: 이 기기에 지난 자료가 있으면 서버 답을 기다리지 않고 바로 지도를 그림 → 서버 답은 뒤에서 확인
+  let C=null;try{C=JSON.parse(store.get(RVD)||'null')}catch(e){}if(C&&C.tok!==tok)C=null;
+  const fresh=rpc('rv_data_get',{p_token:tok}).then(j=>j,()=>null);
+  if(C&&C.j&&C.j.ok){await null;start(C.j);fresh.then(j=>{
+      if(!j)return;
+      if(!j.ok){store.del(RVD);store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':errMsg(j));return}
+      const ch=rvSig(j)!==rvSig(C.j);store.set(RVD,JSON.stringify({tok,j}));
+      if(ch){toast('점소 자료가 바뀌어 새로 불러와요',1200);setTimeout(()=>location.reload(),900)}
+      else if(j.name!==C.j.name||!!j.admin!==!!C.j.admin){ME={name:j.name,login:j.login,admin:!!j.admin};badge()}});
+    return true}
+  const j=await fresh;
   if(!j){showGate(ERR.net);return false}
-  if(!j.ok){store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':errMsg(j));return false}
-  store.set('gj_rv_tok',tok);await start(j);return true;
+  if(!j.ok){store.del(RVD);store.del('gj_rv_tok');TOK='';showGate(j.err==='none'?'':errMsg(j));return false}
+  store.set('gj_rv_tok',tok);store.set(RVD,JSON.stringify({tok,j}));await start(j);return true;
 }
 async function afterAuth(j){if(j&&j.ok&&j.token){await openWith(j.token);return}
   if(j&&j.need_setup){$('sid').value=$('gid').value.trim();showGate('','setup');return}
@@ -890,7 +905,7 @@ async function sxSave(p,d){const lat=Math.round(d.lat*1e5)/1e5,lon=Math.round(d.
   p[10]=j.lat;p[11]=j.lon;p[18]='정확';if(j.addr)p[9]=j.addr;delete cache[p[5]];delete mcache[p[5]];if(RP===p)clearRoute();
   const g=items.find(g=>g.ps.includes(p));if(g&&g.ps.length===1)g.ov.setPosition(new kakao.maps.LatLng(p[10],p[11]));
   $('sxR').innerHTML='<p class="cur" style="color:var(--down)">✅ '+esc(p[4])+' 위치 바꿈 → '+esc(j.addr||addr||'')+' ('+j.lat+', '+j.lon+')'+(noAddr?' · 주소 글은 그대로예요':'')+'</p>';$('sxQ').value='';
-  toast('저장했어요 · '+p[4],2000);if(g&&g.ps.length>1)setTimeout(()=>location.reload(),1500);
+  toast('저장했어요 · '+p[4],2000);if(g&&g.ps.length>1)setTimeout(()=>{store.del(RVD);location.reload()},1500);
 }
 // ===== 내 위치 · 도로 경로 · 도착 예정 (2026-11-06) =====
 const tm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
@@ -1150,7 +1165,7 @@ function seInit(){
     if(!b.classList.contains('arm')){b.dataset.t=b.textContent;b.textContent=b.dataset.c;b.classList.add('arm');setTimeout(()=>{if(b.isConnected){b.textContent=b.dataset.t;b.classList.remove('arm')}},4000);return}
     if(!confirm(SE.row[4]+' 점소를 지도에서 지울까요?\n지우기 전 자료는 서버에 한 벌 남아요.'))return;
     b.disabled=true;let j=null;try{j=await rpc('rv_store_del',{p_token:TOK,p_code:SE.old})}catch(x){}b.disabled=false;
-    if(!j||!j.ok){toast('안 지웠어요 · '+(j&&j.err||'연결'),2500);return}toast('지웠어요 · 다시 불러와요',1500);setTimeout(()=>location.reload(),1500)});
+    if(!j||!j.ok){toast('안 지웠어요 · '+(j&&j.err||'연결'),2500);return}toast('지웠어요 · 다시 불러와요',1500);setTimeout(()=>{store.del(RVD);location.reload()},1500)});
 }
 async function seCalc(){if(!SE||!SE.loc){toast('주소로 위치를 먼저 찾아 주세요',2200);return}const r=SE.row,b=$('seCalc');b.disabled=true;b.textContent='계산 중…';
   const post=o=>fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({tok:TOK},o))}).then(x=>x.json());
@@ -1174,7 +1189,7 @@ async function seSave(){if(!SE)return;const r=SE.row;
   if(!confirm((SE.old?'고친 내용을 저장할까요?':'새 점소를 추가할까요?')+'\n\n'+r[0]+' · '+(r[1]||'-')+' · '+r[4]+' ('+r[5]+')\n'+r[9]+'\n가는길 '+(+r[12]).toFixed(1)+'km · 다회전 '+hm(r[17])+'\n\n저장하기 전 자료는 서버에 한 벌 남아요.'))return;
   const b=$('seSave');b.disabled=true;let j=null;try{j=await rpc('rv_store_save',{p_token:TOK,p_old:SE.old,p_row:r})}catch(x){}b.disabled=false;
   if(!j||!j.ok){toast('저장 못 했어요 · '+(j&&SERR[j.err]||j&&j.err||'연결'),2800);return}
-  toast((j.added?'추가했어요':'저장했어요')+' · 지도를 다시 불러와요',1500);setTimeout(()=>location.reload(),1500)}
+  toast((j.added?'추가했어요':'저장했어요')+' · 지도를 다시 불러와요',1500);setTimeout(()=>{store.del(RVD);location.reload()},1500)}
 
 // ===== 일반 장소 검색 (PQ1212): 점소 결과는 그대로, 카카오 장소·주소 검색을 아래에 덧붙임 =====
 let SHIT=0,PQ=[],PQQ='',PQT=null,PQOV=null,PQCUR=null,PQSEQ=0;
