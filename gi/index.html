@@ -64,6 +64,15 @@ input:focus,select:focus{border-color:var(--blue)}
 .ares{margin:8px 0 4px;padding:10px 12px;border:1.5px solid #B9D4FB;border-radius:12px;background:#EEF5FF}.ares b{display:block;font-size:13.5px;color:var(--navy);margin-bottom:6px}.ares .cpr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ares .cpl{font-size:12px;font-weight:800;color:var(--sub)}.ares .code{font-size:15px}.ares .cpb,.admH .cpb{height:26px;padding:0 9px;border-radius:7px;border:1px solid #B9D4FB;background:#fff;color:#1B64DA;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .admH{display:flex;align-items:center;gap:8px;margin:2px 0 10px}.admH b{font-size:17px;font-weight:800;color:var(--navy)}
 /*LK1210 계정 관리 밀기 줄·권한 가림막*/
+/*PM1212 화면 밀기·권한 설정 창*/
+#vMe,#vAdm{touch-action:pan-y}#meAdm .pmPc{display:none}@media (hover:hover) and (pointer:fine){#meAdm .pmPc{display:flex;width:100%;height:44px;margin-bottom:10px;justify-content:center}}#vMe.pmIn,#vAdm.pmIn{animation:pmInR .22s ease-out}#vMe.pmBk{animation:pmInL .22s ease-out}@keyframes pmInR{from{transform:translateX(42%);opacity:.4}to{transform:none;opacity:1}}@keyframes pmInL{from{transform:translateX(-42%);opacity:.4}to{transform:none;opacity:1}}
+.acc .nm{display:flex;align-items:center;flex-wrap:wrap;row-gap:4px}.acc .nm .pmA{margin-left:auto;height:28px;padding:0 10px;border-radius:8px;border:1.5px solid #3182F6;background:#3182F6;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}.acc .nm .pmA.has{background:#fff;color:#1B64DA}
+#pmD{position:fixed;inset:0;z-index:2147483100;background:rgba(11,27,58,.4);display:flex;align-items:flex-end;justify-content:center}#pmD .pmw{width:100%;max-width:480px;max-height:90vh;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#pmD .pmh{display:flex;align-items:center;gap:8px;margin-bottom:12px}#pmD .pmh b{font-size:17px;font-weight:800;color:var(--navy);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pmD .pmh button{margin-left:auto;flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:18px;font-weight:800;cursor:pointer}
+#pmD label.pmg{display:flex!important;flex-direction:row!important;text-align:left;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--navy);margin:0 0 10px}#pmD .pmg select{flex:1;width:auto!important;margin:0!important;height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;font-size:14px;font-weight:800;background:var(--card);color:var(--navy)}
+#pmD .pmr{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}#pmD .pmr>span:first-child{flex:1;min-width:0;font-size:14.5px;font-weight:800;color:var(--navy);word-break:keep-all}#pmD .pmr small{display:block;font-size:11.5px;font-weight:700;color:var(--sub)}
+#pmD .pmt{flex:none;min-width:64px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}#pmD .pmt.on{background:#3182F6;border-color:#3182F6;color:#fff}#pmD .pmx{flex:none;text-align:right;font-size:12px;font-weight:800;color:var(--sub)}
+#pmD .pmf{display:flex;gap:8px;margin-top:12px}#pmD .pmf .btn{flex:1;height:44px}#pmD .pme{font-size:13px;font-weight:800;color:var(--red);margin-top:8px;min-height:1em}#pmD .pme.pmok{color:var(--green)}
 /*LK1210c 등급별 보기 설정판*/
 #pmB table{width:100%;border-collapse:collapse;font-size:13.5px}#pmB th{font-size:12.5px;font-weight:800;color:var(--sub);padding:4px 2px 8px;text-align:center}#pmB th:first-child{text-align:left}
 #pmB td{padding:5px 2px;border-top:1px solid var(--line);text-align:center}#pmB td:first-child{text-align:left;font-weight:800;color:var(--navy);word-break:keep-all}#pmB td:first-child small{display:block;font-size:11.5px;font-weight:700;color:var(--sub)}
@@ -200,7 +209,7 @@ html[data-gi=dark] #vIn .ginrw{background:#3A1E1E;border-color:#5A2A2A;color:#FF
     <section id="vLock" hidden></section>
     <section id="vBus" hidden><div class="busH"><button class="btn sm ghost" id="busBk" type="button">← 뒤로</button><b>통근버스 시간표</b><button class="btn sm ghost" id="busRe" type="button">새로 읽기</button></div><div id="busB"></div></section>
     <section id="vMe" hidden>
-      <div id="meAdm" hidden><div class="admSw" id="admGo" role="button" tabindex="0" aria-label="계정 관리 열기 (오른쪽으로 밀기)"><span class="admK" id="admK"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6l-6 6M12 6l6 6l-6 6"/></svg></span><span class="admT"><b>계정 관리</b><small>등록 · 확인번호 · PIN</small></span><span class="admH2">밀어서 열기 ›</span></div></div>
+      <div id="meAdm" hidden><button type="button" class="btn ghost pmPc" onclick="window.__giMeAdm&&__giMeAdm(true)">계정 관리 ›</button></div>
       <div class="card" id="meQk"><h2>설치 · 화면</h2>
         <div class="qkr"><button type="button" class="qkb" id="qkApk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M12 7v7M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg><span>폰 앱 설치</span></button><button type="button" class="qkb" id="qkPc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg><span>PC 바로가기 설치</span></button></div>
         <div class="qkt"><b>화면 색</b><span class="seg3" id="thS"><button type="button" data-t="light">☀ 라이트</button><button type="button" data-t="dark">☾ 나이트</button><button type="button" data-t="auto">폰 따라</button></span></div>
@@ -542,7 +551,7 @@ function giDayRst(){try{if(!ME)return;const n=new Date(Date.now()+9*3600e3),dw=n
 setInterval(giDayRst,5*60e3);setTimeout(giDayRst,20e3);
 /*LK1210 마스터 12-10 「탭을 지우지 말고, 권한 없는 등급이 들어가면 경고 문구로 가리기」: 메뉴는 다 보이고 막힌 탭은 가림막. 자료는 서버가 그대로 안 내려 줌(rv_private.gi_role_ok)*/
 /*LK1210c 등급별 보기: 기본 = 지금 등급표(마스터 12-09), 마스터가 계정 관리 「등급별 보기 설정」에서 끈 것만 빠짐. 화면만 가림(빈 화면), 메뉴 칸·탭은 그대로*/
-const PERM_IT=[['stat','중계기록','메뉴',['top','jo']],['track','추적','메뉴',['top','jo','multi']],['map','지도','메뉴',['top','jo','multi']],['people','인원','메뉴',['top','jo']],['equip','장비','메뉴',['top','jo']],['notice','공지','메뉴',['top','jo']],['rt','실시간 배차표','관제 안',['top','jo']],['gjstf','배차 기준 · 공정별 인원','중계기록 안',['top']],['trk','운송장 조회','추적 안',['top','jo']],['bc','바코드 생성','추적 안',['top','jo']]];
+const PERM_IT=[['stat','중계기록','메뉴',['top','jo']],['track','추적','메뉴',['top','jo','multi']],['map','지도','메뉴',['top','jo','multi']],['people','인원','메뉴',['top','jo']],['equip','장비','메뉴',['top','jo']],['notice','공지','메뉴',['top','jo']],['rt','조건입력','관제 안',['top','jo']],['gjstf','배차 기준 · 공정별 인원','중계기록 안',['top']],['trk','운송장 조회','추적 안',['top','jo']],['bc','바코드 생성','추적 안',['top','jo']]];
 function permDoc(){try{const d=LIVE.db['gi/perm'];return d&&typeof d==='object'?d:{}}catch(e){return {}}}
 function giCan(k){if(!ME)return false;if(ME.admin)return true;const it=PERM_IT.find(x=>x[0]===k);if(!it)return true;const r=ME.role||'multi';if(!it[3].includes(r))return false;const m=permDoc()[r];if(m&&m[k]===false)return false;/*LK1210d 사람별*/const ac=permDoc().acc,a=ac&&ME.login!=null&&ac[String(ME.login)];return !(a&&a[k]===false)}
 window.__giCan=giCan;
@@ -578,15 +587,16 @@ function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
   setInterval(giVwSave,2000);addEventListener('pagehide',giVwSave);document.addEventListener('visibilitychange',giVwSave);
   if(qv==='bar')setTimeout(()=>barTool(),500);if(qv==='search')setTimeout(giSearch,400)}
 function giVwSave(){try{if(!ME)return;const v=['vLive','vMap','vMe'].find(i=>!$(i).hidden);if(!v)return;store.set('gi_vw1211',JSON.stringify({k:NAVK,v,tab:LIVE.tab,sub:LIVE.sub||'',at:Date.now()}))}catch(e){}}
-/*LK1210 계정 관리 줄: 오른쪽으로 밀면 열림(눌러도 열림)*/
-(function(){const sw=$('admGo'),k=$('admK');if(!sw||!k)return;let x0=null,dx=0,mv=false,pid=null;const open=()=>{NAVK='me';view('vAdm')};
-  const max=()=>Math.max(40,sw.clientWidth-k.offsetWidth-12);
-  const back=()=>{sw.classList.add('go');k.style.transform='';setTimeout(()=>sw.classList.remove('go'),200)};
-  sw.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;mv=false;pid=e.pointerId;sw.classList.remove('go')});
-  sw.addEventListener('pointermove',e=>{if(x0==null||e.pointerId!==pid)return;dx=e.clientX-x0;if(Math.abs(dx)>6&&!mv){mv=true;try{sw.setPointerCapture(pid)}catch(x){}}if(mv)k.style.transform='translateX('+Math.max(0,Math.min(max(),dx))+'px)'});
-  const end=e=>{if(x0==null)return;const d=dx,m=mv;x0=null;if(!m){back();return}if(d>max()*0.55){sw.classList.add('go');k.style.transform='translateX('+max()+'px)';setTimeout(()=>{open();k.style.transform='';sw.classList.remove('go')},180)}else back()};
-  sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',()=>{x0=null;back()});
-  sw.addEventListener('click',()=>{if(!mv)open()});sw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})})();
+/*PM1212 마스터 12-13 「계정관리 저 스와이프가 아니라 화면 자체를 우측 화면으로 넘기면 계정관리」: 마스터만. 내정보에서 왼쪽으로 밀면 계정 관리, 계정 관리에서 오른쪽으로 밀면 내정보.
+  가로로 넘치는 칸(단추 줄 등)·글 상자에서 시작한 밀기, 세로 움직임이 더 큰 밀기, 화면 가장자리(폰 뒤로 가기 몸짓)는 무시*/
+(function(){const P={x:0,y:0,on:false,id:null,el:null,t:0};
+  const skip=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.tagName==='TEXTAREA')return true;if(e.id==='vMe'||e.id==='vAdm')return false;if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+  const anim=(el,c)=>{el.classList.remove('pmIn','pmBk');void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),260)};
+  window.__giMeAdm=function(go){if(!ME||!ME.admin)return;if(go){NAVK='me';view('vAdm');anim($('vAdm'),'pmIn')}else{NAVK='me';view('vMe');anim($('vMe'),'pmBk')}};
+  ['vMe','vAdm'].forEach(id=>{const el=$(id);if(!el)return;
+    el.addEventListener('pointerdown',e=>{if(!ME||!ME.admin||e.button>0||$('pmD')){P.on=false;return}const W=innerWidth;if(e.clientX<18||e.clientX>W-18||skip(e.target)){P.on=false;return}P.on=true;P.x=e.clientX;P.y=e.clientY;P.id=e.pointerId;P.el=id;P.t=Date.now()},{passive:true});
+    el.addEventListener('pointerup',e=>{if(!P.on||e.pointerId!==P.id||P.el!==id)return;P.on=false;const dx=e.clientX-P.x,dy=e.clientY-P.y,ms=Date.now()-P.t,far=Math.abs(dx)>Math.min(110,innerWidth*0.28)||(Math.abs(dx)>50&&ms<300);if(!far||Math.abs(dx)<Math.abs(dy)*1.6)return;if(id==='vMe'&&dx<0)window.__giMeAdm(true);else if(id==='vAdm'&&dx>0)window.__giMeAdm(false)},{passive:true});
+    el.addEventListener('pointercancel',()=>{P.on=false},{passive:true})})})();
 /*LK1210c 등급별 보기 설정판(계정 관리 안, 마스터만). 켜짐 = 보임, 꺼짐 = 그 등급 화면에서 빈 화면. 기본 등급표에 없는 칸은 「—」(서버가 자료를 안 줌)*/
 const PM={w:null,sel:'',acc:[]};/*LK1210d 등급별 큰 틀 + 사람(계정)별로 더 숨기기*/
 function pmUi(){const B=$('pmB');if(!B||!ME||!ME.admin)return;const d=permDoc();
@@ -604,6 +614,27 @@ function pmUi(){const B=$('pmB');if(!B||!ME||!ME.admin)return;const d=permDoc();
     try{j=await rpc('rv_gi_perm_set',{p_token:TOK,p_body:body})}catch(x){}$('pmS').disabled=false;
     if(j&&j.ok){LIVE.db['gi/perm']=Object.assign({},body,{at:Date.now()});e.className='pme pmok';e.textContent='✅ 저장했어요 · 다른 폰은 1분 안에 바뀝니다'}
     else e.textContent=j&&j.err==='role'?'마스터 계정만 바꿀 수 있어요':'🔴 저장이 안 됐어요 · 서버 준비(Run) 전이면 안 됩니다'}}
+/*PM1212 계정마다 「권한 설정」 창: 등급 고르기 + 칸마다 보임/숨김. 저장 = 기존 gi/perm.acc(rv_gi_perm_set, 마스터만). 등급에 없는 칸은 서버가 자료를 안 줘서 켤 수 없음 → 등급을 올리면 켜짐*/
+function pmW(){const d=permDoc();return PM.w||(PM.w={top:Object.assign({},d.top||{}),jo:Object.assign({},d.jo||{}),multi:Object.assign({},d.multi||{}),acc:JSON.parse(JSON.stringify(d.acc&&typeof d.acc==='object'?d.acc:{}))})}
+function pmCnt(l){const a=permDoc().acc;return a&&a[String(l)]?Object.keys(a[String(l)]).length:0}
+function pmClose(){const d=$('pmD');if(d)d.remove()}
+function pmOpen(l){pmClose();const A=PM.acc.find(a=>String(a.login)===String(l));if(!A)return;PM.w=null;const w=pmW();const d=document.createElement('div');d.id='pmD';d.onclick=e=>{if(e.target===d)pmClose()};document.body.appendChild(d);pmDraw(A)}
+function pmDraw(A){const d=$('pmD');if(!d)return;const w=pmW(),L=String(A.login),r=A.role||'multi',m=w.acc[L]||{};
+  let h='<div class="pmw" role="dialog" aria-label="권한 설정"><div class="pmh"><b>권한 설정 · '+esc(A.name)+'</b><button type="button" id="pmX" aria-label="닫기">✕</button></div>';
+  h+='<label class="pmg">등급<select id="pmGr"><option value="multi"'+(r==='multi'?' selected':'')+'>멀티</option><option value="jo"'+(r==='jo'?' selected':'')+'>조반장</option><option value="top"'+(r==='top'?' selected':'')+'>상위관리자</option></select></label>';
+  h+='<div class="pmr"><span>관제판<small>메뉴</small></span><span class="pmx">늘 보임</span></div>';
+  h+=PERM_IT.map(it=>{let c;if(!it[3].includes(r))c='<span class="pmx">등급에 없음</span>';else if(w[r][it[0]]===false)c='<span class="pmx">등급에서 숨김</span>';else{const on=m[it[0]]!==false;c='<button type="button" class="pmt'+(on?' on':'')+'" data-k="'+it[0]+'" aria-pressed="'+on+'">'+(on?'보임':'숨김')+'</button>'}return '<div class="pmr"><span>'+esc(it[1])+'<small>'+esc(it[2])+'</small></span>'+c+'</div>'}).join('');
+  h+='<div class="pmf"><button class="btn" type="button" id="pmAS">저장</button><button class="btn ghost" type="button" id="pmAR">처음대로</button></div><div class="pme" id="pmAE"></div></div>';
+  const sc=d.firstChild?d.firstChild.scrollTop:0;d.innerHTML=h;d.firstChild.scrollTop=sc;
+  $('pmX').onclick=pmClose;
+  d.querySelectorAll('.pmt').forEach(b=>b.onclick=()=>{const k=b.dataset.k,o=w.acc[L]||(w.acc[L]={});if(o[k]===false)delete o[k];else o[k]=false;if(!Object.keys(o).length)delete w.acc[L];pmDraw(A);$('pmAE').className='pme';$('pmAE').textContent='저장을 눌러야 적용돼요'});
+  $('pmAR').onclick=()=>{delete w.acc[L];pmDraw(A);$('pmAE').textContent='처음대로(등급 그대로) 돌렸어요 · 저장을 눌러야 적용돼요'};
+  $('pmGr').onchange=async e=>{const v=e.target.value,ac=$('aL').querySelector('.acc[data-l="'+CSS.escape(L)+'"]');const id=ac&&ac.dataset.id;if(!id)return;e.target.disabled=true;let j=null;try{j=await rpc('rv_admin_act',{p_token:TOK,p_account:id,p_action:'role',p_arg:v})}catch(x){}
+    if(j&&j.ok){A.role=v;toast('등급을 '+ROLE[v]+'(으)로 바꿨습니다');loadAcc()}else toast('등급을 못 바꿨습니다');pmDraw(A)};
+  $('pmAS').onclick=async()=>{const e=$('pmAE');e.className='pme';e.textContent='저장하는 중…';$('pmAS').disabled=true;const W=pmW(),ac={};Object.keys(W.acc).forEach(x=>{if(Object.keys(W.acc[x]||{}).length)ac[x]=W.acc[x]});const body={top:W.top,jo:W.jo,multi:W.multi,acc:ac};let j=null;
+    try{j=await rpc('rv_gi_perm_set',{p_token:TOK,p_body:body})}catch(x){}$('pmAS').disabled=false;
+    if(j&&j.ok){LIVE.db['gi/perm']=Object.assign({},body,{at:Date.now()});e.className='pme pmok';e.textContent='✅ 저장했어요 · '+A.name+' 폰은 1분 안에 바뀝니다';PM.w=null;try{pmUi()}catch(x){}loadAcc()}
+    else e.textContent=j&&j.err==='role'?'마스터 계정만 바꿀 수 있어요':'🔴 저장이 안 됐어요 · 다시 눌러 주세요'}}
 function meText(){const j=ME;$('wn').textContent=j.name+' ('+j.login+')';$('meT').innerHTML='<b>'+esc(j.name)+'</b><br>'+(j.admin?'아이디 ':'사번 ')+esc(j.login)+'<br>등급 '+(j.admin?'마스터':esc(ROLE[j.role]||'멀티'));$('idB').hidden=!j.admin}
 $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za-z0-9가-힣._-]{2,32}$/.test(n)){e.textContent='글자·숫자 2~32자로 넣어 주세요 (띄어쓰기 안 됨)';return}
   if(n===ME.login){e.textContent='지금 아이디와 같습니다';return}
@@ -616,7 +647,7 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
 let mpT0=0,mpTm=0;function mpHide(){const d=$('mpLd');if(!d||!mpT0)return;const w=Math.max(0,300-(Date.now()-mpT0));mpT0=0;clearTimeout(mpTm);setTimeout(()=>{d.classList.add('off');setTimeout(()=>{if(!mpT0)d.classList.add('gone')},400)},w)}
 function mapOpen(){const d=$('mpLd'),f=$('mapF');if(d){d.classList.remove('gone','off')}mpT0=Date.now();clearTimeout(mpTm);mpTm=setTimeout(mpHide,12000);f.onload=()=>{clearTimeout(mpTm);mpTm=setTimeout(mpHide,2500)};f.src='../'}
 addEventListener('message',e=>{try{if(e.data&&e.data.rv==='ready'&&e.source===$('mapF').contentWindow)mpHide()}catch(x){}});
-function view(v){['vHome','vLive','vMap','vAdm','vMe','vBus','vIn','vLock'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr();PM.w=null;pmUi()}window.scrollTo(0,0)}
+function view(v){try{pmClose()}catch(e){}['vHome','vLive','vMap','vAdm','vMe','vBus','vIn','vLock'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr();PM.w=null;pmUi()}window.scrollTo(0,0)}
 /*KEEP1211 마스터 12-11 「한 번 로그인한 기기는 장기 미사용 말고는 로그인 안 뜨게」.
   ① 기기에 남은 토큰+내 정보가 있으면 서버 답을 기다리지 않고 바로 연다(새로고침·새 판·탭 다시 열림·엔진 탭 자동 재시작 모두). 확인은 뒤에서.
   ② 서버가 「이 토큰은 끝났다」(없음·기간 지남·오래 안 씀·막힘)고 분명히 답했을 때만 로그인 화면. 서버가 느리거나 죽은 것은 로그인 화면으로 안 보냄.
@@ -1604,14 +1635,14 @@ function barTool(start){let d=$('giBar');d&&d.remove();d=document.createElement(
 // ── 계정 관리 (마스터) ──
 function when(t){if(!t)return '아직 안 들어옴';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 async function loadErr(){const L=$('eL');let j=null;try{j=await rpc('rv_gi_err_list',{p_token:TOK})}catch(e){}
-  if(!j||!j.ok){L.textContent=j?'':ERR.net;return}$('eC').textContent=j.list.length?j.list.length+'건':'';
-  L.innerHTML=j.list.length?j.list.slice(0,20).map(x=>'<div style="padding:7px 0;border-bottom:1px solid var(--line)"><span style="color:var(--sub)">'+esc(when(x.at))+' · '+esc(x.ver)+'</span><br>'+esc(x.msg)+'</div>').join(''):'<p>아직 들어온 오류가 없습니다.</p>'}
+  if(!j||!j.ok){L.textContent=j?'':ERR.net;return}/*PM1212 7일 지난 오류는 숨김*/const old=j.list.filter(x=>Date.now()-(+x.at||0)>7*864e5).length;j.list=j.list.filter(x=>Date.now()-(+x.at||0)<=7*864e5);$('eC').textContent=j.list.length?j.list.length+'건':'';
+  L.innerHTML=j.list.length?j.list.slice(0,20).map(x=>'<div style="padding:7px 0;border-bottom:1px solid var(--line)"><span style="color:var(--sub)">'+esc(when(x.at))+' · '+esc(x.ver)+'</span><br>'+esc(x.msg)+'</div>').join(''):'<p>최근 7일 오류 없음'+(old?' · 지난 오류 '+old+'건 숨김':'')+'</p>'}
 async function loadAcc(){const L=$('aL');let j=null;try{j=await rpc('rv_admin_list',{p_token:TOK})}catch(e){}
   if(!j||!j.ok){L.innerHTML='<p>'+esc(j?'관리자만 볼 수 있습니다':ERR.net)+'</p>';return}
   $('aC').textContent=j.accounts.length+'명';try{PM.acc=j.accounts.filter(a=>!a.admin).map(a=>({login:a.login,name:a.name,role:a.role}));pmUi()}catch(e){}
   L.innerHTML=j.accounts.map(a=>{const st=a.admin?'<span class="chip k">마스터</span>':'<span class="chip">'+esc(ROLE[a.role]||'멀티')+'</span>';
     const s2=a.status==='blocked'?'<span class="chip r">막힘</span>':a.admin_locked||a.locked?'<span class="chip r">잠김</span>':a.setup?'<span class="chip r">PIN 안 정함</span>':'<span class="chip g">사용 중</span>';
-    return `<div class="acc" data-id="${esc(a.id)}" data-l="${esc(a.login)}"><div class="nm">${esc(a.name)} ${st}${s2}</div>
+    const pn=a.admin?0:pmCnt(a.login);return `<div class="acc" data-id="${esc(a.id)}" data-l="${esc(a.login)}"><div class="nm">${esc(a.name)} ${st}${s2}${a.admin?'':`<button type="button" class="pmA${pn?' has':''}" data-pm="${esc(a.login)}">권한 설정${pn?' · 숨김 '+pn:''}</button>`}</div>
     <div class="meta">사번 ${esc(a.login)} · 마지막 ${esc(when(a.last))} · 기기 ${a.sessions.length}대</div>${a.setup&&a.code?`<div class="cpr"><span class="cpl">확인번호</span><span class="code">${esc(a.code)}</span><button class="cpb" data-cp="code" data-c="${esc(a.code)}">번호 복사</button><button class="cpb" data-cp="all" data-c="${esc(a.code)}" data-n="${esc(a.name)}" data-l="${esc(a.login)}">안내문 복사</button><button class="cpb" data-cp="link">설치 링크 복사</button></div>`:''}
     <div class="row">${a.admin?'':`<select data-a="role"><option value="multi"${a.role==='multi'?' selected':''}>멀티</option><option value="jo"${a.role==='jo'?' selected':''}>조반장</option><option value="top"${a.role==='top'?' selected':''}>상위</option></select>`}
     <button class="btn sm ghost" data-a="reset_pw">PIN 초기화</button>
@@ -1634,7 +1665,7 @@ $('vAdm').addEventListener('click',async e=>{const b=e.target.closest('button[da
   const ok=await giCopy(t);toast(ok?(k==='code'?'확인번호 '+c+' 복사했습니다':'안내문을 복사했습니다 · 카톡에 붙여 넣으세요'):'복사가 막혔습니다 · 번호를 길게 눌러 복사해 주세요')},true);
 const ACT={reset_pw:'PIN 초기화',unlock:'잠금 풀기',kill_all:'기기 로그아웃',block:'막기',unblock:'막기 풀기',delete:'삭제'};
 let armed=null;
-$('aL').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.acc').dataset.id,act=b.dataset.a;
+$('aL').addEventListener('click',async e=>{const pb=e.target.closest('button[data-pm]');if(pb){pmOpen(pb.dataset.pm);return}const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.acc').dataset.id,act=b.dataset.a;
   if(['reset_pw','block','delete','kill_all'].includes(act)&&armed!==id+act){armed=id+act;b.textContent='한 번 더 누르면 '+ACT[act];setTimeout(()=>{if(armed===id+act){armed=null;b.textContent=ACT[act]}},3500);return}
   armed=null;b.disabled=true;let j=null;try{j=await rpc('rv_admin_act',{p_token:TOK,p_account:id,p_action:act,p_arg:null})}catch(e){}
   if(!j||!j.ok){toast(j&&j.err==='self'?'내 계정은 막거나 지울 수 없습니다':'안 됐습니다. 다시 해 주세요');b.disabled=false;return}
