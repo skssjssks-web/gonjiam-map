@@ -599,7 +599,7 @@ async function rpc(n,a,ms){const c=typeof AbortController==='function'?new Abort
 function errMsg(j){if(!j)return ERR.net;if(j.err==='locked')return `여러 번 틀려 ${j.min||10}분 동안 잠겼습니다`;if(j.err==='bad'&&j.left!=null)return `사번 또는 PIN이 달라요 · ${j.left}번 더 틀리면 10분 잠깁니다`;return ERR[j.err]||'안 됐습니다. 다시 해 주세요'}
 function showWait(msg){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=true;$('sf').hidden=true;$('gw').hidden=false;$('gw').textContent=msg||'확인하는 중입니다…';$('ge').textContent=''}
 function showGate(msg,mode){$('gw').hidden=true;document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
-function start(j){ME=j;$('gate').hidden=true;$('app').hidden=false;
+function start(j){ME=j;setTimeout(()=>{try{blkPull()}catch(e){}},1500);$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   meText();const nb=$('nav');nb.innerHTML='';
   MENU.filter(x=>x.ready&&x.nav!==false&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.k!=='input')).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{/*SM1212 마스터 12-12 「관제 원터치 시 바로 관제로」: 한 번 = 관제판, 관제판 보는 중 한 번 더 또는 꾹 누르기 = 관제 메뉴(관제판·조건입력·통계·지표관리)*/if(x.k==='live'&&ME){if(GKLP.f){GKLP.f=0;return}if(gsOpen('live')){gkMenuClose();return}if(gkCur()==='live'&&!$('vLive').hidden){gkMenu(b);return}gkMenuClose();giSubClose();gkGo('live');return}if(gsOpen(x.k)){gkMenuClose();giSubClose();return}gkMenuClose();if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};if(x.k==='live')gkLong(b);nb.appendChild(b)});
@@ -908,6 +908,19 @@ function gackFromApp(){try{if(!ME||!ME.admin||!GACK.d||typeof LIVE==='undefined'
   a.k.forEach(k=>{k=String(k||'');if(k&&k.length<=160&&!GACK.s.has(k)){GACK.s.add(k);GACK.q.includes(k)||GACK.q.push(k);n++}});if(n){gackKeep();gackPull()}}catch(e){}}
 setInterval(()=>{gackFromApp();if(!document.hidden&&GACK.d&&(GACK.q.length||Date.now()-GACK.at>20000))gackPull()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GACK.d)gackPull()});
+/* BL1215 마스터 12-15 「한 계정이 반 잠금 해 두면 본인이 바꾸지 않는 한 안 풀리게」: 실시간 배차표 「🔒 내 반 잠금」을 계정 서버 값으로(rv_gi_pref, 내 계정 문서 ack/pref/<계정>, 남에게 안 내려감).
+   읽기 = 켤 때·돌아올 때·3분마다(읽기만), 쓰기 = 잠금 바꿀 때만. 폰 기억 gi_banlk_<아이디>. 서버 함수 없거나 끊기면 안쪽이 예전처럼 기기 값 씀.
+   get(): 배열 = 계정 값, null = 서버에 아직 없음(안쪽이 기기 값 올림), undefined = 아직 모름 */
+const BLK={u:'',v:void 0,q:null,busy:0,at:0,bad:0};
+function blkUser(){const u=(ME&&ME.login)||'';if(BLK.u!==u){BLK.u=u;BLK.v=void 0;BLK.q=null;BLK.at=0;BLK.bad=0;if(u)try{const c=JSON.parse(localStorage.getItem('gi_banlk_'+u)||'null');if(c&&'v' in c)BLK.v=c.v}catch(e){}}return u}
+function blkKeep(v){BLK.v=v;try{BLK.u&&localStorage.setItem('gi_banlk_'+BLK.u,JSON.stringify({v}))}catch(e){}}
+async function blkPull(){const u=blkUser();if(!TOK||!u||BLK.busy)return;if(BLK.q)return blkPush();BLK.busy=1;let j=null;try{j=await rpc('rv_gi_pref',{p_token:TOK},20000)}catch(e){}BLK.busy=0;BLK.at=Date.now();
+  if(u!==BLK.u||BLK.q)return;if(!j||!j.ok){BLK.bad++;return}BLK.bad=0;const p=j.p&&j.p.banlk;blkKeep(p&&Array.isArray(p.v)?p.v.filter(x=>/^\d-\d$/.test(x)):null)}
+async function blkPush(){const u=blkUser();if(!TOK||!u||BLK.busy||!BLK.q)return;const v=BLK.q.v;BLK.busy=1;let j=null;try{j=await rpc('rv_gi_pref',{p_token:TOK,p_k:'banlk',p_v:v,p_set:true},20000)}catch(e){}BLK.busy=0;BLK.at=Date.now();
+  if(u!==BLK.u)return;if(j&&j.ok){BLK.bad=0;if(BLK.q&&BLK.q.v===v)BLK.q=null}else BLK.bad++}
+window.__giBanLk={get:()=>{blkUser();return BLK.q?BLK.q.v:BLK.v},set:a=>{if(!blkUser())return;const v=(Array.isArray(a)?a:[]).map(String).filter(x=>/^\d-\d$/.test(x)).slice(0,8);BLK.q={v};blkKeep(v);blkPush()}};
+setInterval(()=>{if(document.hidden||!TOK)return;const w=BLK.q?Math.min(300000,30000*Math.pow(2,BLK.bad)):BLK.bad?Math.min(1800000,180000*Math.pow(2,BLK.bad)):180000;if(Date.now()-BLK.at>w)blkPull()},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TOK&&Date.now()-BLK.at>15000)blkPull()});
 window.__giTel=function(n){n=String(n||'').replace(/[^\d+]/g,'');if(!n)return;try{const l=document.createElement('a');l.href='tel:'+n;l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500)}catch(e){location.href='tel:'+n}};
 if(window.GiNative&&GiNative.saveFile){window.__giSave=(n,m,d,sh)=>GiNative.saveFile(String(n),String(m),d,!!sh);window.__giShareTxt=t=>GiNative.share(String(t))}
 /* SM1209 v3.9: 공지 그림 여러 장을 공유 창 한 번으로 (GiNative.shareAdd → shareGo) */
