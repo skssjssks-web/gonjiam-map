@@ -916,10 +916,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GACK.d)ga
    읽기 = 켤 때·돌아올 때·3분마다(읽기만), 쓰기 = 잠금 바꿀 때만. 폰 기억 gi_banlk_<아이디>. 서버 함수 없거나 끊기면 안쪽이 예전처럼 기기 값 씀.
    get(): 배열 = 계정 값, null = 서버에 아직 없음(안쪽이 기기 값 올림), undefined = 아직 모름 */
 const BLK={u:'',v:void 0,q:null,busy:0,at:0,bad:0};
+/* AU1216 마스터 12-16 「조건입력 더 자동 세팅」: 안쪽이 자동으로 넣은 조건 값(요일·가동 시작·직출고) 표시 = 계정 서버 값 au16 (사람이 바꾼 칸은 안 덮으려고). get(): undefined = 아직 모름 */
+const AUM={v:void 0,w:0};
+window.__giAu16={get:()=>AUM.v,set:v=>{AUM.v=v;AUM.w=Date.now();if(TOK)rpc('rv_gi_pref',{p_token:TOK,p_k:'au16',p_v:v,p_set:true},20000).catch(()=>{})}};
 function blkUser(){const u=(ME&&ME.login)||'';if(BLK.u!==u){BLK.u=u;BLK.v=void 0;BLK.q=null;BLK.at=0;BLK.bad=0;if(u)try{const c=JSON.parse(localStorage.getItem('gi_banlk_'+u)||'null');if(c&&'v' in c)BLK.v=c.v}catch(e){}}return u}
 function blkKeep(v){BLK.v=v;try{BLK.u&&localStorage.setItem('gi_banlk_'+BLK.u,JSON.stringify({v}))}catch(e){}}
 async function blkPull(){const u=blkUser();if(!TOK||!u||BLK.busy)return;if(BLK.q)return blkPush();BLK.busy=1;let j=null;try{j=await rpc('rv_gi_pref',{p_token:TOK},20000)}catch(e){}BLK.busy=0;BLK.at=Date.now();
-  if(u!==BLK.u||BLK.q)return;if(!j||!j.ok){BLK.bad++;return}BLK.bad=0;const p=j.p&&j.p.banlk;blkKeep(p&&Array.isArray(p.v)?p.v.filter(x=>/^\d-\d$/.test(x)):null)}
+  if(u!==BLK.u||BLK.q)return;if(!j||!j.ok){BLK.bad++;return}BLK.bad=0;try{if(Date.now()-AUM.w>15000){const q=j.p&&j.p.au16;AUM.v=q&&q.v&&typeof q.v==='object'?q.v:null}}catch(e){}const p=j.p&&j.p.banlk;blkKeep(p&&Array.isArray(p.v)?p.v.filter(x=>/^\d-\d$/.test(x)):null)}
 async function blkPush(){const u=blkUser();if(!TOK||!u||BLK.busy||!BLK.q)return;const v=BLK.q.v;BLK.busy=1;let j=null;try{j=await rpc('rv_gi_pref',{p_token:TOK,p_k:'banlk',p_v:v,p_set:true},20000)}catch(e){}BLK.busy=0;BLK.at=Date.now();
   if(u!==BLK.u)return;if(j&&j.ok){BLK.bad=0;if(BLK.q&&BLK.q.v===v)BLK.q=null}else BLK.bad++}
 window.__giBanLk={get:()=>{blkUser();return BLK.q?BLK.q.v:BLK.v},set:a=>{if(!blkUser())return;const v=(Array.isArray(a)?a:[]).map(String).filter(x=>/^\d-\d$/.test(x)).slice(0,8);BLK.q={v};blkKeep(v);blkPush()}};
