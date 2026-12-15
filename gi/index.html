@@ -1593,6 +1593,8 @@ async function updCheck(say){let j=LIVE.db['gi/apk']||null;if(!j||!j.v||say)try{
    계정마다 따로(localStorage gi_al12_<아이디>, 기기마다). 기본값 = 예전 그대로(증·회차 = 화면 띠+폰 알림, 미배차·증차 = 화면 창).
    안쪽 화면(al12Src)이 pipeGAlert(새 증·회차 추천 띠)·g15Pop(수배완료 창)을 감싸 이 설정을 따름. 반 잠금·멀티 숨김·알림 확인(계정 기록)은 그대로 안쪽에서 먼저 거름.
    긴급하차요청(🔔)·앱 설정의 「경보 알림」·폰 앱 백그라운드 경보는 안 건드림. 음성(말소리)은 넣지 않음(마스터 12-06) — 「소리」 = 짧은 삐 소리. */
+/* ⚙ JW1215 스위치(마스터 12-15 「실시간 증·회차 경보 테스트 끝날 때까지 나만 보기 · 경보음·알림 싹 다 안 뜨게」): true = 시험 중(카드 = 마스터만, 증·회차 추천 띠·폰 알림·관제 경보의 증차·회차 줄·폰 앱 백그라운드 증차·회차 경보 모두 끔). 테스트 끝나면 false 로 바꾸면 다 원래대로. 계산·저장·채점은 늘 그대로 */
+window.__giJcTest=true;
 const AL12={K:{jc:{t:'증·회차 추천 알림',d:'새 증차·회차 추천이 뜰 때',scr:'화면 띠'},mb:{t:'미배차·증차 알림',d:'수배중이던 미배차·증차 노선에 차가 잡혔을 때 (수배완료)',scr:'화면 창'}},
   M:[['scr','화면'],['push','폰 알림'],['vib','진동'],['snd','소리']],D:{jc:{on:1,m:['scr','push']},mb:{on:1,m:['scr']}},ac:null};
 function al12Key(){return 'gi_al12_'+(ME&&ME.login||'')}
@@ -1610,7 +1612,7 @@ function al12Fx(k,title,body,test){const c=al12Get()[k];if(!c||(!c.on&&!test))re
   if(m.has('snd'))al12Beep(k)}
 window.__giAl12={cfg:k=>al12Get()[k]||{on:true,m:['scr']},fx:al12Fx};
 function al12Ui(){const box=$('al12B');if(!box||!ME)return;$('al12').hidden=false;const c=al12Get(),mul=al12Mul();
-  box.innerHTML=['jc','mb'].map(k=>{const K=AL12.K[k],x=c[k];if(k==='jc'&&mul)return '<div class="alk"><div class="alh"><b>'+K.t+'<small>멀티 등급은 증·회차 추천을 보지 않아 이 알림이 오지 않아요.</small></b></div></div>';
+  box.innerHTML=['jc','mb'].map(k=>{const K=AL12.K[k],x=c[k];if(k==='jc'&&(mul||window.__giJcTest))return '<div class="alk"><div class="alh"><b>'+K.t+'<small>'+(mul?'멀티 등급은 증·회차 추천을 보지 않아 이 알림이 오지 않아요.':'테스트가 끝날 때까지 증·회차 추천 알림은 모두 꺼 두었어요.')+'</small></b></div></div>';
     const none=x.on&&!x.m.length;
     return '<div class="alk" data-k="'+k+'"><div class="alh"><b>'+K.t+'<small>'+K.d+'</small></b><button type="button" class="tg '+(x.on?'on':'')+'" data-a="on" aria-pressed="'+(x.on?'true':'false')+'">'+(x.on?'켜짐':'꺼짐')+'</button></div>'+
      '<div class="alm" role="group" aria-label="'+K.t+' 방식">'+AL12.M.map(z=>'<button type="button" data-m="'+z[0]+'" class="'+(x.m.includes(z[0])?'on':'')+'" aria-pressed="'+(x.m.includes(z[0])?'true':'false')+'"'+(x.on?'':' disabled')+'>'+(z[0]==='scr'?K.scr:z[1])+'</button>').join('')+'</div>'+
@@ -1626,9 +1628,13 @@ function al12Ui(){const box=$('al12B');if(!box||!ME)return;$('al12').hidden=fals
 // 경보: 관제 자료의 경보 줄이 새로 생기면 알림·음성 (숫자만 바뀐 것은 다시 안 울림)
 /* 12-07 마스터 「주기 확인 말고 새 판이 필요할 때만 Gi 에 보내라」: 새 판을 올릴 때 서버 문서 gi/apk {v,code,all,note} 를 쓴다 → Gi 가 원래 받던 자료 갱신에 실려 오는 그 순간에만 설치 안내(따로 확인 안 함) */
 const AL={seen:null};
+/* JW1215 폰 앱 백그라운드 경보: 앱의 「울리지 않을 낱말」에 증차·회차를 넣고(시험 중), 스위치 끄면 넣은 것만 뺌. 조용한 시간 등 다른 값은 그대로 */
+function jwNative(){if(!NV||typeof NV.getAlertOpt!=='function'||typeof NV.setAlertOpt!=='function')return;const o=String(NV.getAlertOpt()||'').split('|'),qs=o[0]||'',qe=o[1]||'',w=(o.slice(2).join(' ')||'').split(',').map(x=>x.trim()).filter(Boolean),J=['증차','회차'],mine=store.get('gi_jw15m')==='1';let n=w.slice();
+  if(window.__giJcTest){J.forEach(k=>n.includes(k)||n.push(k));store.set('gi_jw15m','1')}else if(mine){n=n.filter(k=>!J.includes(k));store.set('gi_jw15m','0')}else return;
+  if(n.join(',')!==w.join(','))NV.setAlertOpt(qs,qe,n.join(','))}
 function liveAlerts(){const L=LIVE.db['private/live'],a=L&&L.snap&&Array.isArray(L.snap.alerts)?L.snap.alerts.map(String):[];const key=s=>s.replace(/\d+/g,'#');
   const now=new Set(a.map(key));if(AL.seen===null){AL.seen=now;return}
-  const fresh=a.filter(s=>!AL.seen.has(key(s))).filter(s=>{try{const c=al12Get();if(!/증차|회차/.test(s))return true;return c.jc.on&&!al12Mul()}catch(e){return true}});AL.seen=now;if(!fresh.length||!NV)return;
+  try{jwNative()}catch(e){}const fresh=a.filter(s=>!AL.seen.has(key(s))).filter(s=>{try{const c=al12Get();if(!/증차|회차/.test(s))return true;if(window.__giJcTest)return false;return c.jc.on&&!al12Mul()}catch(e){return true}});AL.seen=now;if(!fresh.length||!NV)return;
   if(opt.get('noti')){nv('notify','관제 경보',fresh.join(' / '),9100);nv('vibrate',500)}
   /* v3.0 마스터 12-06: 음성 경보 울리지 않음 */}
 
