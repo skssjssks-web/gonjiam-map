@@ -65,7 +65,7 @@ input:focus,select:focus{border-color:var(--blue)}
 .admH{display:flex;align-items:center;gap:8px;margin:2px 0 10px}.admH b{font-size:17px;font-weight:800;color:var(--navy)}
 /*LK1210 계정 관리 밀기 줄·권한 가림막*/
 /*PM1212 화면 밀기·권한 설정 창*/
-#vMe,#vAdm,#vLock{touch-action:pan-y}#vLock{min-height:calc(100vh - 80px)}#meAdm .pmPc{display:none}@media (hover:hover) and (pointer:fine){#meAdm .pmPc{display:flex;width:100%;height:44px;margin-bottom:10px;justify-content:center}}#vMe.pmIn,#vAdm.pmIn{animation:pmInR .22s ease-out}#vMe.pmBk{animation:pmInL .22s ease-out}@keyframes pmInR{from{transform:translateX(42%);opacity:.4}to{transform:none;opacity:1}}@keyframes pmInL{from{transform:translateX(-42%);opacity:.4}to{transform:none;opacity:1}}
+#vMe,#vAdm,#vLock,#vIn{touch-action:pan-y}#vLock{min-height:calc(100vh - 80px)}#meAdm .pmPc{display:none}@media (hover:hover) and (pointer:fine){#meAdm .pmPc{display:flex;width:100%;height:44px;margin-bottom:10px;justify-content:center}}#vMe.pmIn,#vAdm.pmIn{animation:pmInR .22s ease-out}#vMe.pmBk{animation:pmInL .22s ease-out}@keyframes pmInR{from{transform:translateX(42%);opacity:.4}to{transform:none;opacity:1}}@keyframes pmInL{from{transform:translateX(-42%);opacity:.4}to{transform:none;opacity:1}}
 .acc .nm{display:flex;align-items:center;flex-wrap:wrap;row-gap:4px}.acc .nm .pmA{margin-left:auto;height:28px;padding:0 10px;border-radius:8px;border:1.5px solid #3182F6;background:#3182F6;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}.acc .nm .pmA.has{background:#fff;color:#1B64DA}
 #pmD{position:fixed;inset:0;z-index:2147483100;background:rgba(11,27,58,.4);display:flex;align-items:flex-end;justify-content:center}#pmD .pmw{width:100%;max-width:480px;max-height:90vh;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 #pmD .pmh{display:flex;align-items:center;gap:8px;margin-bottom:12px}#pmD .pmh b{font-size:17px;font-weight:800;color:var(--navy);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pmD .pmh button{margin-left:auto;flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:18px;font-weight:800;cursor:pointer}
@@ -539,8 +539,8 @@ function gkPlace(m,b){const nb=$('nav'),nh=nb?nb.getBoundingClientRect().height:
   $('gkMbg').hidden=false;m.hidden=false;requestAnimationFrame(()=>m.classList.add('on'))}
 /* 12-08 마스터 「내 출고분 입력 탭을 중계기록 조회 탭 옆으로」: 하단 「입력」 칸을 없애고, 중계기록 탭 줄 맨 끝 「입력」 탭이 이 화면을 연다(관제 화면 안 탭이 parent.__giInTab 를 부름). 하단은 중계기록에 불 켜 둠.
    관제 화면 묶음이 새 판(「입력」 탭 있음)일 때만 안쪽이 __giInTab(1) 을 부름 → 그때부터 하단 「입력」 칸을 뺌(gi_intab). 옛 묶음이면 하단 칸 그대로라 입력 길이 끊기지 않음 */
-window.__giInTab=function(q){if(!ME||!ME.admin)return false;if(q){if(store.get('gi_intab')!=='1'){store.set('gi_intab','1');try{const b=document.querySelector('#nav button[data-k="input"]');if(b){b.remove();$('nav').classList.toggle('n10',document.querySelectorAll('#nav button[data-k]').length>=10)}}catch(e){}}return true}NAVK='stat';view('vIn');return true};
-const GIN_TABS=[['sum','중계내역'],['map','출고분'],['hub','조기·직출고'],['look','조회']];
+window.__giInTab=function(q){if(!ME||!ME.admin)return false;if(q){if(store.get('gi_intab')!=='1'){store.set('gi_intab','1');try{const b=document.querySelector('#nav button[data-k="input"]');if(b){b.remove();$('nav').classList.toggle('n10',document.querySelectorAll('#nav button[data-k]').length>=10)}}catch(e){}}return true}NAVK='stat';/*HM1215 밀기 방향 맞춤(입력 = 중계기록과 추적 사이)*/let d0=1;try{d0=GSL.cur!=null&&GSL.cur>1.5?-1:1;GSL.cur=1.5}catch(e){}view('vIn');try{gslAnim($('vIn'),d0)}catch(e){}return true};
+const GIN_TABS=[['sum','중계내역'],['map','출고분'],['hub','조기·직출고']];/*HM1215 조회 탭은 12-14 LK1214 로 없어짐*/
 function ginTabGo(t){const x=MENU.find(m=>m.k==='stat');if(x)navGo(Object.assign({},x,{sub:t}))}
 /* 12-09 마스터 「실시간을 관제 탭 안에」: 하단 실시간 칸 없앰 → 관제 화면 맨 위 「관제판 | 실시간」 단추(giSegSrc)가 이걸 부름. 하단 불은 관제에 그대로. 멀티는 실시간 권한이 없어 단추 안 보임 */
 window.__giSeg=function(t){const r=MENU.find(m=>m.k==='rt'),ok=giCan('rt');if(!t)return !!ME;if(!ok&&t==='plan'){lockView(r);return true}const x=t==='plan'?r:MENU.find(m=>m.k==='live');navGo(Object.assign({},x,{k:'live'}));return true};
@@ -579,15 +579,15 @@ const PERM_W={j:''};setInterval(()=>{try{if(!ME||ME.admin)return;const j=JSON.st
   하단 메뉴 순서(관제→중계기록→추적→지도→인원→장비→공지→내정보)로 오른쪽 메뉴면 오른쪽에서, 왼쪽 메뉴면 왼쪽에서. 관제 메뉴(관제판·조건입력·통계·지표관리)도 그 순서. 같은 화면 다시 그리기·자동 갱신 땐 안 움직임.
   el.animate 만 씀(칸 class·글자 안 바꿈 → 관제판 gjMorph·스크롤 그대로). 끄기 localStorage gi_sl="0"*/
 const GSL={cur:null,d:0,t:0},GSL_ORD=['live','stat','track','map','people','equip','notice','me','input'];
-function gslPos(k,tab,sub){let i=GSL_ORD.indexOf(k);if(i<0)i=0;if(k==='live'){if(tab==='plan')i+=.1;else if(tab==='log')i+=sub==='clm'?.3:.2}return i}
+function gslPos(k,tab,sub){if(k==='input')return 1.5;/*HM1215*/let i=GSL_ORD.indexOf(k);if(i<0)i=0;if(k==='live'){if(tab==='plan')i+=.1;else if(tab==='log')i+=sub==='clm'?.3:.2}return i}
 function gslOff(){try{return localStorage.getItem('gi_sl')==='0'||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}}
 function gslAnim(el,d){if(!el||!d||gslOff()||!el.animate)return;try{(el.getAnimations?el.getAnimations():[]).forEach(a=>{if(a.id==='gsl')a.cancel()});const a=el.animate([{transform:'translateX('+(d>0?42:-42)+'%)',opacity:.4},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});a.id='gsl'}catch(e){}}
 window.__giSlide=gslAnim;
 /*SW1214 손가락으로 옆으로 밀면 이웃 화면. 차례 = 하단 메뉴 순서, 관제는 관제판→조건입력→통계→지표관리, 내정보 다음 계정 관리(마스터). 권한 없는 화면은 건너뜀*/
-function gswSeq(){const o=[];[...document.querySelectorAll('#nav button[data-k]')].forEach(b=>{const k=b.dataset.k;if(k==='live'){o.push('live');if(giCan('rt'))o.push('plan');if(giCan('stat'))o.push('rec','clm');return}if(k==='input')return;/*자료입력은 밀기 차례에서 뺌(글 넣는 화면)*/if(k==='me'){o.push('me');if(ME&&ME.admin)o.push('adm');return}const x=MENU.find(m=>m.k===k);if(x&&roleOk(x))o.push(k)});return o}
-function gswCur(){if(!$('vAdm').hidden)return 'adm';if(!$('vMe').hidden)return 'me';if(!$('vLive').hidden&&NAVK==='live')return gkCur()||'live';return NAVK}
+function gswSeq(){const o=[];[...document.querySelectorAll('#nav button[data-k]')].forEach(b=>{const k=b.dataset.k;if(k==='live'){o.push('live');if(giCan('rt'))o.push('plan');if(giCan('stat'))o.push('rec','clm');return}if(k==='input')return;/*자료입력은 밀기 차례에서 뺌(글 넣는 화면)*/if(k==='me'){o.push('me');if(ME&&ME.admin)o.push('adm');return}const x=MENU.find(m=>m.k===k);if(x&&roleOk(x)){o.push(k);/*HM1215 중계기록 마지막 탭(조기·직출고) 다음 = 내 출고분 입력(마스터)*/if(k==='stat'&&ME&&ME.admin)o.push('input')}});return o}
+function gswCur(){if(!$('vIn').hidden)return 'input';/*HM1215*/if(!$('vAdm').hidden)return 'adm';if(!$('vMe').hidden)return 'me';if(!$('vLive').hidden&&NAVK==='live')return gkCur()||'live';return NAVK}
 function gswGo(dir){if(!ME||!dir)return false;const q=gswSeq(),c=gswCur();let k=q[q.indexOf(c)+dir];if(q.indexOf(c)<0){/*권한 가림 화면 등 차례에 없는 화면 = 하단 메뉴 자리로 이웃 찾기*/const F=[...document.querySelectorAll('#nav button[data-k]')].map(b=>b.dataset.k).flatMap(x=>x==='live'?['live','plan','rec','clm']:x==='me'?['me','adm']:[x]);k=null;for(let j=F.indexOf(c)+dir;j>=0&&j<F.length&&F.indexOf(c)>=0;j+=dir)if(q.includes(F[j])){k=F[j];break}}if(!k)return false;try{gkMenuClose();giSubClose()}catch(e){}
-  if(k==='adm'){window.__giMeAdm(true);return true}if(c==='adm'&&k==='me'){window.__giMeAdm(false);return true}
+  if(k==='adm'){window.__giMeAdm(true);return true}if(k==='input'){window.__giInTab();return true}/*HM1215*/if(c==='adm'&&k==='me'){window.__giMeAdm(false);return true}
   /*OV1215b 앞으로 들어가면 첫 세부 탭, 뒤로 들어가면 마지막 세부 탭*/const ed=t=>{const b=gswTabs(t);return dir>0?b[0]:b[b.length-1]};
   if(k==='plan'){const r=MENU.find(m=>m.k==='rt'),sb=ed('plan')||r.sub||'';navGo(Object.assign({},r,{k:'live',sub:sb}));gswKeep('plan',dir);return true}
   if(['live','rec','clm'].includes(k)){gkGo(k);return true}if(k==='me'){navGo(NAVX[0]);return true}const x=MENU.find(m=>m.k===k);if(x){if(x.tab){const sb=ed(x.tab)||x.sub||'';navGo(Object.assign({},x,{sub:sb}));gswKeep(x.tab,dir)}else navGo(x);return true}return false}
@@ -626,10 +626,10 @@ function giVwSave(){try{if(!ME)return;const v=['vLive','vMap','vMe'].find(i=>!$(
 /*PM1212 마스터 12-13 「계정관리 저 스와이프가 아니라 화면 자체를 우측 화면으로 넘기면 계정관리」: 마스터만. 내정보에서 왼쪽으로 밀면 계정 관리, 계정 관리에서 오른쪽으로 밀면 내정보.
   가로로 넘치는 칸(단추 줄 등)·글 상자에서 시작한 밀기, 세로 움직임이 더 큰 밀기, 화면 가장자리(폰 뒤로 가기 몸짓)는 무시*/
 (function(){const P={x:0,y:0,on:false,id:null,el:null,t:0};
-  const skip=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.tagName==='TEXTAREA')return true;if(e.id==='vMe'||e.id==='vAdm'||e.id==='vLock')return false;if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+  const skip=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(/^(TEXTAREA|INPUT|SELECT)$/.test(e.tagName))return true;if(e.id==='vMe'||e.id==='vAdm'||e.id==='vLock'||e.id==='vIn')return false;if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
   const anim=(el,c)=>{el.classList.remove('pmIn','pmBk');void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),260)};
   window.__giMeAdm=function(go){if(!ME||!ME.admin)return;GSL.cur=gslPos('me');if(go){NAVK='me';view('vAdm');anim($('vAdm'),'pmIn')}else{NAVK='me';view('vMe');anim($('vMe'),'pmBk')}};
-  ['vMe','vAdm','vLock'].forEach(id=>{const el=$(id);if(!el)return;
+  ['vMe','vAdm','vLock','vIn'].forEach(id=>{const el=$(id);if(!el)return;/*HM1215 vIn 추가*/
     el.addEventListener('pointerdown',e=>{if(!ME||e.button>0||$('pmD')){P.on=false;return}const W=innerWidth;if(e.clientX<18||e.clientX>W-18||skip(e.target)){P.on=false;return}P.on=true;P.x=e.clientX;P.y=e.clientY;P.id=e.pointerId;P.el=id;P.t=Date.now()},{passive:true});
     el.addEventListener('pointerup',e=>{if(!P.on||e.pointerId!==P.id||P.el!==id)return;P.on=false;const dx=e.clientX-P.x,dy=e.clientY-P.y,ms=Date.now()-P.t,far=Math.abs(dx)>Math.min(110,innerWidth*0.28)||(Math.abs(dx)>50&&ms<300);if(!far||Math.abs(dx)<Math.abs(dy)*1.6)return;window.__giSwipe(dx<0?1:-1)},{passive:true});
     el.addEventListener('pointercancel',()=>{P.on=false},{passive:true})})})();
