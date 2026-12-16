@@ -2234,11 +2234,27 @@ var bot,bub,pan,dim,TAB='job',MSG=[],shown={},firstRun=true;
 function mk(){if(bot||!D.body)return!!bot;var st=D.createElement('style');st.id='gbCss';st.textContent=CSS;D.head.appendChild(st);
  bot=D.createElement('button');bot.type='button';bot.id='gbBot';bot.hidden=true;bot.setAttribute('aria-label','Gi봇 열기');
  bot.innerHTML='<span class="gr" aria-hidden="true"></span><img src="bot-face.webp" alt=""><span class="gk" aria-hidden="true"></span>';
- bot.addEventListener('click',function(){open('job')});
+ bot.addEventListener('click',function(e){if(DRAGGED){DRAGGED=0;e.preventDefault();e.stopPropagation();return}open('job')});drag();place();
  bub=D.createElement('div');bub.id='gbBub';bub.hidden=true;bub.setAttribute('role','status');bub.setAttribute('aria-live','polite');
  dim=D.createElement('div');dim.id='gbDim';dim.hidden=true;dim.addEventListener('click',close);
  pan=D.createElement('section');pan.id='gbPan';pan.hidden=true;pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Gi봇');
  D.body.appendChild(bub);D.body.appendChild(bot);D.body.appendChild(dim);D.body.appendChild(pan);return true}
+/* 12-16 마스터 「봇 위치를 이동시킬 수 있게」: 끌어서 옮김(8px 넘게 움직이면 끌기), 자리는 기기에 기억(gi_bot_pos = 오른쪽·아래에서 떨어진 px). 원래 자리 = 내정보 Gi봇 카드 단추 */
+var DRAGGED=0,POS=null;
+function posGet(){if(POS)return POS;try{var o=JSON.parse(LS('gi_bot_pos')||'null');if(o&&isFinite(o.r)&&isFinite(o.b))POS={r:+o.r,b:+o.b}}catch(e){}return POS}
+function clampPos(o){var W=innerWidth,H=innerHeight,S=58;return{r:Math.max(6,Math.min(W-S-6,o.r)),b:Math.max(62,Math.min(H-S-56,o.b))}}
+function place(){if(!bot)return;var o=posGet();if(!o){bot.style.right=bot.style.bottom='';if(bub){bub.style.right=bub.style.left=bub.style.bottom=bub.style.top='';bub.style.alignItems=''}return}
+ o=clampPos(o);bot.style.right=o.r+'px';bot.style.bottom='calc('+o.b+'px + env(safe-area-inset-bottom,0px))';
+ if(bub){var left=o.r>innerWidth/2,up=o.b<innerHeight-330;bub.style.right=left?'auto':'12px';bub.style.left=left?'12px':'auto';bub.style.alignItems=left?'flex-start':'flex-end';
+  if(up){bub.style.top='auto';bub.style.bottom='calc('+(o.b+68)+'px + env(safe-area-inset-bottom,0px))'}else{bub.style.bottom='auto';bub.style.top=(innerHeight-o.b+10)+'px'}}}
+function atHome(){var o=posGet();return !o||(o.r<90&&o.b<170)}
+function drag(){var sx,sy,sr,sb,on=false,mv=false,last=0;
+ bot.style.touchAction='none';
+ bot.addEventListener('pointerdown',function(e){if(e.button)return;var r=bot.getBoundingClientRect();sx=e.clientX;sy=e.clientY;sr=innerWidth-r.right;sb=innerHeight-r.bottom;on=true;mv=false;try{bot.setPointerCapture(e.pointerId)}catch(x){}});
+ bot.addEventListener('pointermove',function(e){if(!on)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.abs(dx)+Math.abs(dy)<8)return;mv=true;POS=clampPos({r:sr-dx,b:sb-dy});bot.style.transition='none';if(bub)bub.hidden=true;place();e.preventDefault()});
+ function end(e){if(!on)return;on=false;try{bot.releasePointerCapture(e.pointerId)}catch(x){}bot.style.transition='';if(mv){DRAGGED=1;setTimeout(function(){DRAGGED=0},350);LS('gi_bot_pos',JSON.stringify(POS));tick()}
+}
+ bot.addEventListener('pointerup',end);bot.addEventListener('pointercancel',end);addEventListener('resize',place)}
 function inner(){try{var f=D.getElementById('liveF');return f&&f.contentWindow&&f.contentWindow.document}catch(e){return null}}
 function hideNow(){if(!me())return true;var m=D.getElementById('vMap');if(m&&!m.hidden)return true;var lk=D.getElementById('vLock');if(lk&&!lk.hidden)return true;
  if(R.classList.contains('gtsopen'))return true;var d=inner();if(d){if(d.documentElement.classList.contains('gtsopen'))return true;var bc=d.getElementById('bcvw');if(bc&&bc.offsetParent)return true;var sh=d.getElementById('sheet');if(sh&&sh.classList.contains('on')&&sh.offsetHeight>innerHeight*.5)return true}
@@ -2307,16 +2323,16 @@ function open(t){if(!mk())return;TAB=t||TAB;pan.hidden=false;dim.hidden=false;bu
 function close(){if(!pan)return;pan.hidden=true;dim.hidden=true;tick()}
 window.__gbOpen=open;window.__gbState=function(){var J=jobs();return{st:state(J),jobs:J}};window.__gbAns=function(k){return ans(k)};
 /* ── 돌기 ── */
-function tick(){try{if(!mk())return;var on=!isOff()&&!hideNow();R.classList.toggle('gibot-on',!isOff()&&!!me());
+function tick(){try{if(!mk())return;var on=!isOff()&&!hideNow();R.classList.toggle('gibot-on',!isOff()&&!!me()&&atHome());
   if(!on){bot.hidden=true;bub.hidden=true;if(isOff()&&!pan.hidden)close();return}
   var J=jobs(),s=state(J);bot.hidden=false;if(bot.__s!==s){bot.__s=s;bot.className=s==='idle'?'':s;bot.querySelector('.gk').textContent=s==='red'?'!':s==='ok'?'✓':'';bot.setAttribute('aria-label','Gi봇 열기 · '+STN[s])}
   if(pan.hidden)bubs(J);else{bub.hidden=true;if(TAB==='job')draw()}}catch(e){}}
 /* 내정보 「Gi봇」 카드: 켜기·끄기(기기마다) */
 function meCard(){var vm=D.getElementById('vMe'),old=D.getElementById('gbMe');if(!me()){if(old)old.remove();return}if(!vm||old)return;var c=D.createElement('div');c.className='card';c.id='gbMe';
  var anchor=D.getElementById('al12')||D.getElementById('meQk');if(anchor&&anchor.parentNode===vm)anchor.after(c);else vm.appendChild(c);
- function paint(){var off=isOff();c.innerHTML='<h2 style="display:flex;align-items:center;gap:8px"><img src="bot-face.webp" alt="" style="width:28px;height:28px;border-radius:50%">Gi봇</h2><p style="font-size:13.5px;font-weight:700;color:var(--sub,#4E5968);margin:0 0 10px;line-height:1.5">오른쪽 아래 Gi 아이콘. 예약 일 진행·끝을 말풍선으로 알려 주고, 누르면 오늘 일과 물어보기가 열려요.</p>'+
-  '<div style="display:flex;gap:8px"><button type="button" class="btn'+(off?' ghost':'')+'" data-v="1" style="flex:1">켜기</button><button type="button" class="btn'+(off?'':' ghost')+'" data-v="0" style="flex:1">끄기</button></div>';
-  c.querySelectorAll('button').forEach(function(b){b.onclick=function(){LS('gi_bot',b.getAttribute('data-v')==='0'?'0':null);paint();tick()}})}paint()}
+ function paint(){var off=isOff();c.innerHTML='<h2 style="display:flex;align-items:center;gap:8px"><img src="bot-face.webp" alt="" style="width:28px;height:28px;border-radius:50%">Gi봇</h2><p style="font-size:13.5px;font-weight:700;color:var(--sub,#4E5968);margin:0 0 10px;line-height:1.5">오른쪽 아래 Gi 아이콘. 예약 일 진행·끝을 말풍선으로 알려 주고, 누르면 오늘 일과 물어보기가 열려요. 아이콘을 손으로 끌면 자리를 옮길 수 있어요.</p>'+
+  '<div style="display:flex;gap:8px"><button type="button" class="btn'+(off?' ghost':'')+'" data-v="1" style="flex:1">켜기</button><button type="button" class="btn'+(off?'':' ghost')+'" data-v="0" style="flex:1">끄기</button></div><button type="button" class="btn ghost" data-v="home" style="width:100%;margin-top:8px">아이콘 원래 자리로</button>';
+  c.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-v')==='home'){POS=null;LS('gi_bot_pos',null);place();tick();try{toast('Gi봇을 원래 자리로 옮겼어요')}catch(e){}return}LS('gi_bot',b.getAttribute('data-v')==='0'?'0':null);paint();tick()}})}paint()}
 function go(){mk();meCard();tick();setInterval(tick,5000);setInterval(meCard,4000);addEventListener('resize',tick);if(window.visualViewport)visualViewport.addEventListener('resize',tick);
  D.addEventListener('keydown',function(e){if(e.key==='Escape'&&pan&&!pan.hidden)close()});D.addEventListener('click',function(){setTimeout(tick,300)},true)}
 D.readyState==='loading'?D.addEventListener('DOMContentLoaded',go):go()})();
