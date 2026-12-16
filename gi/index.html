@@ -2159,7 +2159,8 @@ function ymd(t){return K(t).toISOString().slice(0,10)}
 function todayAt(h,m){var d=K();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,m)-9*3600e3}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function LV(){try{return LIVE}catch(e){return null}}
-function me(){try{return ME}catch(e){return null}}
+var GB_ALL=false;/* 12-16 마스터 「일단은 내 계정에만」 — 동료에게도 열 때 true 로 */
+function me(){try{return ME&&(GB_ALL||ME.admin)?ME:null}catch(e){return null}}
 var SCH=[{k:'1353',h:13,m:53,n:'하루 기록 보관',p:'daily/'},{k:'1405',h:14,m:5,n:'배차시트 초기화'},{k:'1412',h:14,m:12,n:'조건입력 비우기',p:'cur/plan'},
  {k:'1425',h:14,m:25,n:'복습 채점',p:'learnsc_bt/'},{k:'1443',h:14,m:43,n:'J5 채점',p:'learn/j5'},{k:'1517',h:15,m:17,n:'창고 복사'},{k:'1847',h:18,m:47,n:'비교일 계산',p:'private/j5x'}];
 function haveAt(p){var L=LV();if(!L||!L.have)return 0;var mx=0;for(var k in L.have){if(p.slice(-1)==='/'?k.indexOf(p)===0:k===p){var a=+L.have[k]||0;if(a>mx)mx=a}}return mx}
@@ -2311,7 +2312,7 @@ function tick(){try{if(!mk())return;var on=!isOff()&&!hideNow();R.classList.togg
   var J=jobs(),s=state(J);bot.hidden=false;if(bot.__s!==s){bot.__s=s;bot.className=s==='idle'?'':s;bot.querySelector('.gk').textContent=s==='red'?'!':s==='ok'?'✓':'';bot.setAttribute('aria-label','Gi봇 열기 · '+STN[s])}
   if(pan.hidden)bubs(J);else{bub.hidden=true;if(TAB==='job')draw()}}catch(e){}}
 /* 내정보 「Gi봇」 카드: 켜기·끄기(기기마다) */
-function meCard(){var vm=D.getElementById('vMe');if(!vm||D.getElementById('gbMe'))return;var c=D.createElement('div');c.className='card';c.id='gbMe';
+function meCard(){var vm=D.getElementById('vMe'),old=D.getElementById('gbMe');if(!me()){if(old)old.remove();return}if(!vm||old)return;var c=D.createElement('div');c.className='card';c.id='gbMe';
  var anchor=D.getElementById('al12')||D.getElementById('meQk');if(anchor&&anchor.parentNode===vm)anchor.after(c);else vm.appendChild(c);
  function paint(){var off=isOff();c.innerHTML='<h2 style="display:flex;align-items:center;gap:8px"><img src="bot-face.webp" alt="" style="width:28px;height:28px;border-radius:50%">Gi봇</h2><p style="font-size:13.5px;font-weight:700;color:var(--sub,#4E5968);margin:0 0 10px;line-height:1.5">오른쪽 아래 Gi 아이콘. 예약 일 진행·끝을 말풍선으로 알려 주고, 누르면 오늘 일과 물어보기가 열려요.</p>'+
   '<div style="display:flex;gap:8px"><button type="button" class="btn'+(off?' ghost':'')+'" data-v="1" style="flex:1">켜기</button><button type="button" class="btn'+(off?'':' ghost')+'" data-v="0" style="flex:1">끄기</button></div>';
