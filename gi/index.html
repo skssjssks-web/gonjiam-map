@@ -2181,8 +2181,8 @@ function link(){var L=LV(),x=L&&L.db&&L.db['private/live'];if(!x||!x.at)return n
 function ackGet(){try{return JSON.parse(LS('gi_bot_ack')||'{}')}catch(e){return{}}}
 function ackSet(k){var a=ackGet();a[k]=Date.now();var ks=Object.keys(a);if(ks.length>60)ks.sort(function(x,y){return a[x]-a[y]}).slice(0,ks.length-60).forEach(function(x){delete a[x]});LS('gi_bot_ack',JSON.stringify(a))}
 function evKey(j){return ymd()+'|'+j.k+'|'+j.st}
-function state(J){var now=Date.now(),ack=ackGet();
- if(J.some(function(j){return j.st==='run'}))return'run';
+function state(J){var now=Date.now(),ack=ackGet(),T=[];try{T=tasks()}catch(e){}
+ if(J.some(function(j){return j.st==='run'})||T.some(function(t){return t.st==='run'&&now-(+t.at||0)<3*3600e3}))return'run';
  if(J.some(function(j){return j.st==='red'&&!ack[evKey(j)]}))return'red';
  if(J.some(function(j){return j.st==='ok'&&now-j.at<10*60e3}))return'ok';return'idle'}
 var STN={idle:'쉬는 중',run:'일하는 중',ok:'끝',red:'경고'};
@@ -2229,12 +2229,12 @@ var CSS='#gbBot{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset
 'html[data-theme=dark] .gbj .jm,html[data-theme=dark] .gbb .gs,html[data-theme=dark] .gba .ar span,html[data-theme=dark] .gba .at,html[data-theme=dark] .gba .as,html[data-theme=dark] .gbnote{color:#AEB9C7}'+
 'html[data-theme=dark] .gba{background:#1E2733;border-color:#2C3745}html[data-theme=dark] .gba p,html[data-theme=dark] .gba .ab span{color:#D5DEE9}html[data-theme=dark] #gbPan .pt button:not(.on),html[data-theme=dark] #gbPan .pc{background:#24303D;color:#D5DEE9}'+
 'html[data-theme=dark] .gbch button,html[data-theme=dark] #gbPan form.gbq input{background:#1E2733;border-color:#334152;color:#E8EEF6}html[data-theme=dark] .gbj{border-color:#26313D}html[data-theme=dark] #gbPan form.gbq{border-color:#26313D}'+
-'@media (prefers-reduced-motion:reduce){#gbBot .gr,#gbBot img,#gbBot .gk,.gbb,#gbPan{animation:none!important}}';
+'.gbtc{display:flex;gap:6px;margin:0 0 10px}.gbtc div{flex:1;border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;font-weight:800}.gbtc b{display:block;font-size:20px;line-height:1.2}'+'.gbt{border:1.5px solid #E5E8EB;border-radius:14px;padding:10px 12px;margin:0 0 8px;cursor:pointer}.gbt.on{border-color:#3182F6}.gbt .tn{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:800;color:#191F28}.gbt .tn span{font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;white-space:nowrap;align-self:flex-start}'+'.gbt .tm{font-size:12.5px;font-weight:700;color:#333D4B;margin-top:3px;line-height:1.45}.gbt .tq{font-size:13px;font-weight:700;color:#333D4B;background:#F7F9FC;border-radius:10px;padding:8px 10px;margin-top:8px;white-space:pre-wrap;word-break:break-all}'+'.gbt .ts{margin-top:8px;display:flex;flex-direction:column;gap:5px}.gbt .ts div{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#191F28}.gbt .ts i{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#C5CCD6}'+'.gbt .ts i.ok{background:#12A05C}.gbt .ts i.run{background:#3182F6;animation:gbP2 1.2s infinite}.gbt .ta{font-size:13.5px;font-weight:700;color:#191F28;border-left:3px solid #3182F6;padding:2px 0 2px 10px;margin-top:8px;white-space:pre-wrap;line-height:1.5}'+'@keyframes gbP2{50%{opacity:.45}}#gbPan .gbq.geni input{font-size:16px}#gbPan .gbq.geni button{flex-basis:64px;width:64px}'+'html[data-theme=dark] .gbt{border-color:#2C3745}html[data-theme=dark] .gbt .tn,html[data-theme=dark] .gbt .ts div,html[data-theme=dark] .gbt .ta{color:#E8EEF6}html[data-theme=dark] .gbt .tm{color:#AEB9C7}html[data-theme=dark] .gbt .tq{background:#1E2733;color:#D5DEE9}'+'@media (prefers-reduced-motion:reduce){#gbBot .gr,#gbBot img,#gbBot .gk,.gbb,#gbPan{animation:none!important}}';
 var bot,bub,pan,dim,TAB='job',MSG=[],shown={},firstRun=true;
 function mk(){if(bot||!D.body)return!!bot;var st=D.createElement('style');st.id='gbCss';st.textContent=CSS;D.head.appendChild(st);
  bot=D.createElement('button');bot.type='button';bot.id='gbBot';bot.hidden=true;bot.setAttribute('aria-label','Gi봇 열기');
  bot.innerHTML='<span class="gr" aria-hidden="true"></span><img src="bot-face.webp" alt=""><span class="gk" aria-hidden="true"></span>';
- bot.addEventListener('click',function(e){if(DRAGGED){DRAGGED=0;e.preventDefault();e.stopPropagation();return}open('job')});drag();place();
+ bot.addEventListener('click',function(e){if(DRAGGED){DRAGGED=0;e.preventDefault();e.stopPropagation();return}open('geni')});drag();place();
  bub=D.createElement('div');bub.id='gbBub';bub.hidden=true;bub.setAttribute('role','status');bub.setAttribute('aria-live','polite');
  dim=D.createElement('div');dim.id='gbDim';dim.hidden=true;dim.addEventListener('click',close);
  pan=D.createElement('section');pan.id='gbPan';pan.hidden=true;pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Gi봇');
@@ -2265,14 +2265,14 @@ function modal(d){try{if(!d)return false;var w=d.defaultView,W=w.innerWidth,H=w.
 function bubHtml(j){if(j.st==='run'){var pr=j.pr,w=pr&&pr.of?Math.min(100,Math.round(pr.s/pr.of*100)):0;
   return '<div class="gh"><b>'+esc(j.n)+' 하는 중</b><em>'+(pr&&pr.of?(pr.cnt?pr.s+' / '+pr.of+'개':pr.s+' / '+pr.of+'단계'):esc(j.t))+'</em></div>'+(pr&&pr.of?'<div class="gbbar"><i style="width:'+w+'%"></i></div>':'')+(j.msg?'<span class="gs">'+esc(j.msg)+'</span>':'')}
  if(j.st==='red')return '<span class="gbd" style="background:#E5322D">!</span><span class="gt"><b>'+esc(j.n)+' 확인 필요</b>'+(j.msg?'<span class="gs">'+esc(j.msg)+'</span>':'')+'</span><button type="button" class="gx" data-ack="'+esc(evKey(j))+'">닫기</button>';
- return '<span class="gbd" style="background:#12A05C">✓</span><span class="gt"><b>'+esc(j.t+' '+j.n)+' 끝났어요</b>'+(j.msg?'<span class="gs">'+esc(j.msg)+'</span>':'')+'</span>'}
+ return '<span class="gbd" style="background:#12A05C">✓</span><span class="gt"><b>'+esc((j.t?j.t+' ':'')+j.n)+' 끝났어요</b>'+(j.msg?'<span class="gs">'+esc(j.msg)+'</span>':'')+'</span>'}
 function bubs(J){var now=Date.now(),ack=ackGet(),seen;try{seen=JSON.parse(LS('gi_bot_seen')||'{}')}catch(e){seen={}}var list=[];
  J.forEach(function(j){var k=evKey(j);/* 말풍선은 잠깐만(일하는 중 12초·경고 30초) — 그 뒤엔 얼굴 고리 색으로만, 화면을 계속 가리지 않게 */
   if(j.st==='run'){var rk='run:'+j.k+':'+(j.pr?j.pr.s:'');if(!shown[rk])shown[rk]=now;if(now-shown[rk]<12000)list.push(j)}else if(j.st==='red'&&!ack[k]){if(!shown[k])shown[k]=now;if(now-shown[k]<30000)list.push(j)}
   else if(j.st==='ok'){if(firstRun&&now-j.at>10*60e3)seen[k]=now;if(!seen[k]){seen[k]=now;shown[k]=now}if(shown[k]&&now-shown[k]<12000)list.push(j)}});
  var ks=Object.keys(seen);if(ks.length>80)ks.sort(function(a,b){return seen[a]-seen[b]}).slice(0,ks.length-80).forEach(function(k){delete seen[k]});LS('gi_bot_seen',JSON.stringify(seen));firstRun=false;
  list=list.slice(-3);var h=list.map(function(j){return '<div class="gbb '+(j.st==='run'?'run':j.st==='red'?'red':'ok')+'" data-k="'+esc(j.k)+'">'+bubHtml(j)+'</div>'}).join('');
- if(bub.__h!==h){bub.__h=h;bub.innerHTML=h;bub.querySelectorAll('.gbb').forEach(function(e){e.addEventListener('click',function(ev){var a=ev.target.closest('[data-ack]');if(a){ev.stopPropagation();ackSet(a.getAttribute('data-ack'));tick();return}open('job')})})}
+ if(bub.__h!==h){bub.__h=h;bub.innerHTML=h;bub.querySelectorAll('.gbb').forEach(function(e){e.addEventListener('click',function(ev){var a=ev.target.closest('[data-ack]');if(a){ev.stopPropagation();ackSet(a.getAttribute('data-ack'));tick();return}open(/^g\d/.test(e.getAttribute('data-k')||'')?'geni':'job')})})}
  bub.hidden=!list.length}
 /* ── 오늘 일 ── */
 function jobHtml(J){var l=link(),h='';
@@ -2309,15 +2309,42 @@ function ansHtml(a){if(!a)return '<div class="gba"><p>그 질문은 아직 몰�
 function ask(q,k){k=k||intent(q);MSG.push({q:q,k:k,a:ans(k)});MSG=MSG.slice(-6);draw();var b=pan.querySelector('.pb');if(b)b.scrollTop=b.scrollHeight}
 function askHtml(){return '<div class="gbch">'+CH.map(function(c){return '<button type="button" data-q="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div><div class="gbm">'+
  (MSG.length?MSG.map(function(m){return '<div class="gbu">'+esc(m.q)+'</div>'+ansHtml(m.a)}).join(''):'<div class="gba"><p>마스터, 궁금한 걸 물어보세요. 관제판에 지금 보이는 숫자로 바로 답해요.</p></div>')+'</div>'}
+/* ── 지니 일 (12-16 마스터 「그냥 지니에게 연동」): Gi봇에 글로 시키면 Gi 서버(rv_gi_ask)에 적고 지니 호출 → 지니가 처리하며 rv_private.gi_task 로 상태·단계를 적음(private/gbt~, 마스터만 내려옴). 프로젝트 채팅에서 맡긴 일도 같은 목록 ── */
+var TST={new:['보냄','#4E5968','#F2F4F6'],run:['처리 중','#1B64DA','#EAF2FE'],ask:['확인 필요','#8A5A00','#FFF6E0'],red:['확인 필요','#C0261C','#FFF0F0'],ok:['끝남','#0B7A43','#E7F6EE'],stop:['멈춤','#4E5968','#F2F4F6']};
+var OPEN={},SEND=null,LOC=[];
+function tasks(){var L=LV(),b=L&&L.db&&L.db['private/gbt~'],a=b&&Array.isArray(b.L)?b.L.slice():[];
+ LOC=LOC.filter(function(x){return !a.some(function(y){return y.id===x.id})});a=a.concat(LOC);
+ var now=Date.now();a.forEach(function(t){if(t.st==='new'&&now-(+t.at||0)>15*60e3){t=t;t._late=1}});
+ return a.sort(function(x,y){return(+y.c0||0)-(+x.c0||0)})}
+function grp(t){return t.st==='ok'||t.st==='stop'?'done':t.st==='ask'||t.st==='red'?'chk':'run'}
+function geniHtml(){var T=tasks(),c={run:0,chk:0,done:0};T.forEach(function(t){c[grp(t)]++});
+ var h='<div class="gbtc"><div style="background:#EAF2FE;color:#1B64DA"><b>'+c.run+'</b>처리 중</div><div style="background:#FFF6E0;color:#8A5A00"><b>'+c.chk+'</b>확인 필요</div><div style="background:#E7F6EE;color:#0B7A43"><b>'+c.done+'</b>끝남</div></div>';
+ if(SEND)h+='<div class="gbln '+(SEND.bad?'bad':'ok')+'">'+esc(SEND.m)+'</div>';
+ if(!T.length)h+='<div class="gba"><p>마스터, 지니에게 맡길 일을 아래에 글로 써 주세요. 지니가 받아 처리하고, 하는 동안 여기에 처리 중 · 확인 필요 · 끝남과 단계가 보여요.</p></div>';
+ h+=T.slice(0,20).map(function(t){var s=TST[t.st]||TST.new,o=OPEN[t.id],S=Array.isArray(t.S)?t.S:[],dn=S.filter(function(x){return x.st==='ok'}).length;
+  var m=t.m||'';if(t._late)m='아직 지니가 안 받았어요 · 잠시 뒤 다시 확인';
+  return '<div class="gbt'+(o?' on':'')+'" data-id="'+esc(t.id)+'"><div class="tn"><span style="all:unset;flex:1;min-width:0">'+esc(t.n||t.q)+'</span><span style="color:'+s[1]+';background:'+s[2]+'">'+s[0]+'</span></div>'+
+   '<div class="tm">'+esc(m)+(S.length?' · '+dn+' / '+S.length+'단계':'')+' · '+esc(t.te?'끝 '+t.te:'받음 '+(t.t0||''))+(t.src==='chat'?' · 채팅':'')+'</div>'+
+   (S.length&&t.st==='run'?'<div class="jbar" style="height:6px;border-radius:9px;background:#E5E8EB;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;background:#3182F6;width:'+Math.round(dn/S.length*100)+'%"></i></div>':'')+
+   (o?'<div class="tq">'+esc(t.q||'')+'</div>'+(S.length?'<div class="ts">'+S.map(function(x){return '<div><i class="'+(x.st==='ok'?'ok':x.st==='run'?'run':'')+'">'+(x.st==='ok'?'✓':'')+'</i>'+esc(x.n)+'</div>'}).join('')+'</div>':'')+(t.a?'<div class="ta">'+esc(t.a)+'</div>':''):(t.a&&t.st!=='run'?'<div class="tm" style="color:#1B64DA">눌러서 답 보기</div>':''))+'</div>'}).join('');
+ h+='<p class="gbnote">지니에게 보내면 구독 사용량만 써요(추가 돈 없음). 큰 일은 몇 분 걸릴 수 있어요.</p>';return h}
+async function sendGeni(q){var j=null;SEND={m:'지니에게 보내는 중…'};draw();
+ try{j=await rpc('rv_gi_ask',{p_token:TOK,p_text:q})}catch(e){}
+ if(!j||!j.ok){SEND={bad:1,m:j&&j.err==='busy'?'한 시간에 15개까지만 보낼 수 있어요':j&&j.err==='role'?'마스터 계정에서만 보낼 수 있어요':'Gi 서버에 못 적었어요 · 다시 눌러 주세요'};draw();return false}
+ var now=Date.now(),d=K();LOC.push({id:j.id,q:q,n:q.replace(/\s+/g,' ').slice(0,30),st:'new',m:'지니에게 보냄',c0:now,at:now,t0:p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())+' '+hm(now)});
+ try{window.__giHumanAt=Date.now();await window.__giFire('trig_011xD86HWsqp4juWpDpMQ6ih','[Gi봇 요청 #'+j.id+'] '+q,1);SEND={m:'#'+j.id+' 지니에게 보냈어요 · 받으면 「처리 중」으로 바뀌어요'}}
+ catch(e){var c=e&&e.code;SEND={bad:1,m:c==='rate_limited'?'방금 보낸 게 있어요 · 20초 뒤 다시 보내 주세요 (#'+j.id+' 은 적어 둠)':'지니 부르기 실패('+(c||'오류')+') · #'+j.id+' 은 Gi 서버에 적어 뒀어요'}}
+ draw();return true}
 /* ── 창 ── */
 function draw(){if(pan.hidden)return;var J=jobs(),s=state(J),pl={idle:['#4E5968','#F2F4F6'],run:['#1B64DA','#EAF2FE'],ok:['#0B7A43','#E7F6EE'],red:['#C0261C','#FFF0F0']}[s];
  var keep=pan.querySelector('.gbq input'),val=keep?keep.value:'',foc=keep&&D.activeElement===keep,pb=pan.querySelector('.pb'),sc=pb?pb.scrollTop:0;
  pan.innerHTML='<div class="ph"><img src="bot-face.webp" alt=""><div><b>Gi봇</b><span class="pl" style="color:'+pl[0]+';background:'+pl[1]+'">'+STN[s]+'</span></div><button type="button" class="pc" aria-label="닫기">✕</button></div>'+
-  '<div class="pt" role="tablist"><button type="button" role="tab" data-t="job" class="'+(TAB==='job'?'on':'')+'" aria-selected="'+(TAB==='job')+'">오늘 일</button><button type="button" role="tab" data-t="ask" class="'+(TAB==='ask'?'on':'')+'" aria-selected="'+(TAB==='ask')+'">물어보기</button></div>'+
-  '<div class="pb">'+(TAB==='job'?jobHtml(J):askHtml())+'</div>'+(TAB==='ask'?'<form class="gbq"><label for="gbIn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">질문</label><input id="gbIn" enterkeyhint="send" autocomplete="off" placeholder="예: 오늘 출고율?"><button type="submit">묻기</button></form>':'');
+  '<div class="pt" role="tablist"><button type="button" role="tab" data-t="geni" class="'+(TAB==='geni'?'on':'')+'" aria-selected="'+(TAB==='geni')+'">지니 일</button><button type="button" role="tab" data-t="job" class="'+(TAB==='job'?'on':'')+'" aria-selected="'+(TAB==='job')+'">오늘 일</button><button type="button" role="tab" data-t="ask" class="'+(TAB==='ask'?'on':'')+'" aria-selected="'+(TAB==='ask')+'">물어보기</button></div>'+
+  '<div class="pb">'+(TAB==='job'?jobHtml(J):TAB==='geni'?geniHtml():askHtml())+'</div>'+(TAB==='geni'?'<form class="gbq geni"><label for="gbIn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">지니에게 맡길 일</label><input id="gbIn" enterkeyhint="send" autocomplete="off" maxlength="1000" placeholder="지니에게 맡길 일"><button type="submit">보내기</button></form>':'')+(TAB==='ask'?'<form class="gbq"><label for="gbIn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">질문</label><input id="gbIn" enterkeyhint="send" autocomplete="off" placeholder="예: 오늘 출고율?"><button type="submit">묻기</button></form>':'');
  pan.querySelector('.pc').onclick=close;pan.querySelectorAll('.pt button').forEach(function(b){b.onclick=function(){TAB=b.getAttribute('data-t');draw()}});
  pan.querySelectorAll('.gbch button').forEach(function(b){b.onclick=function(){ask(b.textContent,b.getAttribute('data-q'))}});
- var f=pan.querySelector('.gbq');if(f){var i=f.querySelector('input');i.value=val;if(foc)i.focus();f.onsubmit=function(e){e.preventDefault();var q=i.value.trim();if(!q)return;i.value='';ask(q)}}
+ pan.querySelectorAll('.gbt').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-id');OPEN[id]=!OPEN[id];draw()}});
+ var f=pan.querySelector('.gbq');if(f){var i=f.querySelector('input');i.value=val;if(foc)i.focus();f.onsubmit=function(e){e.preventDefault();var q=i.value.trim();if(!q||q.length<2)return;if(TAB==='geni'){if(SEND&&SEND.m==='지니에게 보내는 중…')return;i.value='';sendGeni(q);return}i.value='';ask(q)}}
  var nb=pan.querySelector('.pb');if(nb&&!(TAB==='ask'&&MSG.__new))nb.scrollTop=sc}
 function open(t){if(!mk())return;TAB=t||TAB;pan.hidden=false;dim.hidden=false;bub.hidden=true;draw();if(TAB==='job'){try{jobs().forEach(function(j){if(j.st==='red')ackSet(evKey(j))})}catch(e){}}/* 「오늘 일」을 열어 봤으면 경고 고리는 끔(목록엔 그대로 빨강) */var c=pan.querySelector('.pc');try{c&&c.focus({preventScroll:true})}catch(e){}}
 function close(){if(!pan)return;pan.hidden=true;dim.hidden=true;tick()}
@@ -2326,11 +2353,11 @@ window.__gbOpen=open;window.__gbState=function(){var J=jobs();return{st:state(J)
 function tick(){try{if(!mk())return;var on=!isOff()&&!hideNow();R.classList.toggle('gibot-on',!isOff()&&!!me()&&atHome());
   if(!on){bot.hidden=true;bub.hidden=true;if(isOff()&&!pan.hidden)close();return}
   var J=jobs(),s=state(J);bot.hidden=false;if(bot.__s!==s){bot.__s=s;bot.className=s==='idle'?'':s;bot.querySelector('.gk').textContent=s==='red'?'!':s==='ok'?'✓':'';bot.setAttribute('aria-label','Gi봇 열기 · '+STN[s])}
-  if(pan.hidden)bubs(J);else{bub.hidden=true;if(TAB==='job')draw()}}catch(e){}}
+  if(pan.hidden)bubs(J.concat(tasks().filter(function(t){return(t.st==='ok'||t.st==='ask'||t.st==='red')&&Date.now()-(+t.at||0)<30*60e3}).map(function(t){return{k:'g'+t.id,n:'지니 일 #'+t.id+' '+(t.n||''),t:'',st:t.st==='ok'?'ok':'red',msg:t.m||'',at:+t.at||0,pr:null}})));else{bub.hidden=true;if(TAB==='job'||TAB==='geni'&&!(D.activeElement&&D.activeElement.id==='gbIn'))draw()}}catch(e){}}
 /* 내정보 「Gi봇」 카드: 켜기·끄기(기기마다) */
 function meCard(){var vm=D.getElementById('vMe'),old=D.getElementById('gbMe');if(!me()){if(old)old.remove();return}if(!vm||old)return;var c=D.createElement('div');c.className='card';c.id='gbMe';
  var anchor=D.getElementById('al12')||D.getElementById('meQk');if(anchor&&anchor.parentNode===vm)anchor.after(c);else vm.appendChild(c);
- function paint(){var off=isOff();c.innerHTML='<h2 style="display:flex;align-items:center;gap:8px"><img src="bot-face.webp" alt="" style="width:28px;height:28px;border-radius:50%">Gi봇</h2><p style="font-size:13.5px;font-weight:700;color:var(--sub,#4E5968);margin:0 0 10px;line-height:1.5">오른쪽 아래 Gi 아이콘. 예약 일 진행·끝을 말풍선으로 알려 주고, 누르면 오늘 일과 물어보기가 열려요. 아이콘을 손으로 끌면 자리를 옮길 수 있어요.</p>'+
+ function paint(){var off=isOff();c.innerHTML='<h2 style="display:flex;align-items:center;gap:8px"><img src="bot-face.webp" alt="" style="width:28px;height:28px;border-radius:50%">Gi봇</h2><p style="font-size:13.5px;font-weight:700;color:var(--sub,#4E5968);margin:0 0 10px;line-height:1.5">오른쪽 아래 Gi 아이콘. 누르면 지니에게 일 맡기기(처리 중·끝남 보기), 오늘 예약 일, 물어보기가 열려요. 아이콘을 손으로 끌면 자리를 옮길 수 있어요.</p>'+
   '<div style="display:flex;gap:8px"><button type="button" class="btn'+(off?' ghost':'')+'" data-v="1" style="flex:1">켜기</button><button type="button" class="btn'+(off?'':' ghost')+'" data-v="0" style="flex:1">끄기</button></div><button type="button" class="btn ghost" data-v="home" style="width:100%;margin-top:8px">아이콘 원래 자리로</button>';
   c.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-v')==='home'){POS=null;LS('gi_bot_pos',null);place();tick();try{toast('Gi봇을 원래 자리로 옮겼어요')}catch(e){}return}LS('gi_bot',b.getAttribute('data-v')==='0'?'0':null);paint();tick()}})}paint()}
 function go(){mk();meCard();tick();setInterval(tick,5000);setInterval(meCard,4000);addEventListener('resize',tick);if(window.visualViewport)visualViewport.addEventListener('resize',tick);
