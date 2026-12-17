@@ -1726,7 +1726,7 @@ function aResShow(n,l,c,why){const r=$('aRes');if(!r)return;if(!c){r.hidden=true
   r.innerHTML=`<div class="ares"><b>${esc(why)}: ${esc(n)} · 사번 ${esc(l)}</b><div class="cpr"><span class="cpl">확인번호</span><span class="code">${esc(c)}</span><button class="cpb" data-cp="code" data-c="${esc(c)}" data-l="${esc(l)}">번호 복사</button><button class="cpb" data-cp="all" data-c="${esc(c)}" data-n="${esc(n)}" data-l="${esc(l)}">안내문 복사</button><button class="cpb" data-cp="link">설치 링크 복사</button></div></div>`}
 /* CK1218 번호 복사 = 첫 로그인 방법 + 확인번호-숫자(마스터 12-18) */
 function giCodeMsg(l,c){return `[Gi 첫 로그인 방법]\n1) Gi 열고 사번${l?' '+l:''}만 넣고 「로그인」\n2) 확인번호 칸에 아래 번호 넣기\n3) 새 비밀번호(숫자 4자리 이상) 두 번 넣고 「비밀번호 정하고 들어가기」\n\n확인번호-${c}`}
-function giInvite(n,l,c){return `[Gi 계정 안내]\n${n} 님, 곤지암 상차 관제 Gi 계정이 만들어졌어요.\n\n사번: ${l}\n확인번호: ${c}\n\n1) 설치·접속: ${GI_INST}\n2) 사번만 넣고 「로그인」을 누르세요\n3) 확인번호 ${c} 와 새 비밀번호(숫자 4자리 이상)을 넣으면 끝`}
+function giInvite(n,l,c){return `[Gi 계정 안내]\n${n} 님, 곤지암 상차 관제 Gi 계정이 만들어졌어요.\n\n사번: ${l}\n확인번호: ${c}\n\n1) 설치·접속: ${GI_INST}\n2) 사번만 넣고 「로그인」을 누르세요\n3) 확인번호 ${c} 와 새 비밀번호(숫자 4자리 이상)를 넣으면 끝`}
 $('vAdm').addEventListener('click',async e=>{const b=e.target.closest('button[data-cp]');if(!b)return;e.stopImmediatePropagation();
   const c=b.dataset.c,k=b.dataset.cp;if(k==='link'){const ok=await giCopy(GI_INST);toast(ok?'설치 안내 링크를 복사했습니다 · 카톡에 붙여 넣으세요':'복사가 막혔습니다');return}
   const t=k==='code'?giCodeMsg(b.dataset.l,c):giInvite(b.dataset.n,b.dataset.l,c);
