@@ -409,7 +409,8 @@ body.phin .vq{border-color:#C2620A}
 .vkw{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px}.vkw .vk{font-size:12.5px;line-height:20px;padding:1px 7px}
 /* BS1212 Gi 안에서는 위 검색칸 대신 Gi 하단 돋보기 → 아래 검색칸 */
 html.gim .acct.app{display:none}html.bso #loc{display:none}
-html.gim .row1 .phs{margin-top:0;height:34px}
+html.gim .bs .phs{align-self:flex-start;margin:0;height:38px;border:1.5px solid var(--line);box-shadow:0 6px 18px rgba(11,27,58,.22)}html.gim .bs .phs button{font-size:14px;padding:0 16px;min-width:58px}
+body.phin .bsi{border-color:#C2620A}body.phin .bsi svg{stroke:#C2620A}body.phet .bsi{border-color:#0e8a7e}body.phet .bsi svg{stroke:#0e8a7e}
 .qc{align-self:flex-start;max-width:100%;height:34px;display:flex;align-items:center;gap:6px;border-radius:99px;border:1.5px solid #3182F6;background:var(--card);color:#1B64DA;font:inherit;font-size:13px;font-weight:800;padding:0 4px 0 12px;box-shadow:var(--sh);cursor:pointer}
 .qc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qc i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#E8F1FE;color:#1B64DA;flex:0 0 auto}
 html.gim .row1{justify-content:flex-start}html.gim .row1 #live{margin-left:auto}
@@ -1214,12 +1215,13 @@ async function seSave(){if(!SE)return;const r=SE.row;
 const GIM=(()=>{try{return window.parent!==window}catch(e){return true}})();
 let BSO=false,SQH=[],SQI=false;
 function bsInit(){document.documentElement.classList.add('gim');
-  const r1=document.querySelector('.row1'),ph=document.querySelector('.phs');if(ph)r1.insertBefore(ph,r1.firstChild);
+  
   const qc=document.createElement('button');qc.type='button';qc.className='qc';qc.id='qc';qc.hidden=true;qc.innerHTML='<span></span><i aria-label="검색 지우기">✕</i>';$('top').insertBefore(qc,document.querySelector('.row2'));
   qc.addEventListener('click',e=>{if(e.target.closest('i')){bsClear();return}bsOpen()});
   const b=document.createElement('div');b.className='bs';b.id='bs';b.hidden=true;
   b.innerHTML='<div class="bsr" id="bsr"><div class="sq" id="sq" hidden></div></div><div class="bsi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4.2-4.2"/></svg><button type="button" id="bsX">닫기</button></div>';
   document.body.appendChild(b);b.querySelector('.bsi').insertBefore($('q'),$('bsX'));
+  /*MS1217 마스터: 출고·입고·그외는 지도 위가 아니라 하단 검색칸 바로 위에서 고름(관제판 검색과 같은 방식)*/{const ph=document.querySelector('.phs');if(ph){b.insertBefore(ph,b.querySelector('.bsi'));ph.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{try{BSO&&$('q').focus()}catch(x){}},30)})}}
   $('bsX').addEventListener('click',bsClose);
   $('sq').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const h=SQH[+t.dataset.i];if(!h)return;bsClose();if(SQI)pickIn(h);else pick(h)});
   window.rvSrch={open:bsOpen,close:bsClose,toggle:()=>BSO?bsClose():bsOpen(),isOpen:()=>BSO}}
