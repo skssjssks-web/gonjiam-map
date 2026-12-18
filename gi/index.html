@@ -603,6 +603,12 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
 /*KEEP1211 서버가 답 없이 매달리면(12-11 06:05 2분씩 매달림) 끝없이 기다리지 않게 시간 한도. 기본 45초, 로그인·세션 확인은 짧게*/
 async function rpc(n,a,ms){const c=typeof AbortController==='function'?new AbortController():null,t=c?setTimeout(()=>{try{c.abort()}catch(e){}},ms||45000):0;try{const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a),signal:c?c.signal:undefined});if(!r.ok)throw new Error('net');return await r.json()}finally{clearTimeout(t)}}
+/*RN1219 마스터 12-19 「콘솔누락·적재사진 누락 내가 원할 때 바로 읽게」: 안쪽 관제 화면 「⚡ 지금 읽기」가 부름.
+  __giReadNow(k) = 서버 rv_gi_bag_ask(콘솔) / rv_gi_pic_ask(적재사진) → 모니터링 PC(v8.7.193~)가 20초마다 보고 바로 읽음.
+  __giReadSt() = rv_gi_rn_st {bag,pic,rq,pq} 읽은 시각. 서버 함수가 없으면 err 'nofn' / null */
+async function rnRpc(n,a){const c=typeof AbortController==='function'?new AbortController():null,t=c?setTimeout(()=>{try{c.abort()}catch(e){}},15000):0;try{const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a),signal:c?c.signal:undefined});if(r.status===404)return {ok:false,err:'nofn'};if(!r.ok)return null;return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
+window.__giReadNow=async k=>{if(!TOK)return {ok:false,err:'login'};return rnRpc(k==='pic'?'rv_gi_pic_ask':'rv_gi_bag_ask',{p_token:TOK})};
+window.__giReadSt=async()=>{if(!TOK)return null;const j=await rnRpc('rv_gi_rn_st',{p_token:TOK});return j&&j.ok?j:null};
 function errMsg(j){if(!j)return ERR.net;if(j.err==='locked')return `여러 번 틀려 ${j.min||10}분 동안 잠겼습니다`;if(j.err==='bad'&&j.left!=null)return `사번 또는 비밀번호가 달라요 · ${j.left}번 더 틀리면 10분 잠깁니다`;return ERR[j.err]||'안 됐습니다. 다시 해 주세요'}
 function showWait(msg){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=true;$('sf').hidden=true;$('gw').hidden=false;$('gw').textContent=msg||'확인하는 중입니다…';$('ge').textContent=''}
 function showGate(msg,mode){$('gw').hidden=true;document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
