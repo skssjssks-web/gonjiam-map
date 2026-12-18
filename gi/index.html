@@ -1263,7 +1263,15 @@ async function outFlush(){if(OUTB.busy||LIVE.dead||!TOK)return;let a=outGet();if
 /* FC1218 마스터 12-18 「동료들 처음 깔고 실행할 때 안 들어가지는 것도 있어」: 첫 받기 약 44MB, 서버 한 번 묻기 한도 3초(anon) → 여럿이 한꺼번에 처음 열면 목록(rv_gi_list)·4MB 덩어리가 시간 한도(500)로 실패, 하나만 실패해도 처음부터 다시 → 「연결이 안 됩니다」 반복.
    고침: 목록 3번까지 다시 묻기·목록 못 받으면 44MB 통째 요청 안 함 · 덩어리 작게(서버 sz = 저장 크기) · 받은 덩어리는 SPLK 에 남겨 다시 열 때 이어 받기 */
 const SPLK={docs:{}};
-async function giGetSplit(){if(Object.keys(LIVE.have).length>20)return rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have});
+/* LD1218 마스터 12-18 「동시 사용자가 많아져도 Gi 부하 문제없게」: 이어 받기는 rv_gi_get2 — 가진 문서 1,300개 시각(약 60KB)을 매번 올리던 것 → 지난번 서버 시각(since) 뒤 것만 묻고, 목록(약 54KB)은 목록 지문(lh)이 바뀔 때만 받음. 실패하면 그냥 다음 차례(서버 바쁠 때 무거운 옛 길로 몰리지 않게), 6번 연속 실패면 10분 옛 rv_gi_get */
+const G2={fail:0,off:0,since:0,lh:'',list:null};
+async function giGetDelta(){const M=60000,hv={};for(const p in LIVE.have)if(LIVE.have[p]>G2.since-M)hv[p]=LIVE.have[p];
+  let j=null;try{j=await rpc('rv_gi_get2',{p_token:TOK,p_have:hv,p_since:G2.since?G2.since-M:0,p_lh:G2.list?G2.lh:''})}catch(e){j=null}
+  if(!j){if(++G2.fail>=6){G2.off=Date.now();G2.fail=0}return null}G2.fail=0;if(!j.ok)return j;
+  if(j.list){G2.list=j.list;G2.lh=j.lh||''}else if(G2.list){j.list=Object.assign({},G2.list);for(const p in j.docs||{})j.list[p]=j.docs[p].at}else return null;
+  if(j.list&&j.docs)for(const p in j.docs)G2.list[p]=j.docs[p].at;if(+j.v)G2.since=+j.v;return j}
+function g2Full(j){try{if(j&&j.ok&&j.list){G2.list=Object.assign({},j.list);G2.lh='';let m=0;for(const p in j.list)if(j.list[p]>m)m=j.list[p];if(j.docs)for(const p in j.docs)if(j.docs[p].at>m)m=j.docs[p].at;G2.since=m}}catch(e){}return j}
+async function giGetSplit(){if(Object.keys(LIVE.have).length>20){if(G2.list&&!(G2.off&&Date.now()-G2.off<600000)){const d=await giGetDelta();if(d||!G2.off)return d}return g2Full(await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have}))}
   let L=null;for(let t=0;t<3&&!(L&&L.ok&&L.list);t++){if(t)await new Promise(r=>setTimeout(r,1500*t+Math.random()*1500));try{L=await rpc('rv_gi_list',{p_token:TOK})}catch(e){L=null}if(L&&!L.ok&&L.err)return L}
   if(!L||!L.ok||!L.list)return null;
   const kp=SPLK.docs,sz=L.sz||{},ps=Object.keys(L.list).filter(p=>(!(p in LIVE.have)||LIVE.have[p]<L.list[p])&&!(kp[p]&&kp[p].at>=L.list[p])),ck=[];let cur=[],tot=0;
@@ -1272,8 +1280,8 @@ async function giGetSplit(){if(Object.keys(LIVE.have).length>20)return rpc('rv_g
     try{if(ck.length>1&&!$('lvMsg').hidden)$('lvTxt').textContent='관제판을 여는 중입니다 ('+(i+1)+'/'+ck.length+')'}catch(e){}
     let j=null;for(let t=0;t<4&&!j;t++){try{j=await rpc('rv_gi_get',{p_token:TOK,p_have:hv})}catch(e){}if(!j)await new Promise(r=>setTimeout(r,1500*(t+1)+Math.random()*1500))}
     if(!j)return null;if(!j.ok)return j;Object.assign(kp,j.docs||{});if(!out)out=j;else{out.list=j.list;out.now=j.now}}
-  if(!out){if(!Object.keys(kp).length)return rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have});const hv=Object.assign({},LIVE.have);for(const p in L.list)hv[p]=9e15;try{out=await rpc('rv_gi_get',{p_token:TOK,p_have:hv})}catch(e){out=null}if(!out)return null;if(!out.ok)return out}
-  const dk={};for(const p in kp)if(p in L.list)dk[p]=kp[p];out.docs=dk;out.list=Object.assign({},L.list,out.list||{});SPLK.docs={};return out}
+  if(!out){if(!Object.keys(kp).length)return g2Full(await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have}));const hv=Object.assign({},LIVE.have);for(const p in L.list)hv[p]=9e15;try{out=await rpc('rv_gi_get',{p_token:TOK,p_have:hv})}catch(e){out=null}if(!out)return null;if(!out.ok)return out}
+  const dk={};for(const p in kp)if(p in L.list)dk[p]=kp[p];out.docs=dk;out.list=Object.assign({},L.list,out.list||{});SPLK.docs={};return g2Full(out)}
 /* 12-07 엔진 연습: 마스터가 PC 관제앱에 넣은 조건(cur/plan)을 엔진도 그대로 받는다. 조건이 달라 계산이 달라지는 것을 막고, 계산식만 대조하려고. 실전(live)은 조건이 Gi 서버로 바로 오므로 해당 없음. 엔진 private/plan 을 관제앱 조건으로 바꿔 넣으면 안쪽 관제앱 코드가 plsApply 로 받는다(cur 칸은 엔진 것 유지). */
 const ENGPL={ts:0};function engPlanIn(b){if(!b||typeof b.d!=='string'||!(+b.ts))return false;if(+b.ts<=ENGPL.ts)return false;ENGPL.ts=+b.ts;const m=LIVE.db['private/plan'];if(m&&m.d===b.d)return false;const ts=Math.max(+b.ts,(m&&+m.ts||0)+1);LIVE.db['private/plan']={ts:ts,d:b.d,at:Date.now(),by:'app'};ENG.own['private/plan']=1;return true}
 async function liveSync(){let j=null;try{j=await giGetSplit()}catch(e){}
