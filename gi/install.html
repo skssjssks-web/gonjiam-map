@@ -80,7 +80,7 @@ footer{text-align:center;font-size:13px;color:var(--sub);font-weight:700;margin-
 
   <div class="kakao" id="kakao">
     <b>카톡 안에서는 설치가 잘 안 돼요</b>
-    <p id="kakaoTxt">아래 단추를 눌러 크롬(아이폰은 사파리)으로 다시 열어 주세요.</p>
+    <p id="kakaoTxt">아래 단추를 눌러 크롬이나 사파리로 다시 열어 주세요.</p>
     <a class="btn" id="kakaoBtn" href="#">크롬·사파리로 열기</a>
   </div>
 
@@ -119,15 +119,25 @@ footer{text-align:center;font-size:13px;color:var(--sub);font-weight:700;margin-
   <section class="pane" id="p-ios">
     <div class="card">
       <h2>아이폰</h2>
-      <p class="lead">아이폰은 앱 파일 대신 <b>홈 화면 아이콘</b>으로 설치합니다. 꼭 <b>사파리</b>에서 하세요.</p>
-      <a class="btn" href="https://skssjssks-web.github.io/gonjiam-map/gi/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>사파리로 Gi 열기</a>
+      <p class="lead">아이폰은 앱 파일 대신 <b>홈 화면 아이콘</b>으로 설치합니다. <b>사파리·크롬 모두</b> 됩니다.</p>
+      <a class="btn" href="https://skssjssks-web.github.io/gonjiam-map/gi/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Gi 열기 (사파리·크롬)</a>
       <p class="note">카톡에서 누르셨다면 맨 위 노란 칸의 단추를 먼저 누르세요.</p>
+      <div class="sep"></div>
+      <h2 style="font-size:17px">① 사파리로 할 때</h2>
       <ol class="steps">
         <li>사파리에서 Gi 화면이 열리면 아래쪽 <b>공유</b> 단추 <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></span> 를 누릅니다. <br>(안 보이면 화면을 살짝 위로 올리거나 주소창의 <b>⋯</b> 를 누르세요)</li>
         <li>목록을 위로 올려 <span class="q">홈 화면에 추가</span> <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> 를 누릅니다.</li>
         <li>오른쪽 위 <span class="q">추가</span> 를 누릅니다.</li>
         <li>홈 화면에 생긴 <b>Gi</b> 아이콘으로 열면 끝. 앞으로는 이 아이콘으로 여세요.</li>
       </ol>
+      <div class="sep"></div>
+      <h2 style="font-size:17px">② 크롬으로 할 때</h2>
+      <ol class="steps">
+        <li>크롬에서 Gi 화면이 열리면 <b>주소창 오른쪽</b>의 <b>공유</b> 단추 <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></span> 를 누릅니다. <br>(안 보이면 아래 <b>⋯</b> 단추 → <span class="q">공유</span>)</li>
+        <li>목록을 위로 올려 <span class="q">홈 화면에 추가</span> 를 누릅니다.</li>
+        <li>오른쪽 위 <span class="q">추가</span> 를 누르면 끝. 홈 화면의 <b>Gi</b> 아이콘으로 여세요.</li>
+      </ol>
+      <div class="tip" style="margin-bottom:8px"><b>엣지·파이어폭스도</b> 같은 방법입니다. <b>공유</b> 단추 → <span class="q">홈 화면에 추가</span>. <br>목록에 「홈 화면에 추가」가 없으면 아이폰 설정 → 일반 → 소프트웨어 업데이트로 iOS를 최신(16.4 이상)으로 올리거나, 사파리로 해 주세요.</div>
       <div class="tip"><b>앱 스토어에는 없습니다.</b> 아이폰은 이 방법이 정식 설치입니다. 아이콘으로 열면 주소창 없이 앱처럼 보입니다.</div>
     </div>
   </section>
@@ -205,8 +215,8 @@ footer{text-align:center;font-size:13px;color:var(--sub);font-weight:700;margin-
     var k=document.getElementById('kakao');k.style.display='block';
     var ext='kakaotalk://web/openExternal?url='+encodeURIComponent(U+'#'+real);
     document.getElementById('kakaoBtn').href=ext;
-    document.getElementById('kakaoBtn').textContent=ios?'사파리로 열기':'크롬으로 열기';
-    document.getElementById('kakaoTxt').textContent=ios?'아래 단추를 눌러 사파리로 다시 열어 주세요.':'아래 단추를 눌러 크롬으로 다시 열어 주세요.';
+    document.getElementById('kakaoBtn').textContent=ios?'사파리·크롬으로 열기':'크롬으로 열기';
+    document.getElementById('kakaoTxt').textContent=ios?'아래 단추를 눌러 사파리나 크롬으로 다시 열어 주세요.':'아래 단추를 눌러 크롬으로 다시 열어 주세요.';
     try{if(!sessionStorage.getItem('giExt')){sessionStorage.setItem('giExt','1');location.href=ext}}catch(e){}
   }
 
