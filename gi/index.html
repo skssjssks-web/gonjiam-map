@@ -1335,6 +1335,9 @@ function dirOk(){try{return !!(window.__GIDIR&&ME&&ME.admin&&!(window.__ENG&&win
 function dirPush(pp){try{const w=$('liveF')&&$('liveF').contentWindow;w&&w.__giPush&&w.__giPush([pp])}catch(e){}}
 async function dirPut(pp,o){let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}return j}
 window.__giDirOk=dirOk;
+/* GM1218 (12-18 마스터 「Gi 배차시트가 메인, 구글 시트는 따라 읽게」): 증회차표 기입 정본 cur/jcin 을 Gi 서버에 저장(마스터 계정만, 판 번호 rev 가 같을 때만 → 겹쳐도 줄 안 잃음). 안쪽 화면(app.html GM1218)이 부름. 되돌리기 = 이 함수 빼기(안쪽은 예전처럼 시트에 바로 씀) */
+window.__giJcin=async function(b,rev){let j=null;try{j=await rpc('rv_gi_jcin_put',{p_token:TOK,p_body:b,p_rev:rev})}catch(e){}
+  if(j&&j.ok){try{LIVE.db['cur/jcin']=b;LIVE.have['cur/jcin']=Date.now()}catch(e){}}else if(j&&j.err==='rev'&&j.cur){try{LIVE.db['cur/jcin']=j.cur}catch(e){}}return j};
 window.__giDbw=async function(pp,o){if(dirOk()&&DIR_RX.test(String(pp||''))){const j=await dirPut(pp,o);
     if(!j||!j.ok){toast(j&&j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j&&j.err==='form'?'저장할 수 없는 모양입니다 (너무 큼)':'🔴 Gi 서버에 저장하지 못했습니다 · 통신을 확인해 주세요');throw new Error('save')}
     LIVE.db[pp]=o;LIVE.have[pp]=Date.now();ADMS.n++;ADMS.at=Date.now();try{window.__giRC('dbw',{p:pp,o:o},1)}catch(e){}return}
