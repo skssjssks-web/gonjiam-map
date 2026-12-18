@@ -1681,7 +1681,9 @@ window.__giChipShow=()=>!!(NV&&typeof NV.chip==='function'&&TOK);
 window.__giChipGo=()=>{/*DSP1211*/if(!window.__giChipShow())return false;let c=null;try{c=JSON.parse(nv('getChip'))}catch(e){}if(c&&!c.overlay)return window.__giChip();nv('chip',true);return true};
 window.__giChip=()=>{if(!window.__giChipShow())return false;let c=null;try{c=JSON.parse(nv('getChip'))}catch(e){}
   if(c&&!c.overlay){giSheet('Gi 칩으로 바꾸기',['Gi 를 작은 칩으로 만들어 다른 앱 위에 늘 띄웁니다. 칩을 누르면 바로 Gi 로 돌아옵니다.','처음 한 번만 「다른 앱 위에 표시」를 허용해 주세요. 허용한 뒤 칩 단추를 다시 누르면 됩니다.','칩은 끌어서 옮기고, 꾹 누르면 꺼집니다.'],[{t:'허용하러 가기',pri:1,f:()=>nv('chip',true)}]);return true}
-  if(c&&c.on){giSheet('Gi 칩',['지금 Gi 칩이 켜져 있어요.','칩 끄기 = 다른 앱 위 칩이 사라집니다. 칩에 붙은 ✕, 꾹 누르기, 아래 「✕ 끄기」로 끌기, 알림의 「Gi 칩 끄기」로도 끌 수 있어요.'],[{t:'칩 끄기',pri:1,f:()=>nv('chip',false)},{t:'칩으로 보내기',f:()=>nv('chip',true)}]);return true}
+  if(c&&c.on){/*CQ1219 마스터 「칩 누를 때마다 묻지 말고 한 번 고르면 그대로」: 고른 것을 이 폰에 기억(gi_chipAct), 다음부터 창 없이 바로*/let m='';try{m=localStorage.getItem('gi_chipAct')||''}catch(e){}if(m==='off'){nv('chip',false);return true}if(m==='go'){nv('chip',true);return true}
+    const rem=v=>{try{localStorage.setItem('gi_chipAct',v)}catch(e){}};
+    giSheet('Gi 칩',['지금 Gi 칩이 켜져 있어요.','칩 끄기 = 다른 앱 위 칩이 사라집니다. 칩을 꾹 누르기, 아래 「✕ 끄기」로 끌기, 알림의 「Gi 칩 끄기」로도 끌 수 있어요.','한 번 고르면 다음부터는 묻지 않고 바로 그대로 합니다.'],[{t:'칩 끄기',pri:1,f:()=>{rem('off');nv('chip',false)}},{t:'칩으로 보내기',f:()=>{rem('go');nv('chip',true)}}]);return true}
   nv('chip',true);return true};
 CBS.chip=null;
 /* 바코드 읽기(폰 카메라 직접) */
