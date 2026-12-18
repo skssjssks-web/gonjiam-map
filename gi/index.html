@@ -2087,10 +2087,10 @@ async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();i
     else if(sr.bad.length)red('sr'+ginHash(sr.bad.join('|')),'노선별 인원 · 기준일('+sr.pd+')과 다른 슈트 중 Gi 가 못 나누는 곳 '+sr.bad.length+'곳: '+sr.bad.slice(0,6).join(' · ')+' → ✓ 누르면 그 곳은 전 가동일 배분 그대로');
     else oks.push('노선별 인원 · 기준일('+sr.pd+')과 '+(sr.ch.length?'다른 슈트 '+sr.ch.length+'곳 바로 나눔: '+sr.ch.join(' · '):'모든 슈트 같음')+' ✅')}
   let cmp=null;try{cmp=ginCmp(T.t,d,lo,li,c,bd,fix,I)}catch(e){cmp=null}
-  let chk=null;try{const pvp=bd&&bd.o?await ginPrevProv(d):null;chk=ginChk(bd,c,lo,li,pvp,d)}catch(e){chk=null}
-  if(chk){const a=chk[0];if(a.lr!=null&&a.sub[1].x)red('rk'+ginHash(a.sub[1].t),'출고율 — 글에 적힌 '+(a.a!=null?a.a.toFixed(1):a.mc.toFixed(1))+'% ≠ '+a.sub[1].t);const p=chk[1];p.sub.forEach(z=>{if(z.x&&/^전 가동일/.test(z.t))red('rk'+ginHash(z.t),'전일잔류 — 글 전일 '+p.a+'톤 ≠ '+z.t)})}
+  let chk=null;try{const pvp=bd&&bd.o?await ginPrevProv(d):null;chk=ginChk(bd,c,lo,li,pvp,d,cmp)}catch(e){chk=null}
+  if(chk){const a=chk[0];if(a.lr!=null&&a.sub[1].x){red('rk'+ginHash(a.sub[1].t),'출고율 — 글에 적힌 '+(a.a!=null?a.a.toFixed(1):a.mc.toFixed(1))+'% ≠ '+a.sub[1].t+(a.lz&&a.lz.bad.length?' · 로이스가 틀린 노선('+a.lz.bad.map(b=>b.k).join('·')+')을 「✓ 내 값이 맞아요」 하면 그만큼 빼고 다시 계산':''));if(a.lz&&a.lz.bad.length)reds[reds.length-1].rt=a.lz.bad.map(b=>b.k)}const p=chk[1];p.sub.forEach(z=>{if(z.x&&/^전 가동일/.test(z.t))red('rk'+ginHash(z.t),'전일잔류 — 글 전일 '+p.a+'톤 ≠ '+z.t)})}
   return {d,raw,T,c,bd,old,fix,cmp,chk,lo:lo&&{src:lo.src,n:lo.n},li:li&&{src:li.src,n:li.n},wait,reds,oks,info,sr,staff:S||null,h:ginHash(raw+'|'+JSON.stringify(fix)+'|'+(S?S.at:'')),at:Date.now()}}
-function ginOpenReds(R,ack){ack=ack||{};return R.reds.filter(r=>r.hard||!(ack[r.k]||(r.rt&&r.rt.length&&r.rt.every(n=>ack['rt:'+n]))))}
+function ginOpenReds(R,ack){ack=ack||{};return R.reds.filter(r=>r.hard||!(ack[r.k]||(r.rt&&r.rt.length&&r.rt.every(n=>ginRtAck(R,ack,n)))))}
 /* 반영 본체: prov(옛 칸 유지) + 보관함 + 기록, 바꾸기 전 백업, 서버에서 다시 읽어 확인 */
 async function ginApplyCore(R,how){const d=R.d,o0=R.bd&&R.bd.o;if(!o0)throw new Error('출고분 글을 못 읽어 반영할 수 없어요');
   const old=await ginProv(d),o=Object.assign({},o0),now=Date.now(),ack=Object.keys(ginAckGet(d));
@@ -2182,16 +2182,16 @@ function ginCmp(t,d,lo,li,c,bd,fix,I){if(store.get('gj_rc19')==='0'||!I||!I.R)re
    전일잔류 = 글 요약 전일 톤 vs 전 가동일 금일 톤·노선별 「전N톤」 합 · 금일잔류 = 글 요약 금일 톤 vs 노선별 「잔N톤」 합 · 0.05 넘게 다르면 🔴. 끄기 localStorage gj_rk19="0". */
 async function ginPrevProv(d){const ps=[];for(let i=1;i<=10;i++)ps.push('prov/'+new Date(Date.parse(d+'T00:00:00Z')-i*864e5).toISOString().slice(0,10));
   let D=null;try{D=await ginGet(ps)}catch(e){}for(const p of ps){const b=(D&&D[p]&&D[p].body)||(LIVE.db&&LIVE.db[p]);if(b&&Array.isArray(b.q))return {d:p.slice(5),tt:b.tt==null?null:+b.tt,rm:b.rm||null}}return null}
-function ginChk(bd,c,lo,li,pv,d){if(store.get('gj_rk19')==='0')return null;const o=bd&&bd.o;if(!o||o.ib==null||o.ob==null)return null;
+function ginChk(bd,c,lo,li,pv,d,cmp){if(store.get('gj_rk19')==='0')return null;const o=bd&&bd.o;if(!o||o.ib==null||o.ob==null)return null;
   const r1=x=>Math.round(x*10)/10,pc=(ob,ib,e)=>ib-e>0?Math.round(ob*1000/(ib-e))/10:null,df=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)>=.05,f=x=>x==null?'–':(+x).toFixed(1).replace(/\.0$/,''),fp=x=>x==null?'–':(+x).toFixed(1);
   const rows=[];
   /* 출고율 */
   const P=c&&c.P||{},rt=P.rt!=null?+P.rt:null,ibE=o.ibE||0,mc=pc(o.ob,o.ib,ibE);let lr=null,ls='';
   if(lo&&li&&li.j){const ix={};li.j.cf.forEach((k,i)=>ix[k]=i);const g=(r,k)=>ix[k]==null?'':String(r[ix[k]]==null?'':r[ix[k]]).trim();let n=0,e=0;
     li.j.c.forEach(r=>{if(r.some(v=>RC19_VIA.test(String(v==null?'':v))))return;n++;if(g(r,'vhcdivcd')==='13'||/층간/.test(g(r,'rem')))e++});
-    const on=c&&c.C&&c.C.n!=null?c.C.n:lo.n,inn=c&&c.I&&c.I.n!=null?c.I.n:n;lr=pc(on,inn,e);ls='로이스 '+on+' ÷ (입고 '+inn+' − 공차 '+e+') = '+fp(lr)+'%'}
+    const on=c&&c.C&&c.C.n!=null?c.C.n:lo.n,inn=c&&c.I&&c.I.n!=null?c.I.n:n;lr=pc(on,inn,e);ls='로이스 '+on+' ÷ (입고 '+inn+' − 공차 '+e+') = '+fp(lr)+'%';var LZ={on,inn,e,bad:(cmp&&cmp.rows||[]).filter(x=>x.bad&&x.e>x.a).map(x=>({k:x.k,n:x.e-x.a}))}}
   const s1=[{t:'글 숫자 계산 '+o.ob+(o.obE?'(공'+o.obE+')':'')+' ÷ ('+o.ib+' − 공차 '+ibE+') = '+fp(mc)+'%',x:df(rt,mc)},{t:ls||(lo&&li?'로이스 입고 공차를 못 읽었어요':'로이스 입출고 기다림 · 오면 다시 맞춰 봅니다'),x:df(rt!=null?rt:mc,lr)}];
-  rows.push({k:'rt',n:'출고율 %',a:rt,e:lr!=null?lr:mc,en:lr!=null?'로이스':'글 계산',fa:fp,sub:s1,x:s1.some(z=>z.x)||df(rt,lr!=null?lr:mc),lr,mc});
+  rows.push({k:'rt',n:'출고율 %',a:rt,e:lr!=null?lr:mc,en:lr!=null?'로이스':'글 계산',fa:fp,sub:s1,x:s1.some(z=>z.x)||df(rt,lr!=null?lr:mc),lr,mc,lz:typeof LZ==='undefined'?null:LZ,rt0:rt});
   /* 전일잔류 */
   const tp=o.tp==null?null:+o.tp,ps=Array.isArray(o.pv)?r1(o.pv.reduce((s,v)=>s+(+v||0),0)):null,s2=[];let pe=null;
   s2.push({t:'노선별 「전」 톤 합 '+f(ps)+'톤',x:tp!=null&&df(tp,ps)});
@@ -2204,11 +2204,17 @@ function ginChk(bd,c,lo,li,pv,d){if(store.get('gj_rk19')==='0')return null;const
   const tt=o.tt==null?null:+o.tt,rs=Array.isArray(o.rm)?r1(o.rm.reduce((s,v)=>s+(+v||0),0)):null;
   rows.push({k:'rm',n:'금일잔류 톤',a:tt,e:rs,en:'노선 합',fa:f,sub:[{t:'노선별 「잔」 톤 합 '+f(rs)+'톤'+(tt==null?' · 글 요약에 금일 톤이 없어요':''),x:tt!=null&&df(tt,rs)}],x:tt!=null&&df(tt,rs)});
   return rows}
-function ginChkHtml(R,inn){const K=R.chk;if(!K)return '';const dn=(x)=>{if(x.a==null||x.e==null)return '–';const v=Math.round((x.e-x.a)*10)/10;return v===0?'0':(v>0?'+':'')+v.toFixed(1).replace(/\.0$/,'')};
+/* 노선 「로이스 오등록」 확인: 새 열쇠 rt:노선 또는 옛 🔴 체크(그 노선 이름이 든 🔴 를 체크한 날, 예 12/16 부천2) */
+function ginRtAck(R,ack,k){return !!(ack['rt:'+k]||(R.reds||[]).some(r=>r.rt&&r.rt.length===1&&r.rt[0]===k&&ack[r.k]))}
+function ginChkAck(R){const K=R.chk;if(!K)return null;const a=K[0];if(!a.lz||!a.lz.bad.length)return K;const ack=ginAckGet(R.d),ok=a.lz.bad.filter(b=>ginRtAck(R,ack,b.k));if(!ok.length)return K;
+  const n=ok.reduce((s,b)=>s+b.n,0),on=a.lz.on-n,lr=a.lz.inn-a.lz.e>0?Math.round(on*1000/(a.lz.inn-a.lz.e))/10:null,ref=a.rt0!=null?a.rt0:a.mc,x1=ref!=null&&lr!=null&&Math.abs(ref-lr)>=.05;
+  const s1=[a.sub[0],{t:'로이스 '+a.lz.on+' − 오등록 확인 '+n+'대('+ok.map(b=>b.k).join('·')+') = '+on+' ÷ (입고 '+a.lz.inn+' − 공차 '+a.lz.e+') = '+(lr==null?'–':lr.toFixed(1))+'%',x:x1,ok:1}];
+  return [Object.assign({},a,{e:lr,en:'로이스(오등록 뺌)',sub:s1,x:s1.some(z=>z.x)})].concat(K.slice(1))}
+function ginChkHtml(R,inn){const K=ginChkAck(R);if(!K)return '';const dn=(x)=>{if(x.a==null||x.e==null)return '–';const v=Math.round((x.e-x.a)*10)/10;return v===0?'0':(v>0?'+':'')+v.toFixed(1).replace(/\.0$/,'')};
   return (inn?'<div class="gck in">':'<div class="gcmp gck">')+'<h4 class="gckh">출고율·잔류 확인 '+(K.some(x=>x.x)?'<span style="color:#D92D20">· 다른 곳 '+K.filter(x=>x.x).length+'줄 🔴</span>':'<span style="color:#17794A">· 모두 맞아요 ✅</span>')+'</h4>'
     +'<div class="gch"><span>항목</span><span>출고분</span><span>계산</span><span>차이</span></div><div class="gct">'
     +K.map(x=>'<div class="'+(x.x?'x':'')+'"><span>'+esc(x.n)+'<small class="gcks">계산 = '+esc(x.en)+'</small></span><b>'+x.fa(x.a)+'</b><b>'+x.fa(x.e)+'</b><em>'+dn(x)+'</em></div>'
-      +x.sub.map(z=>'<p class="gcsb'+(z.x?' x':'')+'">'+(z.x?'🔴 ':'· ')+esc(z.t)+'</p>').join('')).join('')+'</div>'
+      +x.sub.map(z=>'<p class="gcsb'+(z.x?' x':'')+'">'+(z.x?'🔴 ':z.ok?'✓ ':'· ')+esc(z.t)+'</p>').join('')).join('')+'</div>'
     +'<p class="gcnote">출고분 = 내 출고분 글에 적힌 값 · 출고율 = 출고(출고공차 포함) ÷ (입고 − 입고공차), 소수 둘째 자리 반올림 · 0.1 이라도 다르면 🔴</p></div>'}
 function ginCmpHtml(R,ack){const C=R.cmp,all=GIC.cmpAll,dn=(a,e)=>a==null||e==null?'–':e-a===0?'0':(e-a>0?'+':'')+(e-a);
   let h='<div class="gcmp"><div class="gch"><span>항목</span><span>출고분</span><span>로이스</span><span>차이</span></div><div class="gct">'
@@ -2219,7 +2225,7 @@ function ginCmpHtml(R,ack){const C=R.cmp,all=GIC.cmpAll,dn=(a,e)=>a==null||e==nu
   const fs=(R.c&&R.c.fixSug)||[];if(bad.length>1&&fs.length>1)h+='<button class="btn sm" type="button" data-cfx="all" style="width:100%;margin:2px 0 6px">다른 곳 '+fs.length+'곳 모두 로이스 값으로 고치기</button>';
   h+='<div class="gch"><span>반 · 노선</span><span>출고분</span><span>로이스</span><span>차이</span></div>';
   if(!show.length)h+='<p class="ginm" style="padding:8px 0">'+(C.lo?'모든 노선 대수가 로이스와 같아요 ✅':'로이스 출고가 오면 노선별로 맞춰 봅니다')+'</p>';
-  h+=show.map(x=>{const ok=x.bad&&ack['rt:'+x.k],fi=fs.findIndex(f=>f.n===x.k);
+  h+=show.map(x=>{const ok=x.bad&&ginRtAck(R,ack,x.k),fi=fs.findIndex(f=>f.n===x.k);
     return '<details class="gcr'+(x.bad?ok?' k':' x':'')+'" data-rk="'+esc(x.k)+'"><summary><span>'+(x.b?esc(x.b)+'반 ':'')+esc(x.l)+' '+esc(x.k)+(x.fx?'<small>🔧 로이스 값으로 고침 '+x.fx.a+'→'+x.fx.q+'</small>':'')+(ok?'<small>✓ 내 값이 맞다고 확인함</small>':'')+(x.soft?'<small>발송0 '+x.z+'대 빼면 같음</small>':'')+(x.no?'<small>배치표에 없는 이름</small>':'')+'</span><b>'+x.a+'</b><b>'+x.e+'</b><em>'+dn(x.a,x.e)+'</em></summary>'
       +'<div class="gcv">'+(x.v.length?x.v.map((v,i)=>'<p class="'+(v.q?'':'z')+'"><span>'+(i+1)+'. '+esc(v.car||'차번 없음')+(v.tr?' · 샤시 '+esc(v.tr):'')+(v.tm?' · 상차 '+esc(v.tm):'')+'</span><b>'+(v.q?v.q.toLocaleString()+'개':'발송0')+'</b></p>').join(''):'<p><span>로이스 출고에 이 노선 차가 없어요</span></p>')
       +(x.z?'<p class="gcnote">발송0 = 짐 없이 등록된 차(주간 전산 오등록일 때가 많아요)</p>':'')
