@@ -163,13 +163,13 @@ G.relay=function(pages){const F=[];F._miss=[];const add=(k,sec,label,v,red,why)=
   if(ops){const R=ops.rows,two=(name,unit)=>{const r=R[name]||[],o=[];for(let z=0;z<2;z++){const c=numCell(r[z],unit);o.push(c)}return o};
     add('ops.cmp','배차 기준','비교일',ops.cmp?ops.cmp.v:'',!ops.cmp||ops.cmp.bad,!ops.cmp?'못 찾음':ops.cmp.bad?'날짜 모양이 아님':'');
     const put=(name,cs,chk)=>cs.forEach((c,z)=>{let red=c.miss||c.bad||c.amb||c.low,why=c.miss?'칸을 못 찾음':c.bad?'읽은 글 「'+c.raw+'」 모양이 안 맞음':c.amb?'두 번 읽기가 다름: '+c.amb.join(' 또는 '):c.low?'글자가 흐림':'';
-      if(!red&&z===0&&chk&&chk.n!=null&&+c.v!==chk.n){red=1;why='사진 안에서 다름: 표 '+c.v+' ↔ 글 '+chk.label+' '+chk.n+' (사진 그대로 적음)'}add('ops.'+name+'.'+z,'배차 기준',name+(z?' 비교일':' 당일'),c.v,red,why)});
+      if(!red&&z===0&&chk&&chk.n!=null&&+c.v!==chk.n){why='ℹ 사진 속 글에는 '+chk.label+' '+chk.n+' · 원청 사진에 원래 다르게 적힘(표 값 그대로)'}add('ops.'+name+'.'+z,'배차 기준',name+(z?' 비교일':' 당일'),c.v,red,why)});
     const putIf=(n,cs,chk)=>{if(R[n])put(n,cs,chk);else F._miss.push('배차 기준 표 「'+n+'」 줄')};
     putIf('예정대수',two('예정대수',/^(\d{2,4})대/),T.in&&{n:T.in.n,label:'입고기준'});putIf('곤무콘',two('곤무콘',/^(\d{1,3})대/),T['u콘솔']&&{n:T['u콘솔'].n,label:'무분류 콘솔'});putIf('일반무분류',two('일반무분류',/^(\d{1,3})대/),T['u일반']&&{n:T['u일반'].n,label:'무분류 일반'});putIf('무분류PLT',two('무분류PLT',/^(\d{1,3})대/));
     [['하차기',T.unl&&T.unl.a],['소형인덕션',T.unl&&T.unl.b]].forEach(([name,ref])=>{if(!R[name]){F._miss.push('배차 기준 표 「'+name+'」 줄');return}const r=R[name]||[];for(let z=0;z<2;z++){const g=giCell(r[z]);let v='',red=0,why='';
         if(!g.c){red=1;why=g.miss?'칸을 못 찾음':'읽은 글 「'+g.raw+'」 모양이 안 맞음'}else{const ns=[...new Set(g.c.map(x=>x.n))],sure=g.c.filter(x=>x.sure).map(x=>x.n);
           if(ref!=null&&ns.includes(String(ref))){v=String(ref)}else if(sure.length&&new Set(sure).size===1&&ns.length===1){v=sure[0]}else{v=ns[0];red=1;why='「기」 글자가 흐려 숫자가 불확실: '+ns.join(' 또는 ')+(ref!=null?' (글에는 '+ref+'기)':'')}
-          if(!red&&z===0&&ref!=null&&+v!==ref){red=1;why='사진 안에서 다름: 표 '+v+' ↔ 글 '+ref}}
+          if(!red&&z===0&&ref!=null&&+v!==ref){why='ℹ 사진 속 글에는 '+ref+' · 원청 사진에 원래 다르게 적힘(표 값 그대로)'}}
         add('ops.'+name+'.'+z,'배차 기준',name+(z?' 비교일':' 당일'),v,red,why)}});
     const r1=R['시작~하차마감']||[],r2=R['필요생산성']||[],tc=(it,re,k,label)=>{const c=numCell(it,re);add(k,'배차 기준',label,c.v,c.miss||c.bad||c.amb||c.low,c.miss?'칸을 못 찾음':c.bad?'읽은 글 「'+c.raw+'」 모양이 안 맞음':c.amb?'두 번 읽기가 다름: '+c.amb.join(' 또는 '):c.low?'글자가 흐림':'')};
     if(!R['시작~하차마감']||!R['필요생산성'])F._miss.push('배차 기준 표 「시작~하차마감·필요생산성」 줄');else{tc(r1[0],/^(\d\d:\d\d)$/,'ops.시작','시작');tc(r1[1],/^(\d\d:\d\d)$/,'ops.하차마감','하차마감');tc(r2[0],/^(\d{1,2}\.\d)h$/i,'ops.시간.0','가동시간 당일');tc(r1[2],/^(\d{1,2}\.\d)h$/i,'ops.시간.1','가동시간 비교일');tc(r2[1],/^(\d{1,3}\.\d)대/,'ops.필요생산성.0','필요생산성 당일');tc(r2[2],/^(\d{1,3}\.\d)대/,'ops.필요생산성.1','필요생산성 비교일')}}
