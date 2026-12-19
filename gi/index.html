@@ -1969,8 +1969,8 @@ async function ginOcr(){if(GIN.busy||!GIN.ph.length)return;GIN.busy=3;ginGate();
 function gocDate(R){if(!R.date)return '';const y=+GIN.d.slice(0,4),c=[y-1,y,y+1].map(v=>v+'-'+String(R.date.m).padStart(2,'0')+'-'+String(R.date.d).padStart(2,'0')),t=new Date(GIN.d).getTime();return c.sort((a,b)=>Math.abs(new Date(a)-t)-Math.abs(new Date(b)-t))[0]}
 function gocOpen(){const R=GOC.R;return R?R.fields.filter(f=>f.red&&!GOC.ack[f.k]):[]}
 function gocBtn(){const b=$('gocA');if(!b)return;const o=gocOpen().length+(GOC.top||[]).filter(z=>!GOC.ack['~'+z.k]).length;b.disabled=o>0||!GOC.td;b.textContent=o>0?'🔴 확인할 칸 '+o+'개 · 고치거나 「맞아요」를 눌러 주세요':!GOC.td?'🔴 날짜를 먼저 골라 주세요':'✅ 검수 끝 · '+ginMD(GOC.td)+' 중계 인수인계 반영하기'}
-function gocReview(R){GOC.R=R;GOC.ack={};GOC.force=0;GOC.top=[];const P=$('ginRP');P.hidden=false;const pd=gocDate(R);GOC.td=!pd||pd===GIN.d?GIN.d:'';
-  GOC.inf=R.miss&&R.miss.length?'ℹ 이번 사진에 없는 구역: '+R.miss.join(' · ')+' → 빈칸으로 둡니다(그 사진을 더 넣으면 같이 읽어요)':'';
+function gocReview(R){glOcrPre(R);GOC.R=R;GOC.ack={};GOC.force=0;GOC.top=[];const P=$('ginRP');P.hidden=false;const pd=gocDate(R);GOC.td=!pd||pd===GIN.d?GIN.d:'';
+  GOC.inf=R.miss&&R.miss.length?'ℹ 이번 사진에 없는 구역: '+R.miss.join(' · ')+' → 빈칸으로 둡니다(그 사진을 더 넣으면 같이 읽어요)':'';if(GOC.lrn)GOC.inf=(GOC.inf?GOC.inf+' · ':'')+'🧠 Gi 학습으로 '+GOC.lrn+'칸 스스로 고침(칸 아래 보라 글)';
   const secs=[];R.fields.forEach(f=>{let s=secs.find(x=>x.n===f.sec);if(!s){s={n:f.sec,f:[]};secs.push(s)}s.f.push(f)});
   P.innerHTML='<div class="ginhr"><h3 class="ginm" style="font-size:15px;color:var(--navy)">⚡ Gi 판독 검수 · '+esc(R.fields[0]&&R.fields[0].v||'중계 인수인계')+'</h3><button class="btn sm ghost" type="button" id="gocX">닫기</button></div>'
     +'<p class="ginm">Gi 가 이 기기 안에서 세 번 읽고 합계까지 맞춰 본 값입니다. 빨간 칸은 글자가 흐려 Gi 가 자신 없는 칸이니 사진과 비교해 고치거나 「맞아요」를 눌러 주세요. 인수인계는 원청 계획이라 사진 안 숫자끼리 달라도 사진 그대로 넣습니다.</p>'
@@ -1983,7 +1983,7 @@ function gocReview(R){GOC.R=R;GOC.ack={};GOC.force=0;GOC.top=[];const P=$('ginRP
   P.querySelector('#gocX').onclick=()=>{P.hidden=true};
   P.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{GOC.td=b.dataset.pd;const d=$('gocD');if(d)d.innerHTML='<p class="ginm">반영할 날짜: <b>'+esc(ginMD(GOC.td))+'</b></p>';gocBtn()});
   P.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{const f=R.fields.find(x=>x.k===i.dataset.k);if(!f)return;f.v=i.value.trim();f.ed=1;GOC.force=0;if(f.red)done(f.k)});
-  P.querySelectorAll('button[data-ok]').forEach(b=>b.onclick=()=>done(b.dataset.ok));
+  P.querySelectorAll('button[data-ok]').forEach(b=>b.onclick=()=>{const f=R.fields.find(x=>x.k===b.dataset.ok);if(f)f.okd=1;done(b.dataset.ok)});
   $('gocA').onclick=gocApply;gocBtn();P.scrollIntoView({block:'start'})}
 /* 고친 뒤 합계 다시 검산: 인력 소계 = 아래 줄 합, 출고배차 = 두 수 합 */
 function gocSums(R){const f={};R.fields.forEach(x=>f[x.k]=x.v);const bad=[],N=['상차','하차','정렬기','중소형','휠소터','통제실','설비','기타','PLT환적','추가인원'];
@@ -1995,13 +1995,13 @@ async function gocApply(){const R=GOC.R,s=$('gocS');if(!R||gocOpen().length||!GO
   try{const D=await ginGet(['prov/'+td,'eng/gin/'+td]),pv=D&&D['prov/'+td]&&D['prov/'+td].body,st=D&&D['eng/gin/'+td]&&D['eng/gin/'+td].body,old=pv&&pv.relay||st&&st.relay;
     if(old&&!GOC.ack['~old']){if(!GOC.top.find(z=>z.k==='old'))GOC.top.push({k:'old',t:ginMD(td)+' 에 이미 중계 인수인계가 있어요('+(old.title||'')+') → 체크하면 이번 판독으로 바꿉니다'});GOC.drawTop();gocBtn();s.textContent='';$('gocT').scrollIntoView({block:'center'});return}
     const nr=R.fields.filter(f=>f.red).length,ne=R.fields.filter(f=>f.ed).length,B=GiOcr.relayBuild(R,'Gi 기기 안 판독 '+ginHm(Date.now())+(nr?' · 흐린 칸 '+nr+'개 마스터 확인':'')+(ne?' · 고침 '+ne+'칸':''));B.rel.text=B.text;
-    s.textContent=await ginRelayApply(td,B.rel,{d:td,id:0},pv,st)+' · Gi 가 읽은 값 그대로(지니 안 거침)'}
+    s.textContent=await ginRelayApply(td,B.rel,{d:td,id:0},pv,st)+' · Gi 가 읽은 값 그대로(지니 안 거침)';glLearnOcr(R,td)}
   catch(e){s.textContent='🔴 '+(e&&e.message||'반영 못 했어요')}}
 /* 표가 아닌 사진(글 캡처): 읽은 글을 보여 주고 ② 글 칸으로 */
 function gocText(pages){const P=$('ginRP');P.hidden=false;let q=0;const t=pages.map(p=>GiOcr.lines(p.filter(x=>!(x.un>=2&&String(x.t).replace(/\s/g,'').length<=1))).map(l=>l.it.map(x=>{if(x.un===1&&x.alt&&!x.maj){q++;return x.t+'[?'+x.alt+']'}return x.t}).join(' ')).join('\n')).join('\n');
   P.innerHTML='<div class="ginhr"><h3 class="ginm" style="font-size:15px;color:var(--navy)">⚡ Gi 가 읽은 글</h3><button class="btn sm ghost" type="button" id="gocX">닫기</button></div><p class="'+(q?'ginr':'ginm')+'">'+(q?'🔴 두 번 읽기가 다른 곳 '+q+'곳에 [?다른 읽기] 표시 → 사진과 비교해 고친 뒤 넣어 주세요':'두 번 읽기가 모두 같았어요. 그래도 숫자는 ④ 로이스 대조에서 다시 검사합니다.')+'</p><textarea class="gotx" id="gocTx"></textarea><button class="btn" type="button" id="gocP" style="width:100%;margin-top:8px">📝 ② 글 칸에 넣고 로이스 대조</button>';
-  $('gocTx').value=t;P.querySelector('#gocX').onclick=()=>{P.hidden=true};
-  $('gocP').onclick=()=>{const v=$('gocTx').value;if(/\[\?[^\]]*\]/.test(v)){toast('[?…] 표시를 먼저 고쳐 주세요');return}const T=$('ginT');T.value=v;GIN.td=GIN.d;ginDraft(1);ginGate();ginCheck();T.scrollIntoView({block:'center'});P.hidden=true;toast('글 칸에 넣고 로이스 대조를 시작합니다')};P.scrollIntoView({block:'start'})}
+  const gT=glTokApply(t);$('gocTx').value=gT.t;if(gT.n){const q2=document.createElement('p');q2.className='ginm';q2.style.color='#5B3CB0';q2.textContent='🧠 Gi 학습으로 '+gT.n+'곳 스스로 고침: '+gT.list.slice(0,8).join(' · ');$('gocTx').before(q2)}P.querySelector('#gocX').onclick=()=>{P.hidden=true};
+  $('gocP').onclick=()=>{const v=$('gocTx').value;if(/\[\?[^\]]*\]/.test(v)){toast('[?…] 표시를 먼저 고쳐 주세요');return}const T=$('ginT');T.value=v;GIN.td=GIN.d;glT0(GIN.d,t,'ocr',1);glLearnTok(t,v,GIN.d);ginDraft(1);ginGate();ginCheck();T.scrollIntoView({block:'center'});P.hidden=true;toast('글 칸에 넣고 로이스 대조를 시작합니다')};P.scrollIntoView({block:'start'})}
 function ginBuild(){const V=$('vIn');if(V.dataset.b)return;V.dataset.b=1;
   V.innerHTML='<div class="gintb" role="tablist" aria-label="중계기록 탭">'+GIN_TABS.map(t=>'<button type="button" role="tab" aria-selected="false" onclick="ginTabGo(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'<button type="button" role="tab" aria-selected="true">입력</button></div><div class="card ginh"><div class="ginhr"><h2>내 출고분 입력</h2><label class="gind8">작업일<input type="date" id="ginD"></label></div><p class="ginm" id="ginDW"></p><p class="ginm">내 출고분 글을 넣으면 Gi 가 로이스 입출고와 바로 대조해 🔴 다시 볼 곳을 알려 주고, 검수가 끝나면 「반영하기」 한 번으로 반영합니다. 사진은 Gi 가 이 기기 안에서 바로 읽습니다(밖으로 안 보냄). 자신 없는 칸은 🔴로 보여 드리니 고치거나 「맞아요」 한 뒤 반영하세요. Gi 가 못 읽는 사진만 지니에게 맡기면 됩니다.</p></div>'
    +'<div class="card"><div class="ginhr"><h2>① 출고분 사진</h2><span class="ginbt"><button class="btn sm" type="button" id="ginCam">📷 찍기</button><button class="btn sm ghost" type="button" id="ginAlb">앨범</button></span></div><input type="file" id="ginF1" accept="image/*" capture="environment" hidden><input type="file" id="ginF2" accept="image/*" multiple hidden><div id="ginPB" class="ginpb"></div><button class="btn" type="button" id="ginOc" style="width:100%;margin-top:10px">⚡ Gi가 바로 판독</button><button class="btn ghost" type="button" id="ginGo" style="width:100%;margin-top:6px">🔍 지니에게 판독 맡기기</button><p class="ginm" id="ginGS" role="status" style="margin:6px 2px;min-height:18px"></p><div id="ginRP" class="ginrp" hidden></div><h3 class="ginm" style="margin:10px 0 4px">판독 결과 · 검수</h3><div id="ginL"><p class="ginm">불러오는 중…</p></div></div>'
@@ -2068,8 +2068,8 @@ async function ginProv(d){const D=await ginGet(['prov/'+d]);const x=D&&D['prov/'
 function ginFixGet(d,old){if(GIC.fix[d])return GIC.fix[d];try{const s=JSON.parse(store.get('gi_in_fix')||'{}');if(s[d])return GIC.fix[d]=s[d]}catch(e){}
   const o=old||(LIVE.db&&LIVE.db['prov/'+d]);return GIC.fix[d]=((o&&o.fix)||[]).filter(x=>x&&/^[NS]\d/.test(x.l||'')&&x.q!=null)}
 function ginFixSet(d,a){GIC.fix[d]=a;try{const s=JSON.parse(store.get('gi_in_fix')||'{}');s[d]=a;const ks=Object.keys(s).sort();while(ks.length>12)delete s[ks.shift()];store.set('gi_in_fix',JSON.stringify(s))}catch(e){}}
-function ginAckGet(d){if(GIC.ack[d])return GIC.ack[d];try{const s=JSON.parse(store.get('gi_in_ack2')||'{}');return GIC.ack[d]=s[d]||{}}catch(e){return GIC.ack[d]={}}}
-function ginAckSet(d,k,v){const a=ginAckGet(d);if(v)a[k]=1;else delete a[k];try{const s=JSON.parse(store.get('gi_in_ack2')||'{}');s[d]=a;const ks=Object.keys(s).sort();while(ks.length>12)delete s[ks.shift()];store.set('gi_in_ack2',JSON.stringify(s))}catch(e){}}
+function ginAckGet0(d){if(GIC.ack[d])return GIC.ack[d];try{const s=JSON.parse(store.get('gi_in_ack2')||'{}');return GIC.ack[d]=s[d]||{}}catch(e){return GIC.ack[d]={}}}
+function ginAckSet(d,k,v){const a=ginAckGet0(d);if(v)a[k]=1;else delete a[k];try{const s=JSON.parse(store.get('gi_in_ack2')||'{}');s[d]=a;const ks=Object.keys(s).sort();while(ks.length>12)delete s[ks.shift()];store.set('gi_in_ack2',JSON.stringify(s))}catch(e){}}
 /* 노선별 인원: 전 가동일 시트와 슈트별로 비교 → 같으면 전 가동일 배분 그대로, 한 노선짜리 슈트(이중슈트 아님)만 바뀌면 그 노선에 더하고 빼기, 나머지는 🔴 */
 /* SP1219 마스터 12-19 「내출고분에 아산+1명이 더 추가되어있는데 Gi가 이런것도 다 읽고 스스로 검토후 계산」:
    ① 출고분 글 「상차 인원현황」의 특수 줄(■ 아산 • 1명 · ■ 대덕분구 • 2명 …)을 전 가동일 글과 비교 → 그 이름 슈트(아산Sub·대덕Sub)가 같은 수만큼 바뀌었으면 근거로 붙임
@@ -2096,9 +2096,10 @@ async function ginStaffRoutes(d,S,I,raw){/* 12-08 실전 12/4: 바로 전날(12/
   return {pd,pp,ch:ch.map(txt),done:ch.filter(x=>x.ok).map(txt),bad:bad.map(txt),spx,P}}
 /* 검수 본체(화면 없이도 돎: 엔진 탭이 같은 함수로 다시 검수) */
 async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();if(!I)return {d,err:LIVE.ok?'old':'app'};
-  const T=ginTidy(raw),[lo,li]=await Promise.all([ginLois(d,'out'),ginLois(d,'in')]);const vc=I.vhc(),cl=I.cls();
-  const old=await ginProv(d),fix=o.fix||ginFixGet(d,old),lc=lo?ginLoisTsv(lo.j,d,vc,cl):'',lt=li?ginLoisTsv(li.j,d,vc,cl):'';
-  let c=null,bd=null,ex='';try{c=I.check(T.t,d,lc,lt,fix);bd=I.build(T.t,d,lc,lt,fix)}catch(e){ex=String(e&&e.message||e).slice(0,120)}
+  if(glOn())await glLoad();const T=ginTidy(raw),[lo,li]=await Promise.all([ginLois(d,'out'),ginLois(d,'in')]);const vc=I.vhc(),cl=I.cls();
+  const old=await ginProv(d),fix0=o.fix||ginFixGet(d,old),lc=lo?ginLoisTsv(lo.j,d,vc,cl):'',lt=li?ginLoisTsv(li.j,d,vc,cl):'';
+  let fix=fix0,lfix=[];let c=null,bd=null,ex='';try{c=I.check(T.t,d,lc,lt,fix);bd=I.build(T.t,d,lc,lt,fix)}catch(e){ex=String(e&&e.message||e).slice(0,120)}
+  if(c&&!ex&&glOn()){const lf=glFixPick(d,c.fixSug||[],fix);if(lf.length){try{const f2=fix.concat(lf),c2=I.check(T.t,d,lc,lt,f2),b2=I.build(T.t,d,lc,lt,f2);if(c2&&b2){c=c2;bd=b2;fix=f2;lfix=lf}}catch(e){}}}
   const reds=[],oks=[],info=[],red=(k,t,hard)=>reds.push({k,t,hard:!!hard});
   if(ex||!c)red('ex','검수기를 못 돌렸어요 · '+(ex||'안쪽 화면 없음'),1);
   if(bd&&bd.err)red('build','출고분 글을 못 읽었어요 · '+bd.err+(bd.errs?' · '+bd.errs.slice(0,3).map(x=>x.l||x.t||JSON.stringify(x)).join(' / '):''),1);
@@ -2124,11 +2125,98 @@ async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();i
   let cmp=null;try{cmp=ginCmp(T.t,d,lo,li,c,bd,fix,I)}catch(e){cmp=null}
   let chk=null;try{const pvp=bd&&bd.o?await ginPrevProv(d):null;chk=ginChk(bd,c,lo,li,pvp,d,cmp)}catch(e){chk=null}
   if(chk){const a=chk[0];if(a.lr!=null&&a.sub[1].x){red('rk'+ginHash(a.sub[1].t),'출고율 — 글에 적힌 '+(a.a!=null?a.a.toFixed(1):a.mc.toFixed(1))+'% ≠ '+a.sub[1].t+(a.lz&&a.lz.bad.length?' · 로이스가 틀린 노선('+a.lz.bad.map(b=>b.k).join('·')+')을 「✓ 내 값이 맞아요」 하면 그만큼 빼고 다시 계산':''));if(a.lz&&a.lz.bad.length)reds[reds.length-1].rt=a.lz.bad.map(b=>b.k)}const p=chk[1];p.sub.forEach(z=>{if(z.x&&/^전 가동일/.test(z.t))red('rk'+ginHash(z.t),'전일잔류 — 글 전일 '+p.a+'톤 ≠ '+z.t)})}
-  return {d,raw,T,c,bd,old,fix,cmp,chk,lo:lo&&{src:lo.src,n:lo.n},li:li&&{src:li.src,n:li.n},wait,reds,oks,info,sr,staff:S||null,h:ginHash(raw+'|'+JSON.stringify(fix)+'|'+(S?S.at:'')),at:Date.now()}}
-function ginOpenReds(R,ack){ack=ack||{};return R.reds.filter(r=>r.hard||!(ack[r.k]||(r.rt&&r.rt.length&&r.rt.every(n=>ginRtAck(R,ack,n)))))}
+  return glMark({d,raw,T,c,bd,old,fix,cmp,chk,lo:lo&&{src:lo.src,n:lo.n},li:li&&{src:li.src,n:li.n},wait,reds,oks,info,sr,staff:S||null,h:ginHash(raw+'|'+JSON.stringify(fix)+'|'+(S?S.at:'')),at:Date.now(),lfix})}
+/* GL1219 (마스터 12-19 「Gi 내출고분도 사진판독과 내출고분 텍스트 스스로 강화되어 업그레이드 되도록, 입력할수록 더 정확해져야」)
+   Gi 학습 장부 = Gi 서버 eng/ginlearn (마스터 계정만 읽고 씀, 다른 폰에 안 내려감).
+   배우는 때 = 마스터가 직접 반영 단추를 누를 때(엔진 자동 반영은 안 배움) · 중계 인수인계 판독을 반영할 때 · 읽은 글을 ② 칸에 넣을 때.
+   ① 검수 🔴 에 ✓(맞아요) → 같은 경우(노선 대조 = 노선+우리−로이스 차이, 그 밖 = 날짜 뺀 같은 글)가 서로 다른 날 2번↑ 이면 다음부턴 Gi 가 스스로 넘김.
+   ② 「로이스 값으로 고치기」 → 같은 노선·같은 차이가 다른 날 2번↑ 이면 다음부턴 Gi 가 스스로 고침.
+   ③ 사진 판독(표) 칸을 마스터가 고침 → 같은 칸에 같은 글자로 읽히면 스스로 고침(흐린 칸은 1번, 멀쩡한 칸은 2번↑) · 「맞아요」 2번↑ 이면 그 값은 안 물음.
+   ④ 사진 판독(글) [?] 고친 것·글자 고친 것 → 같은 글자 덩어리가 또 나오면 스스로 고침([?] 는 1번, 그 밖 2번↑). 숫자만 바뀐 고침(3→4)은 그날 값이라 안 배움.
+   ⑤ 손으로 친 글에 전에 고친 것과 같은 글자가 있으면 「한 번에 고치기」 제안(글은 마스터가 눌러야 바뀜).
+   Gi 가 스스로 넘긴 곳은 ④ 「🧠 Gi 학습」 칸에 다 보이고 「이번엔 직접 볼게요」로 되돌림(되돌린 횟수만큼 덜 믿음), 장부 항목마다 「잊기」.
+   끄기 localStorage gj_gl19="0" (그러면 예전과 똑같음). */
+const GL={doc:null,at:0,p:null,N:2,lno:null};
+function glOn(){try{return store.get('gj_gl19')!=='0'}catch(e){return true}}
+function glNew(){return {v:1,upd:0,ack:{},fix:{},tok:{},ocr:{},ocrok:{},hist:[]}}
+async function glLoad(force){if(!glOn())return null;if(GL.doc&&!force&&Date.now()-GL.at<3e5)return GL.doc;if(GL.p)return GL.p;
+  GL.p=(async()=>{try{const D=await ginGet(['eng/ginlearn']);if(D){const b=D['eng/ginlearn']&&D['eng/ginlearn'].body;GL.doc=Object.assign(glNew(),b||{});GL.at=Date.now()}}catch(e){}GL.p=null;return GL.doc})();return GL.p}
+function glTrim(o){['ack','fix','tok','ocr','ocrok'].forEach(m=>{const M=o[m]||{},ks=Object.keys(M);if(ks.length>400)ks.sort((a,b)=>(M[a].last||0)-(M[b].last||0)).slice(0,ks.length-400).forEach(k=>delete M[k])});o.hist=(o.hist||[]).slice(-60);return o}
+async function glSave(fn){if(!glOn()||!TOK||!ME||!ME.admin)return false;for(let k=0;k<2;k++){let D=null;try{D=await ginGet(['eng/ginlearn'])}catch(e){}if(!D)continue;
+  const cur=Object.assign(glNew(),(D['eng/ginlearn']&&D['eng/ginlearn'].body)||{});try{fn(cur)}catch(e){return false}cur.upd=Date.now();glTrim(cur);
+  let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:{'eng/ginlearn':cur}})}catch(e){}if(j&&j.ok&&!j.bad){GL.doc=cur;GL.at=Date.now();return true}}return false}
+function glRec(M,sig,d,extra){const e=M[sig]||(M[sig]={n:0,days:[]});if(!e.days.includes(d)){e.days.push(d);e.days=e.days.slice(-12);e.n=(e.n||0)+1}e.last=Date.now();if(extra)Object.assign(e,extra);return e}
+function glTrust(e,need){return !!e&&(e.n||0)>=(need||GL.N)&&(e.n||0)>(e.rej||0)*2}
+function glLno(d){if(!GL.lno){try{GL.lno=JSON.parse(store.get('gi_in_lno')||'{}')}catch(e){GL.lno={}}}return GL.lno[d]||(GL.lno[d]={})}
+function glLnoSet(d,k){const a=glLno(d);a[k]=1;try{const ks=Object.keys(GL.lno).sort();while(ks.length>12)delete GL.lno[ks.shift()];store.set('gi_in_lno',JSON.stringify(GL.lno))}catch(e){}}
+function glNorm(t){return String(t||'').replace(/\d{4}-\d{2}-\d{2}/g,'').replace(/\d{1,2}\/\d{1,2}(\([^)]*\))?/g,'').replace(/\s+/g,' ').trim().slice(0,240)}
+function glK(n){return n==='덕양쿠팡'?'덕양B':String(n||'').replace(/\+덕양쿠팡$/,'')}
+function glRtDiff(R,k){const C=R.cmp&&R.cmp.rows&&R.cmp.rows.find(x=>x.k===k);if(C)return C.a-C.e;const s=(R.reds||[]).map(r=>[r.t].concat(r.list||[])).flat().find(t=>String(t).indexOf(k+' 우리')>=0);const m=s&&String(s).match(/우리\s*(\d+)\D+?로이스\s*(\d+)/);return m?(+m[1])-(+m[2]):null}
+function glAckSig(R,r){return 'tx:'+glNorm(r.t)}
+/* ginCheckCore 끝: 배운 🔴 표시(R.lack) */
+function glMark(R){R.lack={};R.lfix=R.lfix||[];if(!glOn()||!GL.doc||!R.reds)return R;const A=GL.doc.ack||{},no=glLno(R.d);
+  R.reds.forEach(r=>{if(r.hard||no[r.k])return;if(r.rt&&r.rt.length){const ks=r.rt.map(glK);const es=ks.map(k=>{const df=glRtDiff(R,k);return df==null?null:{k,df,e:A['rt:'+k+':'+df]}});
+      if(es.length&&es.every(x=>x&&glTrust(x.e)&&!no['rt:'+x.k])){es.forEach(x=>{R.lack['rt:'+x.k]={t:x.k+' 우리−로이스 '+(x.df>0?'+':'')+x.df,n:x.e.n,sig:'rt:'+x.k+':'+x.df}});R.lack[r.k]={t:r.t,n:Math.min(...es.map(x=>x.e.n)),sig:'',rt:1}}}
+    else{const s=glAckSig(R,r),e=A[s];if(glTrust(e))R.lack[r.k]={t:r.t,n:e.n,sig:s}}});
+  /* 표에만 있는 다른 노선(🔴 묶음 밖)도 ✓ 학습이면 표에서 ✓ */
+  if(R.cmp&&R.cmp.rows)R.cmp.rows.forEach(x=>{if(!x.bad||R.lack['rt:'+x.k]||no['rt:'+x.k])return;const e=A['rt:'+x.k+':'+(x.a-x.e)];if(glTrust(e))R.lack['rt:'+x.k]={t:x.k+' 우리−로이스 '+(x.a-x.e>0?'+':'')+(x.a-x.e),n:e.n,sig:'rt:'+x.k+':'+(x.a-x.e)}});
+  GIC.lack=GIC.lack||{};GIC.lack[R.d]=R.lack;return R}
+function glAckMerge(R,ack){const L=R&&R.lack;if(!L||!Object.keys(L).length)return ack;const o={};Object.keys(L).forEach(k=>o[k]=1);return Object.assign(o,ack)}
+function ginAckGet(d){const a=ginAckGet0(d),L=GIC.lack&&GIC.lack[d];if(!L||!Object.keys(L).length)return a;const o={};Object.keys(L).forEach(k=>o[k]=1);return Object.assign(o,a)}
+/* 배운 로이스 고치기 고르기 */
+function glFixPick(d,fs,fix){if(!glOn()||!GL.doc)return [];const F=GL.doc.fix||{},no=glLno(d),out=[];(fs||[]).forEach(f=>{if((fix||[]).some(y=>y.l===f.l&&y.n===f.n))return;const k=glK(f.n),s='fx:'+k+':'+(f.q-f.a);if(no[s])return;const e=F[s];if(glTrust(e))out.push({l:f.l,n:f.n,q:f.q,a:f.a,lr:1,ln:e.n})});return out}
+/* 글자 덩어리 고침 */
+function glSkel(s){return String(s).replace(/\[\?[^\]]*\]/g,'').replace(/\d/g,'#')}
+function glLcs(A,B,eq){const n=A.length,m=B.length;if(n*m>250000)return null;const T=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=eq(A[i],B[j])?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const out=[];let i=0,j=0,a0=0,b0=0;while(i<n&&j<m){if(eq(A[i],B[j])){if(i>a0||j>b0)out.push([a0,i,b0,j]);i++;j++;a0=i;b0=j}else if(T[i+1][j]>=T[i][j+1])i++;else j++}if(a0<n||b0<m)out.push([a0,n,b0,m]);return out}
+function glTokPairs(a,b){const P=[],A=String(a||'').replace(/\r/g,'').split('\n'),B=String(b||'').replace(/\r/g,'').split('\n'),q=(x,y)=>x.trim()===y.trim();const H=glLcs(A,B,q);if(!H)return P;
+  H.forEach(([a0,a1,b0,b1])=>{if(a1-a0!==b1-b0||a1-a0>6)return;for(let i=0;i<a1-a0;i++){const x=A[a0+i].trim().split(/\s+/),y=B[b0+i].trim().split(/\s+/);let pr=[];
+      if(x.length===y.length)x.forEach((t,j)=>{if(t!==y[j])pr.push([t,y[j]])});else{const h=glLcs(x,y,(p,r)=>p===r)||[];h.forEach(([c0,c1,e0,e1])=>{if(c1-c0===1&&e1-e0===1)pr.push([x[c0],y[e0]])})}
+      pr.forEach(([f,t])=>{const fs=f.replace(/\[\?[^\]]*\]/g,'');if(!f||!t||f.length>32||/\[\?/.test(t)||fs===t)return;if(glSkel(fs)===glSkel(t))return;/* 숫자만 바뀐 것 = 그날 값 */P.push([f,t])})}});return P}
+function glTokApply(t){const o={t:String(t||''),n:0,list:[]};if(!glOn()||!GL.doc)return o;const M=GL.doc.tok||{};
+  o.t=o.t.split('\n').map(l=>l.split(/(\s+)/).map(w=>{const e=M[w];if(!e||!e.to)return w;const mk=/\[\?/.test(w);if(!glTrust(e,mk?1:GL.N))return w;o.n++;if(o.list.length<20)o.list.push(w.replace(/\[\?[^\]]*\]/g,'')+'→'+e.to);return e.to}).join('')).join('\n');return o}
+function glTokSug(raw){if(!glOn()||!GL.doc)return [];const M=GL.doc.tok||{},seen={},out=[];String(raw||'').split(/\s+/).forEach(w=>{const e=M[w];if(!w||seen[w]||!e||!e.to||/\[\?/.test(w))return;seen[w]=1;out.push({f:w,t:e.to,n:e.n})});return out.slice(0,12)}
+function glT0(d,t,src,force){GIC.t0=GIC.t0||{};if(!d||!t)return;if(force||!GIC.t0[d]||GIC.t0[d].src!=='ocr'&&!GIC.t0[d].t)GIC.t0[d]={t:String(t),src:src||'typed'}}
+function glLearnTok(a,b,d){const P=glTokPairs(a,b);if(!P.length)return Promise.resolve(0);return glSave(o=>{P.forEach(([f,t])=>{const e=o.tok[f];if(e&&e.to!==t){e.to=t;e.n=0;e.days=[];e.rej=0}glRec(o.tok,f,d||'?',{to:t})})}).then(()=>P.length)}
+/* 반영(사람이 누름) 뒤 배우기 */
+async function glLearn(R,how){if(!glOn()||!R||how==='engine'||how==='auto')return;const d=R.d,H=ginAckGet0(d),L=R.lack||{},sigA=[],sigF=[];
+  R.reds.forEach(r=>{if(r.hard||L[r.k])return;if(r.rt&&r.rt.length){r.rt.map(glK).forEach(k=>{if(L['rt:'+k])return;if(H[r.k]||H['rt:'+k]){const df=glRtDiff(R,k);if(df!=null)sigA.push(['rt:'+k+':'+df,k+' 우리−로이스 '+(df>0?'+':'')+df])}})}else if(H[r.k])sigA.push([glAckSig(R,r),glNorm(r.t)])});
+  Object.keys(H).forEach(k=>{if(!/^rt:/.test(k)||L[k])return;const n=k.slice(3),df=glRtDiff(R,n);if(df!=null&&!sigA.some(x=>x[0]==='rt:'+n+':'+df))sigA.push(['rt:'+n+':'+df,n+' 우리−로이스 '+(df>0?'+':'')+df])});
+  (R.fix||[]).forEach(f=>{if(f.lr)return;const k=glK(f.n);sigF.push(['fx:'+k+':'+(f.q-f.a),f.l+' '+f.n+' 우리 '+f.a+'→로이스 '+f.q+' ('+(f.q-f.a>0?'+':'')+(f.q-f.a)+')'])});
+  const T0=GIC.t0&&GIC.t0[d],P=T0&&T0.t&&T0.t!==R.raw?glTokPairs(T0.t,R.raw):[];
+  const lf=(R.lfix||[]).length;
+  await glSave(o=>{sigA.forEach(([s,t])=>glRec(o.ack,s,d,{t}));sigF.forEach(([s,t])=>glRec(o.fix,s,d,{t}));P.forEach(([f,t])=>{const e=o.tok[f];if(e&&e.to!==t){e.to=t;e.n=0;e.days=[];e.rej=0}glRec(o.tok,f,d,{to:t})});
+    o.hist.push({d,at:Date.now(),red:R.reds.length,hum:sigA.length+sigF.length,auto:Object.keys(L).filter(k=>!L[k].rt).length+lf,tok:P.length,src:T0&&T0.src||''})});
+  if(GIC.t0)delete GIC.t0[d]}
+/* 사진 판독(표) */
+function glOcrPre(R){GOC.lrn=0;if(!R||!R.fields)return;R.fields.forEach(f=>{f.v0=f.v});if(!glOn()||!GL.doc)return;const O=GL.doc.ocr||{},K=GL.doc.ocrok||{};
+  R.fields.forEach(f=>{if(f.v==='')return;const e=O[f.k+'|'+f.v];if(e&&e.to!=null&&e.to!==f.v&&glTrust(e,f.red?1:GL.N)){f.why='🧠 Gi 학습: 「'+f.v+'」 → 「'+e.to+'」 (전에 마스터가 '+e.n+'번 고친 칸)';f.v=e.to;f.red=false;f.lr=1;GOC.lrn++;return}
+    const k=K[f.k+'|'+f.v];if(f.red&&glTrust(k)){f.why='🧠 Gi 학습: 전에 마스터가 '+k.n+'번 「맞아요」 한 값';f.red=false;f.lr=1;GOC.lrn++}})}
+function glLearnOcr(R,td){if(!glOn()||!R||!R.fields)return;const ed=R.fields.filter(f=>f.ed&&f.v0!=null&&f.v0!==''&&f.v!==f.v0),ok=R.fields.filter(f=>f.okd&&!f.ed);if(!ed.length&&!ok.length)return;
+  glSave(o=>{ed.forEach(f=>{const s=f.k+'|'+f.v0,e=o.ocr[s];if(e&&e.to!==f.v){e.to=f.v;e.n=0;e.days=[];e.rej=0}glRec(o.ocr,s,td,{to:f.v,lb:f.label})});ok.forEach(f=>glRec(o.ocrok,f.k+'|'+f.v,td,{lb:f.label}))})}
+/* ④ 화면 칸 */
+function glCardHtml(R){if(!glOn()||!R||R.busy||R.err)return '';const L=R.lack||{},ks=Object.keys(L).filter(k=>!L[k].rt),lf=R.lfix||[],sg=glTokSug(R.raw),D=GL.doc;
+  const cnt=D?Object.keys(D.ack||{}).length+Object.keys(D.fix||{}).length+Object.keys(D.tok||{}).length+Object.keys(D.ocr||{}).length+Object.keys(D.ocrok||{}).length:0,me=ks.length+lf.length;
+  let h='<div class="glc"><div class="glh"><b>🧠 Gi 학습</b><span>'+(me?'이번에 Gi 가 스스로 처리 <em>'+me+'곳</em>':'이번엔 스스로 처리한 곳 없음')+' · 장부 '+cnt+'개</span></div>';
+  if(ks.length)h+=ks.map(k=>'<p class="glr"><span>✓ '+esc(L[k].t)+' <small>(전에 마스터가 '+L[k].n+'번 맞다고 함)</small></span><button class="btn sm ghost" type="button" data-gln="'+esc(k)+'">이번엔 직접 볼게요</button></p>').join('');
+  if(lf.length)h+=lf.map(f=>'<p class="glr"><span>🔧 '+esc(f.l+' '+f.n)+' 우리 '+f.a+' → 로이스 '+f.q+'대로 고침 <small>(전에 '+f.ln+'번 같은 고침)</small></span><button class="btn sm ghost" type="button" data-glf="'+esc(glK(f.n)+':'+(f.q-f.a))+'">되돌리기</button></p>').join('');
+  if(sg.length)h+='<p class="glr"><span>✏️ 전에 고친 글자와 같은 곳 '+sg.length+'개: '+sg.slice(0,6).map(x=>esc(x.f)+'→'+esc(x.t)).join(' · ')+'</span><button class="btn sm" type="button" id="glTk">한 번에 고치기</button></p>';
+  const hi=D&&(D.hist||[]).slice(-6).reverse();if(hi&&hi.length)h+='<details class="gld"><summary>입력할수록 · 최근 반영 '+hi.length+'번</summary>'+hi.map(x=>'<div>'+esc(ginMD(x.d))+' · 🔴 '+x.red+' → Gi 스스로 '+x.auto+' · 마스터 확인 '+x.hum+(x.tok?' · 글자 고침 '+x.tok:'')+'</div>').join('')+'</details>';
+  if(D&&cnt){const all=[].concat(Object.entries(D.ack||{}).map(([s,e])=>['ack',s,e,'✓ '+(e.t||s)]),Object.entries(D.fix||{}).map(([s,e])=>['fix',s,e,'🔧 '+(e.t||s)]),Object.entries(D.tok||{}).map(([s,e])=>['tok',s,e,'✏️ '+s.replace(/\[\?[^\]]*\]/g,'')+' → '+e.to]),Object.entries(D.ocr||{}).map(([s,e])=>['ocr',s,e,'📷 '+(e.lb||'')+' 「'+s.split('|').slice(1).join('|')+'」 → 「'+e.to+'」']),Object.entries(D.ocrok||{}).map(([s,e])=>['ocrok',s,e,'📷 '+(e.lb||'')+' 「'+s.split('|').slice(1).join('|')+'」 맞음']))
+      .sort((a,b)=>(b[2].last||0)-(a[2].last||0)).slice(0,40);
+    h+='<details class="gld"><summary>학습 장부 보기 · '+cnt+'개 (2번↑ = Gi 가 스스로)</summary>'+all.map(([m,s,e,t])=>'<p class="glr"><span>'+esc(t)+' <small>'+e.n+'번'+(e.rej?' · 되돌림 '+e.rej:'')+(glTrust(e,m==='tok'&&/\[\?/.test(s)||m==='ocr'?1:GL.N)?' · 스스로':'')+'</small></span><button class="btn sm ghost" type="button" data-glx="'+esc(m+'\u0001'+s)+'">잊기</button></p>').join('')+'</details>'}
+  return h+'</div>'}
+function glBind(B,R){if(!B||!R)return;B.querySelectorAll('[data-gln]').forEach(x=>x.onclick=e=>{e.preventDefault();const k=x.dataset.gln,L=R.lack||{},it=L[k];glLnoSet(R.d,k);
+    const sigs=it&&it.sig?[it.sig]:[];glSave(o=>sigs.forEach(s=>{if(o.ack[s])o.ack[s].rej=(o.ack[s].rej||0)+1}));toast('이번엔 직접 확인하게 다시 🔴 로 보여 드려요');ginCheck()});
+  B.querySelectorAll('[data-glf]').forEach(x=>x.onclick=e=>{e.preventDefault();const s='fx:'+x.dataset.glf;glLnoSet(R.d,s);glSave(o=>{if(o.fix[s])o.fix[s].rej=(o.fix[s].rej||0)+1});toast('학습 고침을 되돌려 다시 대조합니다');ginCheck()});
+  B.querySelectorAll('[data-glx]').forEach(x=>x.onclick=e=>{e.preventDefault();const [m,s]=x.dataset.glx.split('\u0001');glSave(o=>{if(o[m])delete o[m][s]}).then(ok=>{toast(ok?'장부에서 지웠어요':'서버에 못 썼어요');ginCDraw()})});
+  const tk=B.querySelector('#glTk');if(tk)tk.onclick=e=>{e.preventDefault();const T=$('ginT'),sg=glTokSug(T.value);if(!sg.length)return;glT0(R.d,T.value,'typed');T.value=T.value.split('\n').map(l=>l.split(/(\s+)/).map(w=>{const x=sg.find(y=>y.f===w);return x?x.t:w}).join('')).join('\n');ginDraft(1);toast('전에 고친 대로 '+sg.length+'곳 고쳐 다시 검수합니다');ginCheck()}}
+(function(){const s=document.createElement('style');s.id='gl1219css';s.textContent='#vIn .glc{border:1.5px solid #C9B8F5;background:#F5F1FF;border-radius:12px;padding:9px 12px;margin:0 0 8px;font-size:13px;color:var(--navy)}#vIn .glh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}#vIn .glh b{font-size:14px;color:#5B3CB0}#vIn .glh em{font-style:normal;font-weight:800;color:#5B3CB0}#vIn .glr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-weight:600;word-break:break-all}#vIn .glr small{color:#4A5875;font-weight:600}#vIn .glr .btn{flex:none}#vIn .gld{margin-top:6px}#vIn .gld summary{cursor:pointer;font-weight:700;color:#5B3CB0}#vIn .gld>div{margin:3px 0 0 4px}html[data-gi=dark] #vIn .glc{background:#1E1838;border-color:#3D2F72}html[data-gi=dark] #vIn .glr small{color:#B8C2D9}';document.head.appendChild(s)})();
+
+function ginOpenReds(R,ack){ack=glAckMerge(R,ack||{});return R.reds.filter(r=>r.hard||!(ack[r.k]||(r.rt&&r.rt.length&&r.rt.every(n=>ginRtAck(R,ack,n)))))}
 /* 반영 본체: prov(옛 칸 유지) + 보관함 + 기록, 바꾸기 전 백업, 서버에서 다시 읽어 확인 */
 async function ginApplyCore(R,how){const d=R.d,o0=R.bd&&R.bd.o;if(!o0)throw new Error('출고분 글을 못 읽어 반영할 수 없어요');
-  const old=await ginProv(d),o=Object.assign({},o0),now=Date.now(),ack=Object.keys(ginAckGet(d));
+  const old=await ginProv(d),o=Object.assign({},o0),now=Date.now(),ack=Object.keys(ginAckGet0(d));
   ['relay','disp','shT','early','xfer','tx','dayFix','dcNote','pp','ppd','ppn','ppx','stfh','stfb','ppSrc','sheetStf','hubrec','hubrule'].forEach(k=>{if(old&&old[k]!=null&&o[k]==null)o[k]=old[k]});
   const S=R.staff,sr=R.sr;
   if(S&&S.s){const s=S.s;o.sheetStf={tot:s.sum,line:s.line,free:s.free,mu:s.mu,mgr:s.mgr,sam:s.sam,sig:s.sig,hd:s.hacha,rec:s.rec};
@@ -2143,7 +2231,7 @@ async function ginApplyCore(R,how){const d=R.d,o0=R.bd&&R.bd.o;if(!o0)throw new 
     saved:(k.getUTCMonth()+1)+'. '+k.getUTCDate()+'. '+String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0'),chk:how==='pre'?'pre':'ok',chkAt:ginHm(now),src:'gi',fmt:'원본',ext:'txt',
     note:(how==='pre'?'🟡 Gi 먼저 반영(로이스 대조 전)':'✅ Gi 자동 검수 반영')+' · '+nt.replace(/^Gi 자동 검수 반영 [^·]+· /,'')};
   const D0=await ginGet(['private/vault/items/'+d+'_sugi','eng/gin/'+d]),ov=D0&&D0['private/vault/items/'+d+'_sugi'],sg=D0&&D0['eng/gin/'+d]&&D0['eng/gin/'+d].body;if(sg&&sg.relay&&(!o.relay||(sg.relayAt||0)>Date.parse((old&&old.at||'1970-01-01')+'+09:00')))o.relay=ginRelSplit(sg.relay).pub;
-  const docs={['prov/'+d]:o,['private/vault/items/'+d+'_sugi']:item,['eng/gin/'+d]:{st:how==='pre'?'pre':'ok',at:now,d,h:R.h,text:R.raw,fix:R.fix||[],ack,reds:R.reds.map(r=>r.t),ib:o.ib,ob:o.ob,tq,lo:R.lo,li:R.li,staff:S?{tab:S.tab,values:S.values,at:S.at}:null,by:how,relay:sg&&sg.relay||undefined,relayAt:sg&&sg.relayAt||undefined,relayIds:sg&&sg.relayIds||undefined}};
+  const docs={['prov/'+d]:o,['private/vault/items/'+d+'_sugi']:item,['eng/gin/'+d]:{st:how==='pre'?'pre':'ok',at:now,d,h:R.h,text:R.raw,fix:R.fix||[],ack,lack:R.lack?Object.keys(R.lack):[],reds:R.reds.map(r=>r.t),ib:o.ib,ob:o.ob,tq,lo:R.lo,li:R.li,staff:S?{tab:S.tab,values:S.values,at:S.at}:null,by:how,relay:sg&&sg.relay||undefined,relayAt:sg&&sg.relayAt||undefined,relayIds:sg&&sg.relayIds||undefined}};
   if(old)docs['eng/ginbak/prov_'+d+'_'+now]=old;if(ov&&ov.body)docs['eng/ginbak/sugi_'+d+'_'+now]=ov.body;
   let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:docs})}catch(e){}
   if(!j||!j.ok||j.bad)throw new Error(j&&j.err==='role'?'마스터 계정만 됩니다':j&&j.err==='big'?'자료가 너무 커요':'서버에 못 썼어요 · 통신을 확인해 주세요');
@@ -2153,32 +2241,33 @@ async function ginApplyCore(R,how){const d=R.d,o0=R.bd&&R.bd.o;if(!o0)throw new 
   GIC.st[d]=docs['eng/gin/'+d];return o}
 /* 화면 */
 async function ginCheck(){const d=GIN.d,raw=$('ginT').value;ginCdStop();if(raw.trim().length<20){GIC.res=null;ginCDraw();return}
-  const run=++GIC.run;GIC.res={d,busy:1};ginCDraw();const R=await ginCheckCore(d,raw,{staff:GIN.staff});if(run!==GIC.run||d!==GIN.d)return;if(R.reds&&GIN.td&&GIN.td!==d&&ginTxtDate(raw)!==d)R.reds.unshift({k:'td'+GIN.td+d,t:'② 글은 '+ginMD(GIN.td)+' 작업일에 넣은 글이에요 → 지금 작업일 '+ginMD(d)+' 로 반영해도 되는지 확인'});GIC.res=R;ginCDraw();ginAutoArm()}
+  const run=++GIC.run;glT0(d,raw,'typed');GIC.res={d,busy:1};ginCDraw();const R=await ginCheckCore(d,raw,{staff:GIN.staff});if(run!==GIC.run||d!==GIN.d)return;if(R.reds&&GIN.td&&GIN.td!==d&&ginTxtDate(raw)!==d)R.reds.unshift({k:'td'+GIN.td+d,t:'② 글은 '+ginMD(GIN.td)+' 작업일에 넣은 글이에요 → 지금 작업일 '+ginMD(d)+' 로 반영해도 되는지 확인'});GIC.res=R;ginCDraw();ginAutoArm()}
 function ginCheckSoon(){clearTimeout(GIC.ct);ginCdStop();GIC.ct=setTimeout(ginCheck,1500)}
 function ginCdStop(){clearInterval(GIC.cdT);GIC.cd=0;const b=$('ginCD');if(b)b.hidden=true}
 function ginDone(R){const s=GIC.st[R.d];return s&&s.h===R.h&&s.st==='ok'}
 function ginAutoArm(){return;/* 12-08 마스터 「검수 끝난 건 반영 버튼이 있어야」 → 화면에선 자동 반영 안 함(단추로), 엔진 탭 기다림 날짜만 자동 */const R=GIC.res;if(!R||R.busy||R.err||R.wait||!R.bd||!R.bd.o||R.reds.length||ginDone(R)||GIC.busy)return;GIC.cd=5;const b=$('ginCD');b.hidden=false;
   const tick=()=>{if(GIC.res!==R){ginCdStop();return}b.firstChild.textContent='🔴 없음 · '+GIC.cd+'초 뒤 자동 반영 ';if(GIC.cd--<=0){ginCdStop();ginApply('auto')}};tick();GIC.cdT=setInterval(tick,1000)}
 async function ginApply(how){const R=GIC.res;if(!R||R.busy||GIC.busy)return;GIC.busy=1;ginCdStop();const st=$('ginAS');st.textContent='반영하는 중…';
-  try{const o=await ginApplyCore(R,how);st.innerHTML='✅ '+esc(ginMD(R.d))+' 반영 끝 · 입고 '+o.ib+' · 출고 '+o.ob+' · 서버에서 다시 읽어 같음 확인';toast('반영했습니다');store.del('gi_in_draft')}
+  try{const o=await ginApplyCore(R,how);st.innerHTML='✅ '+esc(ginMD(R.d))+' 반영 끝 · 입고 '+o.ib+' · 출고 '+o.ob+' · 서버에서 다시 읽어 같음 확인';toast('반영했습니다');store.del('gi_in_draft');glLearn(R,how).then(()=>{if(GIC.res===R)ginCDraw()})}
   catch(e){st.textContent='🔴 '+(e.message||'반영 못 했어요')}GIC.busy=0;ginCDraw();ginStList()}
 async function ginWaitSave(){const R=GIC.res;if(!R||GIC.busy)return;GIC.busy=1;const now=Date.now(),S=GIN.staff;
   const D0=await ginGet(['eng/gin/'+R.d]),o0=D0&&D0['eng/gin/'+R.d]&&D0['eng/gin/'+R.d].body,keep=o0&&o0.relay?{relay:o0.relay,relayAt:o0.relayAt,relayIds:o0.relayIds}:{};
-  let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:{['eng/gin/'+R.d]:{...keep,st:'wait',at:now,d:R.d,h:R.h,text:R.raw,fix:R.fix||[],ack:Object.keys(ginAckGet(R.d)),reds:R.reds.map(r=>r.t),staff:S?{tab:S.tab,values:S.values,at:S.at}:null}}})}catch(e){}
+  let j=null;try{j=await rpc('rv_gi_eng_put',{p_token:TOK,p_docs:{['eng/gin/'+R.d]:{...keep,st:'wait',at:now,d:R.d,h:R.h,text:R.raw,fix:R.fix||[],ack:Object.keys(ginAckGet0(R.d)),reds:R.reds.map(r=>r.t),staff:S?{tab:S.tab,values:S.values,at:S.at}:null}}})}catch(e){}
   GIC.busy=0;$('ginAS').textContent=j&&j.ok?'⏳ 저장해 뒀어요 · '+ginHm(ginLoisDue(R.d))+' 뒤 로이스가 오면 Gi 가 다시 검수해 🔴 없으면 반영합니다':'🔴 서버에 못 저장했어요';if(j&&j.ok)GIC.st[R.d]={st:'wait',h:R.h,at:now};ginStList()}
 function ginCDraw(){const B=$('ginCB');if(!B)return;const R=GIC.res,ap=$('ginAp'),pre=$('ginPre');ap.hidden=true;ap.className='btn';ap.disabled=false;pre.hidden=true;
   if(!R){B.innerHTML='<p class="ginm">② 칸에 글을 넣으면 로이스 입출고와 바로 대조합니다</p>';ginBtns();return}
   if(R.busy){B.innerHTML='<p class="ginm">로이스 기록 불러와 대조하는 중…</p>';ginBtns();return}
   if(R.err){B.innerHTML='<p class="ginr">🔴 '+(R.err==='old'?'Gi 화면 새 판(검수기)이 아직 안 들어왔어요 · 들어오면 바로 검수합니다':'관제판 화면이 아직 안 열렸어요 · 잠시 뒤 다시 검수합니다')+'</p>';setTimeout(()=>{if(GIC.res===R)ginCheck()},R.err==='old'?6e4:5000);return}
   const ack=ginAckGet(R.d),open=ginOpenReds(R,ack),done=ginDone(R);let h=R.cmp?'':'<div class="ginkv"><span>로이스 출고</span><b>'+(R.lo?R.lo.n+'대 · '+esc(R.lo.src):R.wait?'⏳ 아직':'없음')+'</b><span>로이스 입고</span><b>'+(R.li?R.li.n+'대 · '+esc(R.li.src):R.wait?'⏳ 아직':'없음')+'</b>'
-    +(R.bd&&R.bd.o?'<span>읽은 값</span><b>입고 '+R.bd.o.ib+' · 출고 '+R.bd.o.ob+(R.c&&R.c.tq!=null?' · 노선 '+R.c.tq+'대':'')+'</b>':'')+'</div>';if(R.cmp)h+=ginCmpHtml(R,ack);else if(R.chk)h+=ginChkHtml(R);const rr=R.cmp?R.reds.filter(r=>!(r.rt&&r.rt.length)):R.reds,rrn=R.reds.length-rr.length;
+    +(R.bd&&R.bd.o?'<span>읽은 값</span><b>입고 '+R.bd.o.ib+' · 출고 '+R.bd.o.ob+(R.c&&R.c.tq!=null?' · 노선 '+R.c.tq+'대':'')+'</b>':'')+'</div>';if(R.cmp)h+=ginCmpHtml(R,ack);else if(R.chk)h+=ginChkHtml(R);const rr=(R.cmp?R.reds.filter(r=>!(r.rt&&r.rt.length)):R.reds).filter(r=>!(R.lack&&R.lack[r.k])),rrn=R.reds.length-rr.length;
+  h+=glCardHtml(R);
   if(R.wait)h+='<p class="ginm">⏳ 로이스 '+esc(ginMD(R.d))+' 기록은 '+esc(ginHm(ginLoisDue(R.d)))+' 뒤에 저장돼요. 그 전엔 글 안 숫자끼리만 맞춰 봤어요.</p>';
   if(rr.length)h+='<div class="ginrl">'+rr.map(r=>'<label class="ginrw"><input type="checkbox" data-k="'+r.k+'"'+(ack[r.k]&&!r.hard?' checked':'')+(r.hard?' disabled':'')+'><span>🔴 '+esc(r.t)+(r.hard?' <b>· 글을 고쳐 주세요</b>':' <b>· 맞으면 체크</b>')+(r.list?'<details><summary>펼쳐 보기</summary>'+r.list.map(x=>'<div>'+esc(x)+'</div>').join('')+'</details>':'')+'</span></label>').join('')+'</div>';
   const fs=(R.c&&R.c.fixSug)||[];if(fs.length&&!R.cmp)h+='<div class="ginfx"><b>로이스 값으로 고칠까요? (로이스 대조로 확인된 대수는 정정)</b>'+fs.slice(0,40).map((f,i)=>'<p><span>'+esc(f.l+' '+f.n)+' 우리 '+f.a+'대 → 로이스 <b>'+f.q+'대</b></span><button class="btn sm" type="button" data-fx="'+i+'">고치기</button></p>').join('')+(fs.length>1?'<button class="btn sm" type="button" data-fx="all">'+fs.length+'곳 모두 로이스 값으로</button>':'')+'</div>';
   if(R.oks.length)h+='<details class="ginok"><summary>✅ 맞은 것 '+R.oks.length+'개</summary>'+R.oks.map(t=>'<div>'+esc(t)+'</div>').join('')+'</details>';
   if(R.info.length)h+='<p class="ginm">'+R.info.map(esc).join('<br>')+'</p>';
   if(done)h+='<p class="ginok1">✅ 이 글은 '+esc(ginHm(GIC.st[R.d].at))+'에 반영했어요</p>';
-  B.innerHTML=h;
+  B.innerHTML=h;glBind(B,R);
   B.querySelectorAll('input[data-k]').forEach(x=>x.onchange=()=>{ginAckSet(R.d,x.dataset.k,x.checked);ginCDraw()});if(R.cmp)ginCmpBind(B,R,fs);
   B.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{const a=(R.fix||[]).slice(),add=f=>{const i=a.findIndex(y=>y.l===f.l&&y.n===f.n);const v={l:f.l,n:f.n,q:f.q,a:f.a};if(i>=0)a[i]=v;else a.push(v)};
     if(x.dataset.fx==='all')fs.forEach(add);else add(fs[+x.dataset.fx]);ginFixSet(R.d,a);toast('로이스 값으로 고쳐 다시 대조합니다');ginCheck()});
