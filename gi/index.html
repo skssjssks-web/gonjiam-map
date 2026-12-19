@@ -2071,15 +2071,29 @@ function ginFixSet(d,a){GIC.fix[d]=a;try{const s=JSON.parse(store.get('gi_in_fix
 function ginAckGet(d){if(GIC.ack[d])return GIC.ack[d];try{const s=JSON.parse(store.get('gi_in_ack2')||'{}');return GIC.ack[d]=s[d]||{}}catch(e){return GIC.ack[d]={}}}
 function ginAckSet(d,k,v){const a=ginAckGet(d);if(v)a[k]=1;else delete a[k];try{const s=JSON.parse(store.get('gi_in_ack2')||'{}');s[d]=a;const ks=Object.keys(s).sort();while(ks.length>12)delete s[ks.shift()];store.set('gi_in_ack2',JSON.stringify(s))}catch(e){}}
 /* 노선별 인원: 전 가동일 시트와 슈트별로 비교 → 같으면 전 가동일 배분 그대로, 한 노선짜리 슈트(이중슈트 아님)만 바뀌면 그 노선에 더하고 빼기, 나머지는 🔴 */
-async function ginStaffRoutes(d,S,I){/* 12-08 실전 12/4: 바로 전날(12/3)에 노선별 인원이 없어 못 나눔 → 노선별 인원이 있는 가장 가까운 지난 날을 씀 */const days=ginProvDays().filter(x=>x<d&&LIVE.db['prov/'+x]&&Array.isArray(LIVE.db['prov/'+x].pp)&&LIVE.db['prov/'+x].pp.length),pd=days[days.length-1];if(!pd)return {why:'노선별 인원이 있는 지난 날 기록 없음'};
+/* SP1219 마스터 12-19 「내출고분에 아산+1명이 더 추가되어있는데 Gi가 이런것도 다 읽고 스스로 검토후 계산」:
+   ① 출고분 글 「상차 인원현황」의 특수 줄(■ 아산 • 1명 · ■ 대덕분구 • 2명 …)을 전 가동일 글과 비교 → 그 이름 슈트(아산Sub·대덕Sub)가 같은 수만큼 바뀌었으면 근거로 붙임
+   ② 시트 메모가 노선과 상관없는 설명 글(다회전 용기·SSG·넘겨치기 등)로만 바뀌면 「메모 바뀜」으로 막지 않음. 이중슈트·Sub/Hub 이름·쿠팡·분구·임시·셔틀·별도가 든 메모만 막음.
+   끄기 localStorage gj_sp19="0" (옛 규칙: 메모 바뀌면 🔴). */
+function ginSpOn(){try{return store.get('gj_sp19')!=='0'}catch(e){return true}}
+function ginSpLines(t){const o={},L=String(t||'').replace(/\r/g,'').split('\n');let on=false;
+  for(const l of L){const s=l.trim();if(/인원\s*현황/.test(s)){on=true;continue}if(!on)continue;if(/^\d-\d\s*반/.test(s)||/^[NS]\d{2}\s/.test(s))break;
+    const m=s.match(/^■?\s*([가-힣A-Za-z0-9]+)\s*[•·]\s*(\d+)?\s*명?\s*$/);if(m&&!/^(상위|조반장|신호수|삼분류|셔틀|SSG)$/.test(m[1]))o[m[1]]=m[2]?+m[2]:0}return o}
+function ginSpBase(n){return String(n||'').replace(/\s/g,'').replace(/(Sub|sub|SUB|Hub|HUB|센터)$/,'')}
+function ginSpFor(sp0,sp1,n){const b=ginSpBase(n);if(!b)return null;const ks=[...new Set([...Object.keys(sp0||{}),...Object.keys(sp1||{})])].filter(k=>k===b||(k.startsWith(b)&&/분구$/.test(k)));if(ks.length!==1)return null;const k=ks[0],a=(sp0&&sp0[k])||0,c=(sp1&&sp1[k])||0;return {k,a,c,dl:c-a}}
+function ginMemoRt(m){return /이중|Sub|Hub|센터|쿠팡|분구|임시|셔틀|별도/i.test(String(m||''))}
+async function ginStaffRoutes(d,S,I,raw){/* 12-08 실전 12/4: 바로 전날(12/3)에 노선별 인원이 없어 못 나눔 → 노선별 인원이 있는 가장 가까운 지난 날을 씀 */const days=ginProvDays().filter(x=>x<d&&LIVE.db['prov/'+x]&&Array.isArray(LIVE.db['prov/'+x].pp)&&LIVE.db['prov/'+x].pp.length),pd=days[days.length-1];if(!pd)return {why:'노선별 인원이 있는 지난 날 기록 없음'};
   const P=LIVE.db['prov/'+pd];
   let pv=GIC.prev[pd];if(!pv){let got=null;for(const t of ginTabs(pd)){let j=null;try{j=await ginSheet('get_values',{spreadsheetId:GIN_SHEET,range:"'"+t+"'!A1:J220"})}catch(e){break}if(j&&j.ok){const p=j.payload||j,v=p.values||(p.result&&p.result.values)||[];if(v.length){got=v;break}}}if(!got)return {why:'전 가동일('+pd+') 시트 탭을 못 읽음'};pv=GIC.prev[pd]=ginStaffCh(got)}
+  const sp=ginSpOn();let sp0=null,sp1=null;if(sp){sp1=ginSpLines(raw);try{const D=await ginGet(['eng/gin/'+pd]),g=D&&D['eng/gin/'+pd]&&D['eng/gin/'+pd].body;if(g&&g.text)sp0=ginSpLines(g.text)}catch(e){}}
+  const msame=(a,b)=>a.m===b.m||(sp&&!ginMemoRt(a.m)&&!ginMemoRt(b.m));
   const now=ginStaffCh(S.values),R=I.R(),ch=[],bad=[];const keys=new Set([...Object.keys(pv),...Object.keys(now)]);
   keys.forEach(k=>{const a=pv[k],b=now[k];if(a&&b&&a.L===b.L&&a.m===b.m&&a.n===b.n)return;ch.push({k,a,b})});
   const pp=P.pp.slice();ch.forEach(x=>{const l=x.k.replace(/#.*/,''),ix=R.map((r,i)=>r.l===l?i:-1).filter(i=>i>=0),two=/이중/.test((x.a&&x.a.m)||'')||/이중/.test((x.b&&x.b.m)||'');
-    const dl=((x.b&&x.b.L)||0)-((x.a&&x.a.L)||0);if(x.a&&x.b&&x.a.n===x.b.n&&x.a.m===x.b.m&&ix.length===1&&!two&&!(P.ppx&&P.ppx[ix[0]])){pp[ix[0]]=(pp[ix[0]]||0)+dl;x.ok=1}else bad.push(x)});
-  const txt=x=>x.k+' '+((x.b||x.a).n||'')+' '+(x.a?x.a.L:'없음')+'→'+(x.b?x.b.L:'없음')+'명'+((x.a&&x.b&&x.a.m!==x.b.m)?' (메모 바뀜)':'');
-  return {pd,pp,ch:ch.map(txt),done:ch.filter(x=>x.ok).map(txt),bad:bad.map(txt),P}}
+    const dl=((x.b&&x.b.L)||0)-((x.a&&x.a.L)||0);if(sp&&x.a&&x.b){const z=ginSpFor(sp0,sp1,x.b.n);if(z&&z.dl)x.sp=z}if(x.a&&x.b&&x.a.n===x.b.n&&msame(x.a,x.b)&&!(x.sp&&x.sp.dl!==dl)&&ix.length===1&&!two&&!(P.ppx&&P.ppx[ix[0]])){pp[ix[0]]=(pp[ix[0]]||0)+dl;x.ok=1}else bad.push(x)});
+  const txt=x=>x.k+' '+((x.b||x.a).n||'')+' '+(x.a?x.a.L:'없음')+'→'+(x.b?x.b.L:'없음')+'명'+((x.a&&x.b&&x.a.m!==x.b.m)?(sp&&!ginMemoRt(x.a.m)&&!ginMemoRt(x.b.m)?' (메모 「'+(x.b.m||'없음')+'」 설명 글)':' (메모 바뀜)'):'')+(x.sp?(x.sp.dl===((x.b?x.b.L:0)-(x.a?x.a.L:0))?' · 출고분 「'+x.sp.k+' '+x.sp.c+'명」(전 '+x.sp.a+') 과 같음':' · 🔴 출고분 「'+x.sp.k+'」 '+(x.sp.dl>0?'+':'')+x.sp.dl+'명 ≠ 시트'):'');
+  const spx=[];if(sp&&sp0&&sp1)Object.keys(sp1).forEach(k=>{const a0=sp0[k]||0,c1=sp1[k]||0;if(a0===c1)return;if(ch.some(x=>x.sp&&x.sp.k===k))return;spx.push('출고분 「'+k+'」 '+a0+'→'+c1+'명 · 시트 슈트는 그대로')});
+  return {pd,pp,ch:ch.map(txt),done:ch.filter(x=>x.ok).map(txt),bad:bad.map(txt),spx,P}}
 /* 검수 본체(화면 없이도 돎: 엔진 탭이 같은 함수로 다시 검수) */
 async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();if(!I)return {d,err:LIVE.ok?'old':'app'};
   const T=ginTidy(raw),[lo,li]=await Promise.all([ginLois(d,'out'),ginLois(d,'in')]);const vc=I.vhc(),cl=I.cls();
@@ -2102,7 +2116,8 @@ async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();i
     if(s.date&&s.date!==d)red('sdate','원청 시트 날짜 '+s.date+' ↔ 고른 날짜 '+d+' 가 달라요');
     if(s.sum!=null&&ps.every(x=>x!=null)){const t=ps.reduce((x,y)=>x+y,0);if(t!==s.sum)red('ssum','원청 시트 계 '+s.sum+'명 ≠ 라인 '+s.line+'+프리 '+s.free+'+무분류 '+s.mu+'+관리자 '+s.mgr+'+삼분류 '+s.sam+'+신호수 '+s.sig+' = '+t+'명');else oks.push('원청 시트 계 '+s.sum+'명 = 라인·프리·무분류·관리자·삼분류·신호수 합 ✅')}
     const ppT=c&&c.P&&c.P.ppT;if(ppT!=null&&s.sum!=null&&ppT!==s.sum)red('sppt','출고분 글 인원 '+ppT+'명 ≠ 원청 시트 계 '+s.sum+'명 (반영은 시트 기준)');
-    try{sr=await ginStaffRoutes(d,S,I)}catch(e){sr={why:'비교 중 오류'}}
+    try{sr=await ginStaffRoutes(d,S,I,raw)}catch(e){sr={why:'비교 중 오류'}}
+    if(sr&&sr.spx&&sr.spx.length)info.push('노선별 인원 · '+sr.spx.join(' · '));
     if(sr.why)red('sr0','노선별 인원 · '+sr.why+' → 총원만 넣고 노선별 배분은 그대로 둠');
     else if(sr.bad.length)red('sr'+ginHash(sr.bad.join('|')),'노선별 인원 · 기준일('+sr.pd+')과 다른 슈트 중 Gi 가 못 나누는 곳 '+sr.bad.length+'곳: '+sr.bad.slice(0,6).join(' · ')+' → ✓ 누르면 그 곳은 전 가동일 배분 그대로');
     else oks.push('노선별 인원 · 기준일('+sr.pd+')과 '+(sr.ch.length?'다른 슈트 '+sr.ch.length+'곳 바로 나눔: '+sr.ch.join(' · '):'모든 슈트 같음')+' ✅')}
