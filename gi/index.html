@@ -2489,9 +2489,9 @@ async function sendGeni(q){var j=null;SEND={m:'지니에게 보내는 중…'};d
    Gi 팀 부서 11곳 신호등. 새 서버 자료 없음: 지니 일(private/gbt~) 단계 이름 맨 앞 [부서] 표시 + 오늘 예약 일(bot/<날짜>) + 연동 시각만 읽음.
    단계 이름 규칙: "[계산부] 다시 계산" 처럼 맨 앞 대괄호에 부서 이름. 표시 없으면 「총괄(부서 정하는 중)」. 되돌리기 = 탭 줄의 team 단추와 이 블록 지움 */
 var DEPT=[{k:'mon',n:'모니터링부',j:'PC로 로이스·DMS 읽기',re:/모니터링/},{k:'data',n:'자료부',j:'자료 저장·보관·빠짐 점검',re:/자료/},{k:'chk',n:'검산부',j:'숫자 따로 다시 계산',re:/검산/},
- {k:'calc',n:'계산부',j:'증·회차·출고율 계산과 채점',re:/계산/},{k:'ui',n:'화면부',j:'Gi 화면 만들기',re:/화면/},{k:'bug',n:'버그팀',j:'화면 띄워 확인·버그 잡기',re:/버그/},
+ {k:'calc',n:'계산부',j:'증·회차·출고율 계산과 채점',re:/계산/},{k:'ui',n:'화면부',j:'Gi 화면 만들기',re:/화면/},{k:'bug',n:'버그',j:'화면 띄워 확인·버그 잡기',re:/버그/},
  {k:'boss',n:'부장',j:'마지막 검토',re:/부장|최종/},{k:'srv',n:'서버·묶기부',j:'Gi에 올리기·서버·초기화',re:/서버|묶기/},{k:'rep',n:'보고·시트부',j:'포스터·보고서·시트',re:/보고|시트/},
- {k:'dev',n:'자기개발팀',j:'쌓인 채점으로 엔진을 더 맞게 키우기',re:/자기개발|개발팀/},{k:'as',n:'A/S팀',j:'고장 먼저 찾아 고치기',re:/A\/S|에이에스/}];/* TM1218 마스터 12-18 18:57 두 팀 추가 */
+ {k:'dev',n:'생산성팀',j:'쌓인 채점으로 엔진을 더 맞게 키우기',re:/생산성|자기개발|개발팀/},{k:'as',n:'A/S팀',j:'고장 먼저 찾아 고치기',re:/A\/S|에이에스/}];/* TM1218 마스터 12-18 18:57 두 팀 추가 */
 var SJ={'dev':'dev','as15':'as','as23':'as','1353':'data','1517':'data','1405':'srv','1412':'srv','1425':'calc','1443':'calc','1847':'calc'};
 var TMS={red:['문제','#C0261C','#FFF0F0','#E5322D'],ask:['확인 대기','#8A5A00','#FFF6E0','#E8A100'],run:['일하는 중','#1B64DA','#EAF2FE','#3182F6'],ok:['정상','#0B7A43','#E7F6EE','#12A05C'],off:['쉬는 중','#4E5968','#F2F4F6','#9AA4B2']};
 function tagOf(s){var m=/^\s*\[([^\]]{1,14})\]\s*(.*)$/.exec(String(s||''));if(!m)return null;for(var i=0;i<DEPT.length;i++)if(DEPT[i].re.test(m[1]))return{k:DEPT[i].k,n:DEPT[i].n,x:m[2]};return{k:'',n:m[1],x:m[2]}}
@@ -2516,7 +2516,7 @@ function team(){var J=jobs(),T=tasks(),now=Date.now(),M={},L=[],HQ=[],act=[];
   else if(mo.st==='ok')mo.now='연동 중 · 마지막 자료 '+hm(l.at)}
  return{L:L,HQ:HQ,act:act}}
 function tmChip(st,tx){var s=TMS[st]||TMS.ok;return '<span class="tmc" style="color:'+s[1]+';background:'+s[2]+'">'+esc(tx||s[0])+'</span>'}
-var SEL='',SN={mon:'모니터링',data:'자료',chk:'검산',calc:'계산',ui:'화면',bug:'버그팀',boss:'부장',srv:'묶기',rep:'보고',dev:'자기개발',as:'A/S'};
+var SEL='',SN={mon:'모니터링',data:'자료',chk:'검산',calc:'계산',ui:'화면',bug:'버그',boss:'부장',srv:'묶기',rep:'보고',dev:'생산성',as:'A/S'};
 /* TM1216c 피라미드 물줄기(마스터 12-16 「피라미드형·물줄기처럼 돌고 이어받고·끊긴 곳은 안 돌게·공정별 시간·물레바퀴」) */
 var PY={mon:[42,262],data:[122,262],chk:[166,196],calc:[210,262],ui:[298,262],bug:[240,150],boss:[170,44],srv:[100,150],rep:[62,206]},PO=['mon','data','chk','calc','ui','bug','boss','srv','rep'];
 function dur(ms){var m=Math.round(ms/60000);if(!(m>=0))return '';return m<1?'1분 안':m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'')}
