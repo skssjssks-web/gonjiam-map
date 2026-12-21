@@ -1285,13 +1285,28 @@ async function outFlush(){if(OUTB.busy||LIVE.dead||!TOK)return;let a=outGet();if
 const SPLK={docs:{}};
 /* LD1218 마스터 12-18 「동시 사용자가 많아져도 Gi 부하 문제없게」: 이어 받기는 rv_gi_get2 — 가진 문서 1,300개 시각(약 60KB)을 매번 올리던 것 → 지난번 서버 시각(since) 뒤 것만 묻고, 목록(약 54KB)은 목록 지문(lh)이 바뀔 때만 받음. 실패하면 그냥 다음 차례(서버 바쁠 때 무거운 옛 길로 몰리지 않게), 6번 연속 실패면 10분 옛 rv_gi_get */
 const G2={fail:0,off:0,since:0,lh:'',list:null};
-async function giGetDelta(){const M=60000,hv={};for(const p in LIVE.have)if(LIVE.have[p]>G2.since-M)hv[p]=LIVE.have[p];
+async function giGetDelta(xh){const M=60000,hv={};for(const p in LIVE.have)if(LIVE.have[p]>G2.since-M)hv[p]=LIVE.have[p];if(xh)for(const p in xh)if(xh[p]>G2.since-M&&!(hv[p]>=xh[p]))hv[p]=xh[p];
   let j=null;try{j=await rpc('rv_gi_get2',{p_token:TOK,p_have:hv,p_since:G2.since?G2.since-M:0,p_lh:G2.list?G2.lh:''})}catch(e){j=null}
-  if(!j){if(++G2.fail>=6){G2.off=Date.now();G2.fail=0}return null}G2.fail=0;if(!j.ok)return j;
+  if(!j){if(++G2.fail>=20){G2.off=Date.now();G2.fail=0}return null}G2.fail=0;if(!j.ok)return j;
   if(j.list){G2.list=j.list;G2.lh=j.lh||''}else if(G2.list){j.list=Object.assign({},G2.list);for(const p in j.docs||{})j.list[p]=j.docs[p].at}else return null;
   if(j.list&&j.docs)for(const p in j.docs)G2.list[p]=j.docs[p].at;if(+j.v)G2.since=+j.v;return j}
 function g2Full(j){try{if(j&&j.ok&&j.list){G2.list=Object.assign({},j.list);G2.lh='';let m=0;for(const p in j.list)if(j.list[p]>m)m=j.list[p];if(j.docs)for(const p in j.docs)if(j.docs[p].at>m)m=j.docs[p].at;G2.since=m}}catch(e){}return j}
-async function giGetSplit(){if(Object.keys(LIVE.have).length>20){if(G2.list&&!(G2.off&&Date.now()-G2.off<600000)){const d=await giGetDelta();if(d||!G2.off)return d}return g2Full(await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have}))}
+/* CAP1221 마스터 12-21 「폰 Gi 적용 안 됨·동료 폰도 안 됨·다신 없도록」: 주말 동안 밀린 폰이 다시 열 때 옛 rv_gi_get 으로 밀린 문서를 한 번에(3MB↑) 받으려다
+   서버가 바쁜 시간(PC 켜지는 18시)에 3초 한도에 걸려 계속 실패 → 관제판이 12/20 03:27 에 멈춤. 고침: 처음 열 때도·밀렸을 때도 rv_gi_get2 하나로,
+   서버가 한 번에 약 200KB(압축)까지만 주고 more 면 바로 이어 받기(받은 것은 have 로 넘김). 다 받은 뒤 목록보다 옛 문서가 남으면 그 시각부터 한 번 더.
+   rv_gi_get2 가 20번 연속 실패할 때만 10분 옛 길. 끄기 localStorage gj_cap21="0" */
+async function giGetCap(){let off=false;try{off=localStorage.getItem('gj_cap21')==='0'}catch(e){}if(off||(G2.off&&Date.now()-G2.off<600000))return undefined;
+  if(!G2.list){let m=0;for(const p in LIVE.have)if(LIVE.have[p]>m)m=LIVE.have[p];G2.since=m>0?m:0}
+  const xh={},docs={};let last=null,n=0,fix=0;const first=!Object.keys(LIVE.have).length;
+  for(let i=0;i<120;i++){const j=await giGetDelta(xh);if(!j){if(!last)return G2.off?undefined:null;try{VER.v=''}catch(e){}break}if(!j.ok)return j;last=j;
+    for(const p in j.docs||{}){docs[p]=j.docs[p];xh[p]=j.docs[p].at}n+=Object.keys(j.docs||{}).length;
+    try{if(first&&!$('lvMsg').hidden)$('lvTxt').textContent='관제판을 여는 중입니다 ('+n+'개 받음)'}catch(e){}
+    if(j.more)continue;
+    if(fix<2&&j.list){let mn=0;for(const p in j.list){const a=+j.list[p]||0;if(a>(xh[p]||LIVE.have[p]||0)&&(!mn||a<mn))mn=a}if(mn){fix++;G2.since=mn-1;continue}}
+    break}
+  last.docs=docs;if(!last.list)last.list=Object.assign({},G2.list||{});return last}
+async function giGetSplit(){const c=await giGetCap();if(c!==undefined)return c;
+  if(Object.keys(LIVE.have).length>20){if(G2.list&&!(G2.off&&Date.now()-G2.off<600000)){const d=await giGetDelta();if(d||!G2.off)return d}return g2Full(await rpc('rv_gi_get',{p_token:TOK,p_have:LIVE.have}))}
   let L=null;for(let t=0;t<3&&!(L&&L.ok&&L.list);t++){if(t)await new Promise(r=>setTimeout(r,1500*t+Math.random()*1500));try{L=await rpc('rv_gi_list',{p_token:TOK})}catch(e){L=null}if(L&&!L.ok&&L.err)return L}
   if(!L||!L.ok||!L.list)return null;
   const kp=SPLK.docs,sz=L.sz||{},ps=Object.keys(L.list).filter(p=>(!(p in LIVE.have)||LIVE.have[p]<L.list[p])&&!(kp[p]&&kp[p].at>=L.list[p])),ck=[];let cur=[],tot=0;
