@@ -3007,4 +3007,51 @@ function go(){mk();meCard();tick();setInterval(tick,5000);setInterval(meCard,400
  D.addEventListener('keydown',function(e){if(e.key==='Escape'&&pan&&!pan.hidden)close()});D.addEventListener('click',function(){setTimeout(tick,300)},true)}
 D.readyState==='loading'?D.addEventListener('DOMContentLoaded',go):go()})();
 </script>
+<script id="bk1222">/*BK1222 마스터 12-22 「이런 창(통근버스 시간표·콘솔누락 바코드 등)에서 뒤로가기 누르면 Gi에서 나가지 말고 전 단계로」.
+  폰 Gi 앱은 웹 기록이 있으면 뒤로(goBack), 없으면 「한 번 더 누르면 앱을 내립니다」 → 돌아갈 곳이 있을 때만 웹 기록 한 칸(지킴 칸)을 둔다.
+  뒤로 누르면 ① 맨 위에 떠 있는 창(메뉴·검색·바코드·상세 등) 닫기 ② 통근버스 시간표 → 보던 화면 ③ 그 전에 보던 화면(메뉴·세부 탭).
+  돌아갈 곳이 없으면 지킴 칸을 빼서 예전처럼 「한 번 더 누르면 앱을 내립니다」. PC 브라우저 뒤로 단추도 같게. 끄기 localStorage gi_bk22="0"*/
+(function(){if(window.__bk1222)return;window.__bk1222=1;
+const off=()=>{try{return localStorage.getItem('gi_bk22')==='0'}catch(e){return false}};
+const BK={armed:false,skip:0,st:[],busy:0,t:0};window.__giBk=BK;
+const fr=id=>{try{const f=document.getElementById(id);if(!f||f.closest('[hidden]'))return null;const d=f.contentWindow&&f.contentWindow.document;return d&&d.body?d:null}catch(e){return null}};
+const CW=/^(✕|×|x|X|닫기|닫기\s*✕|✕\s*닫기|←\s*뒤로|뒤로|‹\s*뒤로|close)$/i;
+function vis(e,w){if(!e||!e.isConnected)return false;const r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;const c=w.getComputedStyle(e);return c.visibility!=='hidden'&&c.display!=='none'&&+c.opacity>.05}
+function closer(o,w){const L=o.querySelectorAll('button,[role=button],a,[data-x],.sx');for(const b of L){if(!vis(b,w)||b.disabled)continue;const t=(b.textContent||'').replace(/\s+/g,' ').trim(),a=(b.getAttribute('aria-label')||b.getAttribute('title')||'').trim();if(CW.test(t)||/^(닫기|close|뒤로)$/i.test(a)||b.hasAttribute('data-x')||b.classList.contains('sx')||/(^|[-_])(x|close|cls)$/i.test(b.id||''))return b}return null}
+/*떠 있는 창 = position:fixed 인 뿌리 칸 중 보이고 닫기 단추가 있는 것. 맨 위 = 바깥 뿌리 z 큰 것 → 문서 뒤쪽 → 안쪽 깊은 것*/
+function top(d){if(!d||!d.body)return null;const w=d.defaultView,vw=w.innerWidth,vh=w.innerHeight,all=d.body.getElementsByTagName('*'),C=[];
+  for(let i=0;i<all.length;i++){const e=all[i];if(e.offsetParent!==null||e.tagName==='SCRIPT'||e.tagName==='STYLE'||e.tagName==='IFRAME')continue;const r=e.getBoundingClientRect();if(r.width<60||r.height<40||r.width*r.height<vw*vh*.05)continue;const c=w.getComputedStyle(e);if(c.position!=='fixed'||c.visibility==='hidden'||+c.opacity<.05||c.pointerEvents==='none')continue;if(e.closest('#nav,.nav,#toast,.top'))continue;C.push({e,i,z:parseInt(c.zIndex,10)||0})}
+  let best=null,bk=null;C.forEach(c=>{let root=c,dep=0;C.forEach(o=>{if(o!==c&&o.e.contains(c.e)){dep++;if(o.e.contains(root.e))root=o}});const b=c.e.classList.contains('ls19')?c.e.querySelector('[data-v]'):closer(c.e,w);if(!b&&!c.e.matches('[role=dialog],[aria-modal=true],dialog'))return;const k=[root.z,root.i,dep];if(!bk||k[0]>bk[0]||(k[0]===bk[0]&&(k[1]>bk[1]||(k[1]===bk[1]&&k[2]>bk[2])))){bk=k;best={e:c.e,b,d}}});return best}
+function hit(o){if(!o)return false;if(o.b){o.b.click();return true}try{o.d.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',keyCode:27,bubbles:true}))}catch(e){}return true}
+function live(){return !$('vLive').hidden?fr('liveF'):null}
+/*지금 화면 이름 = 메뉴(gswCur) + 세부 탭*/
+function sig(){try{if(!ME||!$('vBus').hidden||(!$('vLock').hidden&&!NAVK))return '';const k=gswCur();if(!k)return '';let s='';const d=live();if(d&&LIVE.tab){const b=d.querySelector('#v-'+LIVE.tab+' .subtabs button[data-t][aria-selected="true"]');b&&b.getClientRects().length&&(s=b.dataset.t)}return k+'|'+s}catch(e){return ''}}
+function rec(){if(BK.busy&&Date.now()-BK.busy<1500)return;BK.busy=0;const s=sig();if(!s)return;const S=BK.st,j=S.indexOf(s);if(j>=0)S.length=j+1;else{S.push(s);S.length>30&&S.shift()}}
+function sub(t,sb){if(!sb)return;[250,700,1300].forEach(ms=>setTimeout(()=>{try{if(LIVE.tab!==t||$('vLive').hidden)return;const d=fr('liveF'),b=d&&d.querySelector('#v-'+t+' .subtabs button[data-t="'+sb+'"]');b&&b.getAttribute('aria-selected')!=='true'&&b.click()}catch(e){}},ms))}
+function goSig(s){const[k,sb]=s.split('|'),c=gswCur();BK.busy=Date.now();try{gkMenuClose();giSubClose()}catch(e){}
+  if(k==='adm'){window.__giMeAdm(true);return}if(k==='input'){window.__giInTab();return}if(k==='me'){c==='adm'?window.__giMeAdm(false):navGo(NAVX[0]);return}
+  if(k==='plan'){const r=MENU.find(m=>m.k==='rt');navGo(Object.assign({},r,{k:'live',sub:sb||r.sub||''}));sub('plan',sb);return}
+  if(['live','rec','clm'].includes(k)){gkGo(k);return}const x=MENU.find(m=>m.k===k);if(!x)return;if(x.tab){navGo(Object.assign({},x,{sub:sb||x.sub||''}));sub(x.tab,sb)}else navGo(x)}
+/*한 칸 뒤로 — 했으면 true*/
+function step(dry){
+  const gm=$('gkMenu');if(gm&&!gm.hidden&&gm.classList.contains('on')){dry||(gkMenuClose(),giSubClose());return true}
+  const d=live();if(d&&d.getElementById('navmm')){dry||giSubClose();return true}
+  const o1=top(document);if(o1){dry||hit(o1);return true}
+  if(d){try{const w=d.defaultView;for(const n of['gjTabSrch','gjSrch']){const g=w[n];if(g&&g.isOpen&&g.isOpen()){dry||g.close();return true}}}catch(e){}const o2=top(d);if(o2){dry||hit(o2);return true}}
+  const m=!$('vMap').hidden?fr('mapF'):null;if(m){const o3=top(m);if(o3){dry||hit(o3);return true}}
+  if(!$('vBus').hidden){dry||$('busBk').click();return true}
+  rec();const S=BK.st;if(S.length>1){if(!dry){S.pop();goSig(S[S.length-1])}return true}
+  return false}
+function can(){try{return !off()&&!!ME&&step(true)}catch(e){return false}}
+function arm(){if(BK.armed)return;try{history.pushState({gbk:1},'');BK.armed=true}catch(e){}}
+function disarm(){if(!BK.armed)return;BK.armed=false;BK.skip=1;try{history.back()}catch(e){BK.skip=0}}
+function sync(){try{rec();can()?arm():disarm()}catch(e){}}
+window.__giBkSync=sync;window.__giBkStep=step;
+try{history.state&&history.state.gbk?(history.back(),BK.skip=1):history.replaceState({gbk:0},'')}catch(e){}
+addEventListener('popstate',()=>{if(BK.skip){BK.skip=0;setTimeout(sync,50);return}BK.armed=false;if(off()||!ME)return;let did=false;try{did=step(false)}catch(e){}/*빠르게 연달아 눌러도 앱 안 내려가게: 더 갈 곳이 있으면 지킴 칸 바로 다시*/if(did){try{step(true)&&arm()}catch(e){}}setTimeout(sync,did?450:50)});
+const later=()=>{clearTimeout(BK.t);BK.t=setTimeout(sync,350);setTimeout(sync,1200)};
+const hook=d=>{if(!d||d.__bk22)return;d.__bk22=1;d.addEventListener('click',later,true);d.addEventListener('keyup',later,true)};
+hook(document);setInterval(()=>{hook(fr('liveF'));hook(fr('mapF'));sync()},1500);
+})();
+</script>
 </body></html>
