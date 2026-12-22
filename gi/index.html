@@ -2051,7 +2051,11 @@ function ginHash(s){let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=(h*33+s.
 async function ginSha(s){const b=await crypto.subtle.digest('SHA-256',typeof s==='string'?new TextEncoder().encode(s):s);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}
 async function ginGzB64(s){const b=new Uint8Array(await new Response(new Blob([new TextEncoder().encode(s)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let t='';for(let i=0;i<b.length;i+=0x8000)t+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return {b64:btoa(t),n:b.length}}
 /* 로이스 출고·입고 JSON(모니터링 bf·보관함 c/cf, 옛 bf 는 원본 칸 f/rows) → 관제앱 검수가 읽는 표 글(TSV). 시험 rb h/lois.js 와 같은 코드 */
-function ginLoisNorm(m){if(!m||typeof m!=='object')return null;if(Array.isArray(m.c)&&Array.isArray(m.cf))return m;
+/* TX1222g 마스터 12-22 「로이스 시험(APP테스트) 차는 입고·출고 집계에서 제외, 앞으로도」: 차량번호·비고에 「테스트/TEST」 있는 줄은 출고분 대조에서도 뺌. 원본은 그대로. 끄기 localStorage gj_tx22="0"(안쪽과 같은 스위치) */
+function ginTxCut(j){try{if(!j||!Array.isArray(j.c)||!Array.isArray(j.cf)||localStorage.getItem('gj_tx22')==='0')return j;const a=j.cf.indexOf('vhcnum'),b=j.cf.indexOf('rem'),R=/테스트|test/i,t=(r,i)=>i>=0&&R.test(String(r[i]==null?'':r[i]));
+  const c=j.c.filter(r=>!(Array.isArray(r)&&(t(r,a)||t(r,b))));return c.length===j.c.length?j:Object.assign({},j,{c,txN:j.c.length-c.length})}catch(e){return j}}
+function ginLoisNorm(m){return ginTxCut(ginLoisNorm0(m))}
+function ginLoisNorm0(m){if(!m||typeof m!=='object')return null;if(Array.isArray(m.c)&&Array.isArray(m.cf))return m;
   if(Array.isArray(m.f)&&Array.isArray(m.rows)){const ix={};m.f.forEach((k,i)=>ix[k]=i);const src=GIC_CF.map(k=>k==='qty'?ix.dprtnrmqty:ix[k]);return {d:m.d,cf:GIC_CF,c:m.rows.map(r=>src.map(i=>i==null?'':r[i])),raw:1}}return null}
 function ginLoisTsv(j,d,vhc,cls){if(!j||!Array.isArray(j.c)||!Array.isArray(j.cf))return'';const ix={};j.cf.forEach((k,i)=>ix[k]=i);
   const g=(r,k)=>{const v=ix[k]==null?null:r[ix[k]];return v==null?'':String(v).replace(/[\t\r\n"]+/g,' ').trim()};
