@@ -5,7 +5,7 @@
    "t": "통근버스 운행 안내",
    "d": "12/3",
    "img": [
-    "https://cplogis.co.kr/cpfo-media/eyJ1IjoiMjU2MzgxZDQ1MTkyN2IyNzU2YjA4NzkxOWNiZDUwNmIiLCJzIjoiZiIsImUiOjE3OTg1ODg4MDB9.EbdUA-i_AghAppilr6VrDTUvJ-5mkv87-Lca9tHQjrE"
+    "https://cplogis.co.kr/cpfo-media/eyJ1IjoiMjU2MzgxZDQ1MTkyN2IyNzU2YjA4NzkxOWNiZDUwNmIiLCJzIjoiZiIsImUiOjE3OTg2NzUyMDB9.8YepkjYoUvKSDVA2MqE6S-j8Z0P5co6XL2ChtyV2scg"
    ]
   }
  ],
@@ -16,7 +16,7 @@
    "date": "2026-12-23",
    "date_n": "12/23 (수) 오늘",
    "start": "20:00",
-   "start_state": "예정 · 변경될 수 있음",
+   "start_state": "확정",
    "head": "야간1 · 12/23 (수) · 작업시작 20:00 기준",
    "stops": [
     {
@@ -817,10 +817,8 @@
    ]
   }
  ],
- "fp": "d62682b50df4",
- "changed": "2026-12-23 01:13",
- "prev_fp": "23a1f299bea2",
- "new_dates": [
-  "2026-12-24"
- ]
+ "fp": "ddb93aae9f78",
+ "changed": "2026-12-23 10:44",
+ "prev_fp": "d62682b50df4",
+ "new_dates": []
 }

@@ -1,13 +1,13 @@
 {
  "src": "https://cplogis.co.kr/bus",
- "changed": "2026-12-23 01:13",
+ "changed": "2026-12-23 10:44",
  "board": {
   "shift": "1",
   "shift_n": "야간1",
   "date": "2026-12-23",
   "date_n": "12/23 (수) 오늘",
   "start": "20:00",
-  "start_state": "예정 · 변경될 수 있음",
+  "start_state": "확정",
   "head": "야간1 · 12/23 (수) · 작업시작 20:00 기준",
   "stops": [
    {
