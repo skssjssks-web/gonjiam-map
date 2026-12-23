@@ -622,7 +622,7 @@ window.__giCan=giCan;/*RO1218 마스터 12-18 08:14 「조반장·멀티는 실�
 function roleOk(x){return !!ME&&(x.k==='live'||(x.k==='input'?ME.admin:giCan(x.k)))}
 function lockView(x){NAVK=x.k==='rt'?'live':x.k;$('vLock').innerHTML='';view('vLock')}
 /* 설정이 바뀌면 지금 보고 있는 화면도 바로 막거나 풀어 줌 */
-const PERM_W={j:''};setInterval(()=>{try{if(!ME||ME.admin)return;const j=JSON.stringify(permDoc());if(j===PERM_W.j)return;const first=!PERM_W.j;PERM_W.j=j;if(first)return;const x=MENU.find(m=>m.k===NAVK);if(!x)return;if(!$('vLive').hidden&&x.k==='live'&&LIVE.tab==='plan'&&!giCan('rt')){lockView(MENU.find(m=>m.k==='rt'));return}if(!$('vLive').hidden&&x.k==='live'&&LIVE.tab==='log'&&(!giCan('stat')||(gkCur()==='clm'&&!giCan('clm')))/*HD1218*/){NAVK='live';$('vLock').innerHTML='';view('vLock');return}if(!$('vLock').hidden&&roleOk(x))navGo(x);else if((!$('vLive').hidden||!$('vMap').hidden)&&!roleOk(x))lockView(x)}catch(e){}},3000);
+/*KV1223 첫 번에도 검사: 자리 비운 사이 잠긴 메뉴가 되살아나지 않게. 폰 자료·서버 자료를 읽은 직후에도 부름*/const PERM_W={j:''};function permChk(){try{if(!ME||ME.admin)return;const j=JSON.stringify(permDoc());if(j===PERM_W.j)return;PERM_W.j=j;const x=MENU.find(m=>m.k===NAVK);if(!x)return;if(!$('vLive').hidden&&x.k==='live'&&LIVE.tab==='plan'&&!giCan('rt')){lockView(MENU.find(m=>m.k==='rt'));return}if(!$('vLive').hidden&&x.k==='live'&&LIVE.tab==='log'&&(!giCan('stat')||(gkCur()==='clm'&&!giCan('clm')))/*HD1218*/){NAVK='live';$('vLock').innerHTML='';view('vLock');return}if(!$('vLock').hidden&&roleOk(x))navGo(x);else if((!$('vLive').hidden||!$('vMap').hidden)&&!roleOk(x))lockView(x)}catch(e){}}setInterval(permChk,3000);
 /*SL1214 마스터 12-14 「내정보>계정관리 넘어가는 화면처럼 다른 메뉴들도 자연스럽게」: 화면이 바뀔 때 새 화면이 옆에서 밀려 들어옴(내정보·계정 관리와 같은 모양).
   하단 메뉴 순서(관제→중계기록→추적→지도→인원→장비→공지→내정보)로 오른쪽 메뉴면 오른쪽에서, 왼쪽 메뉴면 왼쪽에서. 관제 메뉴(관제판·조건입력·통계·지표관리)도 그 순서. 같은 화면 다시 그리기·자동 갱신 땐 안 움직임.
   el.animate 만 씀(칸 class·글자 안 바꿈 → 관제판 gjMorph·스크롤 그대로). 끄기 localStorage gi_sl="0"*/
@@ -650,7 +650,8 @@ function navGo(x){const np=gslPos(x.k,x.tab,x.sub),op=GSL.cur!=null?GSL.cur:gslP
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function dev(){const u=navigator.userAgent;return (/Android/.test(u)?'안드로이드':/iPhone|iPad/.test(u)?'아이폰':'PC')+' · Gi'}
 /*KEEP1211 서버가 답 없이 매달리면(12-11 06:05 2분씩 매달림) 끝없이 기다리지 않게 시간 한도. 기본 45초, 로그인·세션 확인은 짧게*/
-async function rpc(n,a,ms){const c=typeof AbortController==='function'?new AbortController():null,t=c?setTimeout(()=>{try{c.abort()}catch(e){}},ms||45000):0;try{const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a),signal:c?c.signal:undefined});if(!r.ok)throw new Error('net');return await r.json()}finally{clearTimeout(t)}}
+const RDR=new Set();/*KV1223 읽기 통신만*/
+async function rpc(n,a,ms){const c=typeof AbortController==='function'?new AbortController():null,rd=c&&/^rv_gi_(get2?|ver)$/.test(n)?{c,t:Date.now()}:null,t=c?setTimeout(()=>{try{c.abort()}catch(e){}},ms||45000):0;if(rd)RDR.add(rd);try{const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(a),signal:c?c.signal:undefined});if(!r.ok)throw new Error('net');return await r.json()}finally{clearTimeout(t);if(rd)RDR.delete(rd)}}
 /*RN1219 마스터 12-19 「콘솔누락·적재사진 누락 내가 원할 때 바로 읽게」: 안쪽 관제 화면 「⚡ 지금 읽기」가 부름.
   __giReadNow(k) = 서버 rv_gi_bag_ask(콘솔) / rv_gi_pic_ask(적재사진) → 모니터링 PC(v8.7.193~)가 20초마다 보고 바로 읽음.
   __giReadSt() = rv_gi_rn_st {bag,pic,rq,pq} 읽은 시각. 서버 함수가 없으면 err 'nofn' / null */
@@ -658,9 +659,9 @@ async function rnRpc(n,a){const c=typeof AbortController==='function'?new AbortC
 window.__giReadNow=async k=>{if(!TOK)return {ok:false,err:'login'};return rnRpc(k==='pic'?'rv_gi_pic_ask':'rv_gi_bag_ask',{p_token:TOK})};
 window.__giReadSt=async()=>{if(!TOK)return null;const j=await rnRpc('rv_gi_rn_st',{p_token:TOK});return j&&j.ok?j:null};
 function errMsg(j){if(!j)return ERR.net;if(j.err==='locked')return `여러 번 틀려 ${j.min||10}분 동안 잠겼습니다`;if(j.err==='bad'&&j.left!=null)return `사번 또는 비밀번호가 달라요 · ${j.left}번 더 틀리면 10분 잠깁니다`;return ERR[j.err]||'안 됐습니다. 다시 해 주세요'}
-function showWait(msg){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=true;$('sf').hidden=true;$('gw').hidden=false;$('gw').textContent=msg||'확인하는 중입니다…';$('ge').textContent=''}
-function showGate(msg,mode){$('gw').hidden=true;document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||''}
-function start(j){ME=j;setTimeout(()=>{try{blkPull()}catch(e){}},1500);$('gate').hidden=true;$('app').hidden=false;
+function showWait(msg){document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=true;$('sf').hidden=true;$('gw').hidden=false;$('gw').textContent=msg||'확인하는 중입니다…';$('ge').textContent='';KVS='';nv('setSnap','');nv('uiReady')/*KV1223*/}
+function showGate(msg,mode){$('gw').hidden=true;document.body.classList.remove('map');$('app').hidden=true;$('gate').hidden=false;$('gf').hidden=mode==='setup';$('sf').hidden=mode!=='setup';$('ge').textContent=msg||'';KVS='';nv('setSnap','');nv('uiReady')}
+function start(j){ME=j;kvReady();setTimeout(()=>{try{blkPull()}catch(e){}},1500);$('gate').hidden=true;$('app').hidden=false;
   $('wr').innerHTML=j.admin?'<span>마스터</span>':'<span>'+esc(ROLE[j.role]||'멀티')+'</span>';
   meText();const nb=$('nav');nb.innerHTML='';
   MENU.filter(x=>x.ready&&x.nav!==false&&!(x.k==='input'&&store.get('gi_intab')==='1')&&(j.admin||x.k!=='input')).concat(NAVX.filter(x=>!x.admin||j.admin)).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.k=x.k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x.ic+'"/></svg><span>'+esc(x.s)+'</span>';b.onclick=()=>{/*SM1212 마스터 12-12 「관제 원터치 시 바로 관제로」: 한 번 = 관제판, 관제판 보는 중 한 번 더 또는 꾹 누르기 = 관제 메뉴(관제판·조건입력·통계·지표관리)*/if(x.k==='live'&&ME){if(GKLP.f){GKLP.f=0;return}if(gsOpen('live')){gkMenuClose();return}if(gkCur()==='live'&&!$('vLive').hidden){gkMenu(b);return}gkMenuClose();giSubClose();gkGo('live');return}if(gsOpen(x.k)){gkMenuClose();giSubClose();return}gkMenuClose();if(NAVK===x.k&&x.tab&&!$('vLive').hidden&&LIVE.ok&&giSub(x,b))return;giSubClose();navGo(x)};if(x.k==='live')gkLong(b);nb.appendChild(b)});
@@ -675,11 +676,19 @@ function start(j){ME=j;setTimeout(()=>{try{blkPull()}catch(e){}},1500);$('gate')
   nv('setAdm',!!j.admin);
   const qv=new URLSearchParams(location.search).get('v');
   /*SCR1211 마스터 12-11 05:35 「새로고침되더라도 보던 화면으로」: 2시간 안에 보던 메뉴·탭(관제판·조건입력·통계·지표관리·중계기록·추적·인원·장비·공지·지도·내정보)으로 다시 열기. 링크로 열면(?v=) 그 화면 먼저. 스크롤·반·고정은 안쪽(gj_scr1211·gj_dsp1211)이 되살림*/
-  let rs=false;if(!qv){try{const o=JSON.parse(store.get('gi_vw1211')||'null');if(o&&Date.now()-(+o.at||0)<72e5){if(o.v==='vLive'){const x=MENU.find(m=>m.k===o.k&&m.v==='vLive');const ok=x&&roleOk(x)&&!(o.tab==='plan'&&!giCan('rt'))&&!(o.tab==='log'&&!giCan('stat'))&&!(o.tab==='log'&&o.sub==='clm'&&!giCan('clm'))/*HD1218*/;if(ok){navGo(Object.assign({},x,{tab:o.tab||x.tab,sub:o.sub||''}));rs=true}}else if(o.v==='vMap'){const x=MENU.find(m=>m.k==='map');if(x&&roleOk(x)){navGo(x);rs=true}}else if(o.v==='vMe'){NAVK='me';view('vMe');rs=true}}}catch(e){}}
+  let rs=false;if(!qv){try{const o=JSON.parse(store.get('gi_vw1211')||'null');if(o&&Date.now()-(+o.at||0)<432e5){/*KV1223 2시간→12시간*/if(o.v==='vLive'){const x=MENU.find(m=>m.k===o.k&&m.v==='vLive');const ok=x&&roleOk(x)&&!(o.tab==='plan'&&!giCan('rt'))&&!(o.tab==='log'&&!giCan('stat'))&&!(o.tab==='log'&&o.sub==='clm'&&!giCan('clm'))/*HD1218*/;if(ok){navGo(Object.assign({},x,{tab:o.tab||x.tab,sub:o.sub||''}));rs=true}}else if(o.v==='vMap'){const x=MENU.find(m=>m.k==='map');if(x&&roleOk(x)){navGo(x);rs=true}}else if(o.v==='vMe'){NAVK='me';view('vMe');rs=true}}}catch(e){}}
   if(!rs){NAVK=qv==='map'?'map':qv==='me'?'me':'live';view(qv==='map'?'vMap':qv==='me'?'vMe':'vLive')}
   setInterval(giVwSave,2000);addEventListener('pagehide',giVwSave);document.addEventListener('visibilitychange',giVwSave);
   if(qv==='bar')setTimeout(()=>barTool(),500);if(qv==='search')setTimeout(giSearch,400)}
-function giVwSave(){try{if(!ME)return;const v=['vLive','vMap','vMe'].find(i=>!$(i).hidden);if(!v)return;store.set('gi_vw1211',JSON.stringify({k:NAVK,v,tab:LIVE.tab,sub:LIVE.sub||'',at:Date.now()}))}catch(e){}}
+/*KV1223 폰 앱 v4.3: 앱을 내릴 때 마지막 화면을 폰 안에만 찍어 두었다가 다시 켤 때 먼저 보여 줌. 인원·계정 관리·입력 화면은 안 찍음(전화번호 등) */
+let KVS=null;function kvSnap(){const v=['vLive','vMap','vMe'].find(i=>!$(i).hidden)||'';const k=!ME||!v||NAVK==='people'||LIVE.tab==='ppl'&&v==='vLive'?'':v+'/'+(v==='vLive'?LIVE.tab:'');if(k!==KVS){KVS=k;nv('setSnap',k)}}
+/* 화면이 정말 다 떴을 때(보던 탭·보던 자리까지) 한 번 → 폰 앱이 마지막 화면 그림을 걷음 */
+function kvReady(){const t0=Date.now();let y=0,rd=0;const end=()=>{clearInterval(tm);window.__kvReadyAt=performance.now();try{kvSnap()}catch(e){}nv('uiReady')};
+  const tm=setInterval(()=>{try{if(Date.now()-t0>20000)return end();if(!ME)return $('gate').hidden?0:end();if($('vLive').hidden){if(!$('vMap').hidden){if(mpT0)return;return end()}return end()}
+    if(!$('lvMsg').hidden)return $('lvRe').hidden?0:end();if(!LIVE.ok)return;const w=$('liveF').contentWindow,d=w.document;if(d.readyState==='loading'||d.getElementById('gjspl'))return;
+    const b=d.querySelector('.nav button[aria-current=page]');if(!b||b.dataset.v!==LIVE.tab)return;if(!rd){rd=Date.now();let o=null;try{o=JSON.parse(localStorage.getItem('gj_scr1211')||'null')}catch(e){}const p=o&&(d.documentElement.classList.contains('dsp1211')&&o[LIVE.tab+':d']||o[LIVE.tab]);y=p&&p.y>0&&Date.now()-p.at<432e5?p.y:0}
+    if(!y||Math.abs(w.scrollY-y)<60||Date.now()-rd>2500||LIVE.useAt>rd)return end();if(d.documentElement.scrollHeight>=y+w.innerHeight*.6)w.scrollTo(0,y)}catch(e){}},50)}
+function giVwSave(){try{if(!ME)return;const v=['vLive','vMap','vMe'].find(i=>!$(i).hidden);if(!v)return;store.set('gi_vw1211',JSON.stringify({k:NAVK,v,tab:LIVE.tab,sub:LIVE.sub||'',at:Date.now()}));kvSnap()}catch(e){}}
 /*PM1212 마스터 12-13 「계정관리 저 스와이프가 아니라 화면 자체를 우측 화면으로 넘기면 계정관리」: 마스터만. 내정보에서 왼쪽으로 밀면 계정 관리, 계정 관리에서 오른쪽으로 밀면 내정보.
   가로로 넘치는 칸(단추 줄 등)·글 상자에서 시작한 밀기, 세로 움직임이 더 큰 밀기, 화면 가장자리(폰 뒤로 가기 몸짓)는 무시*/
 (function(){const P={x:0,y:0,on:false,id:null,el:null,t:0};
@@ -740,7 +749,7 @@ $('idGo').onclick=async()=>{const n=$('idN').value.trim(),e=$('idE');if(!/^[A-Za
 let mpT0=0,mpTm=0;function mpHide(){const d=$('mpLd');if(!d||!mpT0)return;const w=Math.max(0,300-(Date.now()-mpT0));mpT0=0;clearTimeout(mpTm);setTimeout(()=>{d.classList.add('off');setTimeout(()=>{if(!mpT0)d.classList.add('gone')},400)},w)}
 function mapOpen(){const d=$('mpLd'),f=$('mapF');if(d){d.classList.remove('gone','off')}mpT0=Date.now();clearTimeout(mpTm);mpTm=setTimeout(mpHide,12000);f.onload=()=>{clearTimeout(mpTm);mpTm=setTimeout(mpHide,2500)};f.src='../'}
 addEventListener('message',e=>{try{if(e.data&&e.data.rv==='ready'&&e.source===$('mapF').contentWindow)mpHide()}catch(x){}});
-function view(v){try{pmClose()}catch(e){}['vHome','vLive','vMap','vAdm','vMe','vBus','vIn','vLock'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr();PM.w=null;pmUi()}window.scrollTo(0,0)}
+function view(v){try{pmClose()}catch(e){}['vHome','vLive','vMap','vAdm','vMe','vBus','vIn','vLock'].forEach(i=>$(i).hidden=i!==v);if(v==='vBus')busOpen();if(v==='vIn')ginOpen();document.body.classList.toggle('map',v==='vMap'||v==='vLive');try{kvSnap()}catch(e){}if(v==='vLive')liveOpen();if(v==='vMap'&&!$('mapF').src)mapOpen();store.set('gi_view',v==='vMap'?'vMap':'vHome');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAVK));if(v==='vAdm'&&ME&&ME.admin){loadAcc();loadErr();PM.w=null;pmUi()}window.scrollTo(0,0)}
 /*KEEP1211 마스터 12-11 「한 번 로그인한 기기는 장기 미사용 말고는 로그인 안 뜨게」.
   ① 기기에 남은 토큰+내 정보가 있으면 서버 답을 기다리지 않고 바로 연다(새로고침·새 판·탭 다시 열림·엔진 탭 자동 재시작 모두). 확인은 뒤에서.
   ② 서버가 「이 토큰은 끝났다」(없음·기간 지남·오래 안 씀·막힘)고 분명히 답했을 때만 로그인 화면. 서버가 느리거나 죽은 것은 로그인 화면으로 안 보냄.
@@ -748,7 +757,7 @@ function view(v){try{pmClose()}catch(e){}['vHome','vLive','vMap','vAdm','vMe','v
 const SESS_END=['none','expired','idle','blocked','admin_locked'];
 function meCache(tok){try{const m=JSON.parse(store.get('gi_me')||'null');return m&&m.tok===tok&&m.me&&m.me.login?m.me:null}catch(e){return null}}
 function meSave(tok,j){const me={ok:true,name:j.name,login:j.login,admin:!!j.admin,role:j.role};store.set('gi_me',JSON.stringify({tok,me}));return me}
-function sessDrop(why){offForget();store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;try{liveClose()}catch(e){}showGate(why==='none'?'':why==='idle'?'오래 쓰지 않아 다시 로그인이 필요합니다':why==='blocked'||why==='admin_locked'?(ERR[why]||ERR.login):'다시 로그인해 주세요')}
+function sessDrop(why){KVS='';nv('setSnap','');offForget();store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;try{liveClose()}catch(e){}showGate(why==='none'?'':why==='idle'?'오래 쓰지 않아 다시 로그인이 필요합니다':why==='blocked'||why==='admin_locked'?(ERR[why]||ERR.login):'다시 로그인해 주세요')}
 function sessOpen(tok,j){TOK=tok;store.set('gj_rv_tok',tok);nv('setToken',tok);start(j)}
 const SV={n:0,tm:0};
 async function sessVerify(tok){clearTimeout(SV.tm);if(TOK!==tok)return;let j=null;try{j=await rpc('rv_session',{p_token:tok},15000)}catch(e){}if(TOK!==tok)return;
@@ -781,7 +790,7 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const a=$('sp1').
   if(j&&j.err==='bad'){$('ge').textContent='확인번호가 달라요. 관리자에게 다시 물어봐 주세요';return}
   await afterAuth(j)});
 $('sback').onclick=()=>showGate('');
-$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}offForget();store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');liveClose();document.body.classList.remove('map');showGate('')};
+$('out').onclick=async()=>{try{await rpc('rv_logout',{p_token:TOK})}catch(e){}offForget();KVS='';nv('setSnap','');store.del('gj_rv_tok');nv('setToken','');TOK='';ME=null;$('gpw').value='';$('mapF').removeAttribute('src');liveClose();document.body.classList.remove('map');showGate('')};
 
 // 통근버스(12-05 마스터): cplogis.co.kr/bus 를 저장소 자동 작업(10분마다)이 읽어 bus/latest.json 으로 둠 → 여기서 보여 주고, 내용이 바뀌면 「새로 올라옴」 알림
 const BUS={d:null,sel:'',tm:0};
@@ -1298,13 +1307,26 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('gi',1);r.o
 async function kvSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)});d.close()}catch(e){}}
 async function kvGet(k){try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});d.close();return v}catch(e){return null}}
 async function kvClear(){try{const d=await idb();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').clear();t.oncomplete=res;t.onerror=res});d.close()}catch(e){}}
-function offSave(){if(!ME||Date.now()-OFF.saved<60000||!LIVE.db['private/live'])return;OFF.saved=Date.now();const db={},have={};for(const k in LIVE.db)if(!offSkip(k)){db[k]=LIVE.db[k];if(LIVE.have[k])have[k]=LIVE.have[k]}kvSet('live',{at:Date.now(),who:ME.login,key:LIVE.key,db,have})}
+/*KV1223 마스터 12-23 「Gi 앱을 끈 것도 아닌데 매번 켤 때마다 로딩」: 폰에 남기는 자료(수십 MB)를 1분마다·켜자마자 통째로 다시 쓰느라 화면이 멈추던 것 → 큰 덩어리(liveB)는 가끔만, 그 뒤 바뀐 문서만(liveD) 씀. 옛 이름 live 는 안 씀(앞 판으로 되돌려도 반쪽을 읽지 않게). 둘은 한 번에(한 트랜잭션) 쓰고 번호(bid)가 맞을 때만 합침 */
+const OFFB={id:0,who:'',have:null,ws:new WeakSet(),g:0};
+async function kvTx(m,f){const d=await idb();try{return await new Promise((res,rej)=>{const t=d.transaction('kv',m),o=t.objectStore('kv'),r={};f(o,r);t.oncomplete=()=>res(r);t.onerror=t.onabort=()=>rej(t.error)})}finally{d.close()}}
+function offSave(now){if(!ME||(!now&&Date.now()-OFF.saved<60000)||!LIVE.db['private/live']||!LIVE.key||OFF.wr||OFF.on||!LIVE.last)return;/*서버에서 받은 적 없으면 안 씀: 받은 시각(at)이 거짓으로 새것이 되지 않게*/OFF.saved=Date.now();const at=LIVE.last,g=OFFB.g;
+  const ok=OFFB.id&&OFFB.who===ME.login&&OFFB.have,db={},have={},gone=[];let n=0;
+  for(const k in LIVE.db)if(!offSkip(k)){const v=LIVE.db[k],h=LIVE.have[k]||0;if(ok&&k in OFFB.have&&OFFB.have[k]===h&&v&&typeof v==='object'&&OFFB.ws.has(v))continue;db[k]=v;if(h)have[k]=h;n++}
+  if(ok&&n<=150){for(const k in OFFB.have)if(!(k in LIVE.db)||offSkip(k))gone.push(k);const bid=OFFB.id,row={at,who:ME.login,key:LIVE.key,bid,db,have,gone};OFF.wr=1;/*다른 탭이 큰 덩어리를 새로 썼으면(liveI 번호 다름) 안 쓰고 다음 차례에 통째로*/kvTx('readwrite',(o,r)=>{o.get('liveI').onsuccess=e=>{if(e.target.result===bid)o.put(row,'liveD');else r.x=1}}).then(r=>{if(r.x&&OFFB.id===bid){OFFB.id=0;OFF.saved=0}}).catch(()=>{}).finally(()=>{OFF.wr=0});return}
+  const all={},ah={},hv={},ws=new WeakSet();for(const k in LIVE.db)if(!offSkip(k)){const v=LIVE.db[k];all[k]=v;if(LIVE.have[k])ah[k]=LIVE.have[k];hv[k]=LIVE.have[k]||0;if(v&&typeof v==='object')ws.add(v)}
+  const id=Date.now()+Math.random(),who=ME.login,key=LIVE.key;OFF.wr=1;kvTx('readwrite',o=>{o.put({id,who,db:all,have:ah},'liveB');o.put(id,'liveI');o.put({at,who,key,bid:id,db:{},have:{},gone:[]},'liveD');o.delete('live')}).then(()=>{if(OFFB.g!==g)return;OFFB.id=id;OFFB.who=who;OFFB.have=hv;OFFB.ws=ws}).catch(()=>{OFFB.id=0}).finally(()=>{OFF.wr=0})}
+async function offRead(){let r=null;try{r=await kvTx('readonly',(o,r)=>{o.get('liveD').onsuccess=e=>{r.c=e.target.result;o.get('live').onsuccess=e=>{const x=e.target.result;if(x&&(!r.c||x.at>r.c.at))r.c=x}/*옛 모양: 앞 판으로 되돌렸다 온 때는 새것 쪽*/};o.get('liveB').onsuccess=e=>{r.b=e.target.result}})}catch(e){return null}
+  const c=r.c,b=r.b;if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db)return null;if(!c.bid)return c.db['private/live']?c:null;
+  if(!b||b.id!==c.bid||b.who!==c.who||!b.db)return null;const hv={},ws=new WeakSet();for(const k in b.db){hv[k]=b.have&&b.have[k]||0;const v=b.db[k];if(v&&typeof v==='object')ws.add(v)}
+  const db=Object.assign({},b.db),have=Object.assign({},b.have||{});for(const k of c.gone||[]){delete db[k];delete have[k]}for(const k in c.db){db[k]=c.db[k];if(c.have&&c.have[k])have[k]=c.have[k];else delete have[k]}
+  return db['private/live']?{at:c.at,who:c.who,key:c.key,db,have,base:{id:b.id,who:b.who,have:hv,ws}}:null}
 function offSkip(k){return OFF_SKIP.includes(k)||!!MIR.got[k]||k.indexOf('private/g15/q/')===0||/^(people|equip|pstf)\//.test(k)||k==='private/tmp'||k==='private/hwork'||k==='private/gjstf'}
 /* 빠른 열기: 폰에 남은 지난 자료(하루 안)를 먼저 깔고, 서버에서는 바뀐 문서만 받는다 */
-async function cacheLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return 0;for(const k in c.db){LIVE.db[k]=c.db[k];if(c.have&&c.have[k])LIVE.have[k]=c.have[k]}LIVE.key=c.key;return c.at}
-async function offLoad(){const c=await kvGet('live');if(!c||!ME||c.who!==ME.login||Date.now()-c.at>864e5||!c.key||!c.db||!c.db['private/live'])return false;for(const k in c.db)LIVE.db[k]=c.db[k];LIVE.have={};LIVE.key=c.key;OFF.on=true;OFF.at=c.at;return true}
+async function cacheLoad(){const c=await offRead();if(!c)return 0;if(c.base)Object.assign(OFFB,c.base);OFF.saved=Date.now()-(OFFB.id?40000:0);/*KV1223 켜자마자 쓰지 않음*/for(const k in c.db){LIVE.db[k]=c.db[k];if(c.have&&c.have[k])LIVE.have[k]=c.have[k]}LIVE.key=c.key;return c.at}
+async function offLoad(){const c=await offRead();if(!c)return false;if(c.base)Object.assign(OFFB,c.base);for(const k in c.db)LIVE.db[k]=c.db[k];LIVE.have={};LIVE.key=c.key;OFF.on=true;OFF.at=c.at;return true}
 function offBar(){$('lvBar').hidden=true;return;/*LB1215 아래 알약 안 띄움(끊김은 관제판 맨 위 A~G 줄 「끊김」만)*/if(0){}/*ST1215 한두 번 못 받은 건 띠 안 띄움(30초 넘게 못 받을 때만)*/if(LIVE.last&&Date.now()-LIVE.last<30000)return;const b=$('lvBar'),d=new Date(OFF.at||Date.now());b.hidden=false;b.textContent='통신 끊김 · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' 화면'}
-function offForget(){store.del('gi_me');kvClear()}
+function offForget(){store.del('gi_me');OFFB.id=0;OFFB.have=null;OFFB.g++;kvClear()}
 /* 모니터링 PC 가 10분 넘게 조용하면 폰 입력은 받아 줄 곳이 없다(서버 대기 줄은 10분 지나면 버려짐) → 보내지 않고 바로 알린다 */
 function monDead(){return !!LIVE.dead}
 /* PC 꺼짐 동안 폰 입력 보관(마스터 12-05 「다른 방법으로」): 서버 대기 줄은 10분 지나면 버리므로, PC가 꺼져 있으면 이 폰에 모아 두었다가 PC가 다시 살아나면(자료가 10분 안으로 새로 오면) 그때 보낸다. 12시간 지난 것은 버린다. */
@@ -1362,7 +1384,7 @@ async function liveSync(){let j=null;try{j=await giGetSplit()}catch(e){}
   if(!j)return{ok:false,err:'net'};if(!j.ok)return j;const ch=[];try{cmpApp(j.docs)}catch(e){}
   for(const k in j.docs){if(k==='cur/plan'&&ENG.on&&!ENG.live){try{if(engPlanIn(j.docs[k].body))ch.push('private/plan')}catch(e){}}if(ENG.on&&ENG.own[k]&&(!ENG.live||k in ENG.q||ENG.busy)){LIVE.have[k]=j.docs[k].at;continue}if(k==='private/hbord')ordOver(j.docs[k].body);if(k==='cur/plan')planOver(j.docs[k].body);if(INP.pend[k])inOver(k,j.docs[k].body);if(INP.nt&&INP.nt[k]){if(Date.now()-INP.nt[k].at<120000&&String(j.docs[k].body&&j.docs[k].body.upd||'')<String(INP.nt[k].v.upd||''))j.docs[k].body=INP.nt[k].v;else delete INP.nt[k]}LIVE.db[k]=j.docs[k].body;LIVE.have[k]=j.docs[k].at;ch.push(k)}
   for(const k of Object.keys(LIVE.db))if(!(k in j.list)&&k!=='private/trkr'&&k.indexOf('private/g15/q/')!==0&&!inKeep(k)&&!(ADM.docs&&ADM.docs[k]&&LIVE.akey)&&!(PRV.docs&&PRV.docs[k])&&!MIR.got[k]&&!(ENG.on&&ENG.own[k])){delete LIVE.db[k];delete LIVE.have[k];ch.push(k)}
-  inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];const gk=LIVE.db['people/~gk'];LIVE.akey=ME&&ME.admin?(j.admkey||gk&&gk.k||hw&&hw._gk||LIVE.akey||''):''}mirRe(ch);try{v30Have(j.list)}catch(e){}/*FC1219 칩: 문서 목록을 폰(칩·위젯)에 먼저 넘김(무거운 묶음 풀기 전에)*/if(LIVE.akey)await admFill(ch);if(LIVE.key)await provFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;liveStale(j.now);outBadge();outFlush();try{offSave()}catch(e){}try{liveAlerts()}catch(e){}try{if(ME&&Array.isArray(ch)&&ch.includes('gi/apk'))updCheck(false)}catch(e){}return{ok:true,ch}}
+  inNt();LIVE.key=j.appkey||'';{const hw=j.docs['private/hwork']&&j.docs['private/hwork'].body||LIVE.db['private/hwork'];const gk=LIVE.db['people/~gk'];LIVE.akey=ME&&ME.admin?(j.admkey||gk&&gk.k||hw&&hw._gk||LIVE.akey||''):''}mirRe(ch);try{v30Have(j.list)}catch(e){}/*FC1219 칩: 문서 목록을 폰(칩·위젯)에 먼저 넘김(무거운 묶음 풀기 전에)*/if(LIVE.akey)await admFill(ch);if(LIVE.key)await provFill(ch);LIVE.last=Date.now();OFF.on=false;OFF.at=0;try{permChk()}catch(e){}liveStale(j.now);outBadge();outFlush();try{offSave()}catch(e){}try{liveAlerts()}catch(e){}try{if(ME&&Array.isArray(ch)&&ch.includes('gi/apk'))updCheck(false)}catch(e){}return{ok:true,ch}}
 function liveStale(now){const L=LIVE.db['private/live'],b=$('lvBar');if(!L||!L.at){b.hidden=true;return}
   const m=Math.floor(((now||Date.now())-L.at)/60000);LIVE.dead=m>=10;b.hidden=true;/*LB1215 마스터 12-15 12:22 「연동 끊김 표시는 관제판 맨 위 알림(A~G 줄 끊김)으로만」 → 아래 알약 안 띄움*/if(false){/*12-08 마스터: 빨간 알림창 대신 이 띠에 짧게 「연동 끊김 12분 · 로이스·DMS·저장」(5분 넘게 멈춘 것만)*/
     const t=now||Date.now(),ag=x=>{const v=x&&x.at;if(!v)return -1;const n=typeof v=='number'?v:(+v>1e12?+v:Date.parse(v));return isNaN(n)?-1:Math.floor((t-n)/60000)},src=[['로이스',ag(L.lois)],['DMS',ag(L.snap)],['저장',m]].filter(x=>x[1]>=5),mx=Math.max(m,...src.map(x=>x[1]));
@@ -1466,17 +1488,30 @@ window.__giVault=async function(id){if(!LIVE.akey)throw new Error('files');const
 window.__giRe=function(){LIVE.h='';liveApp().then(()=>liveTab()).catch(()=>{})};
 /*LD1212b 마스터 12-12 「관제판도 로딩 줄여」: ① app.json 확인·지난 화면 읽기를 폰 자료 읽기와 동시에(liveOpen 맨 앞에서 시작) ② 복호·고리 끼우기까지 끝난 화면을 폰(kv apph)에 Blob 으로 두고, 같은 판·같은 바깥 코드(giHsig)면 다시 만들지 않고 바로 띄움 */
 function ajGet(ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);return fetch('app.json?t='+Date.now(),{cache:'no-store',signal:ac.signal}).then(r=>r.json()).catch(()=>null).finally(()=>clearTimeout(tm))}
-let GI_HS='';function giHsig(){if(GI_HS)return GI_HS;let s=liveApp.toString()+SHIM+LIVE_CSS;document.querySelectorAll('script[id][type="text/plain"]').forEach(t=>{s+=t.id+t.textContent});let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return GI_HS=(h>>>0).toString(36)+'.'+s.length}
+let GI_HS='';function giHsig(){if(GI_HS)return GI_HS;let s=liveApp.toString()+appBuild.toString()+SHIM+LIVE_CSS;document.querySelectorAll('script[id][type="text/plain"]').forEach(t=>{s+=t.id+t.textContent});let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return GI_HS=(h>>>0).toString(36)+'.'+s.length}
 async function liveApp(fast){let info=null,buf=null,hc=null;const hcP=LIVE.hcP||kvGet('apph'),ajP=fast?(LIVE.ajP||ajGet(1500)):null;LIVE.hcP=null;LIVE.ajP=null;
   if(fast){hc=await hcP;if(hc&&hc.h&&hc.b){info={h:hc.h}}else{const c=await kvGet('app');if(c&&c.h&&c.buf){info={h:c.h};buf=new Uint8Array(c.buf)}else return false}
     /* 12-07 마스터 「로딩 짧게·새로고침 너무 많아 흐름 끊김」: 폰에 남은 화면이 최신인지 작은 app.json 만 1.5초 안에 확인 → 같으면 바로 그리고(한 번만 그림), 다르면 새 판으로 처음부터 한 번에 */
-    const nf=await ajP;if(nf&&nf.h&&nf.h!==info.h)return false}
+    /*KV1223 새 판이 나온 날은 처음부터 다시 받느라 오래 걸리던 것 → 폰에 있는 화면을 먼저 띄우고, 새 판은 appPrep 이 뒤에서 받아 만들어 둠(다음에 켤 때 새 판). 엔진 탭은 예전대로 새 판을 기다림 */
+    if(engWant()||bootBad()||staleN(info.h)>=3){/*엔진 탭 · 지난번에 켜다 멈춘 판 · 새 판을 3번 못 받은 폰*/const nf=await ajP;if(nf&&nf.h&&nf.h!==info.h)return false}else ajP.then(nf=>{if(nf&&nf.h&&nf.h!==info.h){staleN(info.h,1);appPrep(nf.h)}}).catch(()=>{})}
   else{const pf=LIVE.pfP,ab=LIVE.abP;LIVE.pfP=null;LIVE.abP=null;await (pf||pageFresh());const r=ab?await ab:null;if(r&&r.h)info=r;else try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}}
   if(!buf&&info&&info.h){const c=await kvGet('app');if(c&&c.h===info.h&&c.buf)buf=new Uint8Array(c.buf)}
   if(!info||!info.h){const c=OFF.on&&!LIVE.ok?await kvGet('app'):null;if(!c||!c.h||!c.buf)throw new Error('app');info={h:c.h};buf=new Uint8Array(c.buf)}
   if(!fast)LIVE.hAt=Date.now();if(info.h===LIVE.h&&LIVE.ok)return false;
   if(!hc)hc=await hcP;const hsig=giHsig();let blob=hc&&hc.h===info.h&&hc.s===hsig&&hc.b||null;if(!blob){
+  if(!buf&&fast){const c=await kvGet('app');if(c&&c.h===info.h&&c.buf)buf=new Uint8Array(c.buf);else return false}
   if(!buf){const r=await fetch('app.bin?h='+info.h);if(!r.ok)throw new Error('app');const ab=await r.arrayBuffer();buf=new Uint8Array(ab);kvSet('app',{h:info.h,buf:ab})}
+  blob=await appBuild(info,buf,hsig)}
+  liveSeed();
+  try{const o=JSON.parse(localStorage.getItem('gj_scr1211')||'null'),n=Date.now();if(o&&!LIVE.h){let c=0;for(const k in o){const x=o[k];if(!x||!x.at)continue;const t=x.a0&&x.ab===x.at?x.a0:x.at;if(n-t>6e6){x.a0=t;x.at=x.ab=n-t<432e5?n-6e6:t;c=1}}if(c)localStorage.setItem('gj_scr1211',JSON.stringify(o))}}catch(e){}/*KV1223 안쪽 되살리기 한도 2시간 → 12시간(진짜 본 시각은 a0 에)*/bootMark(1);setTimeout(()=>bootMark(0),4000);
+  if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(blob);LIVE.h=info.h;
+  let y0=0,v0='';try{const w=$('liveF').contentWindow;y0=w.scrollY|0;v0=w.document.querySelector('.nav button[aria-current=page]')?.dataset.v||''}catch(e){}
+  await new Promise(res=>{const f=$('liveF');let iv=0;const ok=()=>{clearInterval(iv);res()};f.onload=ok;f.src=LIVE.url;/*LD1212b*/const u=LIVE.url;iv=setInterval(()=>{try{const d=f.contentDocument;if(d&&d.URL===u&&d.readyState!=='loading')ok()}catch(e){}},30);setTimeout(ok,15000)});
+  /* 12-05: 새 판으로 바꿔 끼워도 보던 자리 그대로(같은 화면일 때만, 손대면 멈춤) */
+  if(y0>40){let stop=false;try{const w=$('liveF').contentWindow;['touchstart','wheel','keydown','mousedown'].forEach(k=>w.addEventListener(k,()=>{stop=true},{passive:true,capture:true,once:true}))}catch(e){}
+    [400,1200,2500,4000].forEach(t=>setTimeout(()=>{if(stop)return;try{const w=$('liveF').contentWindow,v=w.document.querySelector('.nav button[aria-current=page]')?.dataset.v||'';if(v===v0&&w.scrollY<10&&w.document.documentElement.scrollHeight>y0+100)w.scrollTo(0,y0)}catch(e){}},t))}
+  return true}
+async function appBuild(info,buf,hsig){let blob=null;{
   let gz;try{const key=await crypto.subtle.importKey('raw',hex2buf(LIVE.key),'AES-GCM',false,['decrypt']);gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))}catch(e){throw new Error('key')}
   let html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   // 기사 전화: 마스터 12-03 결정 = 로그인한 사람 모두 걸 수 있게 (관제앱은 소유자만 읽게 돼 있어 그 조건만 푼다)
@@ -1569,18 +1604,21 @@ async function liveApp(fast){let info=null,buf=null,hc=null;const hcP=LIVE.hcP||
   const inj='<script>'+SHIM+'<\/script><style>'+LIVE_CSS+'</style>';{const bi=html.lastIndexOf('</body>'),add=['planInSrc','giRcSrc','tabSrchSrc','pipeLvSrc','giLockSrc','giTopSrc','al12Src','chipBtnSrc','dk23Src','scr12Src','gslSrc','gswSrc'].map(i=>$(i)).filter(Boolean).map(t=>'<script>'+t.textContent+'<\/script>').join('');if(bi>0)html=html.slice(0,bi)+add+html.slice(bi)}const i=html.indexOf('<head>');
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   blob=new Blob([html],{type:'text/html;charset=utf-8'});html='';kvSet('apph',{h:info.h,s:hsig,b:blob})}
-  liveSeed();
-  if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(blob);LIVE.h=info.h;
-  let y0=0,v0='';try{const w=$('liveF').contentWindow;y0=w.scrollY|0;v0=w.document.querySelector('.nav button[aria-current=page]')?.dataset.v||''}catch(e){}
-  await new Promise(res=>{const f=$('liveF');let iv=0;const ok=()=>{clearInterval(iv);res()};f.onload=ok;f.src=LIVE.url;/*LD1212b*/const u=LIVE.url;iv=setInterval(()=>{try{const d=f.contentDocument;if(d&&d.URL===u&&d.readyState!=='loading')ok()}catch(e){}},30);setTimeout(ok,15000)});
-  /* 12-05: 새 판으로 바꿔 끼워도 보던 자리 그대로(같은 화면일 때만, 손대면 멈춤) */
-  if(y0>40){let stop=false;try{const w=$('liveF').contentWindow;['touchstart','wheel','keydown','mousedown'].forEach(k=>w.addEventListener(k,()=>{stop=true},{passive:true,capture:true,once:true}))}catch(e){}
-    [400,1200,2500,4000].forEach(t=>setTimeout(()=>{if(stop)return;try{const w=$('liveF').contentWindow,v=w.document.querySelector('.nav button[aria-current=page]')?.dataset.v||'';if(v===v0&&w.scrollY<10&&w.document.documentElement.scrollHeight>y0+100)w.scrollTo(0,y0)}catch(e){}},t))}
-  return true}
+  return blob}
+/*KV1223 새 판 미리 받아 두기: 5초 뒤 받고, 손대지 않는 틈(또는 앱을 내릴 때)에 만들어 둠. 화면은 안 건드리고 ↻ 빨간 점만 켬(가운데 알림창은 안 띄움: 다음에 켤 때 저절로 새 판) */
+const PREP={h:'',buf:null,busy:0};
+/* 켜는 중 표시: 화면을 끼운 뒤 4초를 못 버티고 멈추면 다음에 켤 때 새 판부터 확인 */
+function bootMark(v){try{v?localStorage.setItem('gi_boot1223','1'):localStorage.removeItem('gi_boot1223')}catch(e){}}
+function bootBad(){try{return !!localStorage.getItem('gi_boot1223')}catch(e){return false}}
+/* 옛 판(h)으로 연 횟수: 잠깐씩만 여는 폰도 3번 뒤엔 새 판으로 */
+function staleN(h,add){try{const a=(localStorage.getItem('gi_stale1223')||'').split(':');let n=a[0]===h?+a[1]||0:0;if(add)localStorage.setItem('gi_stale1223',h+':'+(++n));return n}catch(e){return 0}}
+function appPrep(h,ask){if(!ask){NEWV.ask='a'+h;NEWV.on=true;giNewDot()}if(PREP.h===h)return;PREP.h=h;PREP.buf=null;setTimeout(async()=>{try{const r=await fetch('app.bin?h='+h);if(!r.ok)throw 0;const ab=await r.arrayBuffer();if(PREP.h!==h||LIVE.h===h)return;PREP.buf=new Uint8Array(ab)}catch(e){if(PREP.h===h)PREP.h=''}},5000)}
+async function appPrepRun(){if(!PREP.buf||PREP.busy||!LIVE.key||!LIVE.ok)return;PREP.busy=1;const h=PREP.h,b=PREP.buf;PREP.buf=null;try{if(LIVE.h!==h){const x=await appBuild({h},b,giHsig());if(x)await kvSet('app',{h,buf:b.buf})}}catch(e){PREP.h=''}finally{PREP.busy=0}}
+setInterval(()=>{if(PREP.buf&&!document.hidden&&Date.now()-LIVE.useAt>4000&&!frameTouch()&&!frameBusy())appPrepRun()},3000);
 const LERR={net:'서버가 바빠 다 못 받았습니다. 받은 만큼 남겨 두고 20초 뒤 저절로 이어서 엽니다',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
 async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관제판을 여는 중입니다');
   try{window.__GI_NAME=ME&&ME.name||'';window.__GIADM=!!(ME&&ME.admin);window.__GITOP=!!(ME&&!ME.admin&&ME.role==='top');
-    LIVE.hcP=kvGet('apph');LIVE.ajP=ajGet(1500);try{await engProbe()}catch(e){}const cAt=await cacheLoad();const pS=liveSync(),pP=Promise.all([ordProbe(),admProbe()]).catch(()=>{});
+    LIVE.hcP=kvGet('apph');LIVE.ajP=ajGet(1500);try{await engProbe()}catch(e){}const cAt=await cacheLoad();permChk();const pS=liveSync(),pP=Promise.all([ordProbe(),admProbe()]).catch(()=>{});
     // 빠른 길: 폰에 남은 자료·화면 묶음으로 바로 띄우고, 서버 자료는 오는 대로 끼워 넣는다(일부러 기다리는 시간 없음)
     let fast=false;if(cAt&&LIVE.key&&LIVE.db['private/live']){try{fast=await liveApp(true)}catch(e){fast=false}}else{LIVE.ajP=null}
     if(!fast){/*LD1212b ④*/LIVE.pfP=pageFresh();LIVE.abP=ajGet(4000).then(async j=>{if(!j||!j.h)return null;const hc=await kvGet('apph');if(hc&&hc.h===j.h)return j;const c=await kvGet('app');if(c&&c.h===j.h&&c.buf)return j;const r=await fetch('app.bin?h='+j.h);if(!r.ok)return j;await kvSet('app',{h:j.h,buf:await r.arrayBuffer()});return j}).catch(()=>null)}
@@ -1614,7 +1652,7 @@ function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MI
 /* 12-07 마스터 「새판이 나오면 새로고침에 알림표시나 화면 중앙에 새판설치 알림창」: 새 화면이 나오면 바로 바꾸지 않고 ↻ 단추에 빨간 점 + 가운데 알림창(지금 적용 / 나중에). 확인은 작은 app.json·index 머리(ETag)만 — 앱으로 돌아올 때와 켜 둔 동안 10분마다. 화면은 안 건드림 */
 const NEWV={on:false,ask:'',et:''};
 async function giNewChk(){try{if(OFF.on||!navigator.onLine||!LIVE.ok||!LIVE.h)return;let nw=false,why='';
-  try{const j=await (await fetch('app.json?t='+Date.now(),{cache:'no-store'})).json();if(j&&j.h&&j.h!==LIVE.h){nw=true;why='a'+j.h}}catch(e){}
+  try{const j=await (await fetch('app.json?t='+Date.now(),{cache:'no-store'})).json();if(j&&j.h&&j.h!==LIVE.h){nw=true;why='a'+j.h;if(!engWant())appPrep(j.h,1)/*KV1223*/}}catch(e){}
   try{const r=await fetch(location.pathname+'?_h='+Date.now(),{method:'HEAD',cache:'no-store'});const t=r.headers.get('etag')||r.headers.get('last-modified')||'';if(t){if(!NEWV.et)NEWV.et=t;else if(t!==NEWV.et){nw=true;NEWV.pg=1;why+='p'+t}}}catch(e){}
   if(nw)giNewShow(why)}catch(e){}}
 function giNewApply(){NEWV.on=false;giNewDot();if(NEWV.pg){try{sessionStorage.removeItem('gi_pf')}catch(e){}location.replace(location.pathname+'?_='+Date.now());return}
@@ -1629,7 +1667,9 @@ function giNewShow(why){NEWV.on=true;giNewDot();if(NEWV.ask===why||(typeof engWa
   try{const bs=$('giInsS').querySelectorAll('.gis-r button');bs[bs.length-1].textContent='나중에'}catch(e){}}
 setInterval(()=>{if(document.visibilityState==='visible')giNewChk()},600000);setInterval(()=>{if(NEWV.on)giNewDot()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(giNewChk,1500)});setTimeout(giNewChk,8000);
-LIVE.useAt=Date.now();function giUse(){LIVE.useAt=Date.now()}['pointerdown','keydown','wheel'].forEach(e=>document.addEventListener(e,giUse,{capture:true,passive:true}));setInterval(()=>{try{const w=$('liveF').contentWindow;if(w&&!w.__giUse){w.__giUse=1;['pointerdown','keydown','wheel','touchmove'].forEach(e=>w.document.addEventListener(e,giUse,{capture:true,passive:true}))}}catch(e){}},5000);setInterval(liveTick,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-LIVE.useAt>3600000)LIVE.resume=true});document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
+LIVE.useAt=Date.now();function giUse(){LIVE.useAt=Date.now()}['pointerdown','keydown','wheel'].forEach(e=>document.addEventListener(e,giUse,{capture:true,passive:true}));setInterval(()=>{try{const w=$('liveF').contentWindow;if(w&&!w.__giUse){w.__giUse=1;['pointerdown','keydown','wheel','touchmove'].forEach(e=>w.document.addEventListener(e,giUse,{capture:true,passive:true}))}}catch(e){}},5000);setInterval(liveTick,3000);/*KV1223 「앱을 아예 껐다 켜는 게 아니면 보던 화면 그대로」: 돌아왔을 때 통째 새로고침·새 판 바꿔 끼우기 안 함(엔진 탭만 예전대로). 숫자는 바로 아래 liveTick 이 새로 받음. 멈춰 있던 「읽기」 통신은 끊고 다시 물음 */
+let HIDAT=0;document.addEventListener('visibilitychange',()=>{const n=Date.now();if(document.visibilityState!=='visible'){HIDAT=n;try{if(LIVE.ok&&n-OFF.saved>5000&&(OFFB.id||n-OFF.saved>6e4))offSave(true)}catch(e){}try{appPrepRun()}catch(e){}return}
+  if(engWant()){if(n-LIVE.useAt>3600000)LIVE.resume=true;return}LIVE.useAt=Math.max(LIVE.useAt,n-13e4);/*손대기 전엔 10초 간격 그대로*/if(LIVE.ok&&HIDAT&&n-HIDAT>5000){let k=0;RDR.forEach(x=>{if(x.t<HIDAT+1000){k++;try{x.c.abort()}catch(e){}}});if(k){VER.v='';setTimeout(()=>{VER.v='';liveTick()},150)}}HIDAT=0});document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
 
 // ── 폰 기능 (APK 안에서만 GiNative 가 있음) ──
