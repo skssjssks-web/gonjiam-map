@@ -1196,7 +1196,7 @@ var db={collection:C,doc:function(p){var a=p.split('/'),id=a.pop();return D(a.jo
  runTransaction:function(f){var a=[];return Promise.resolve(f({get:function(r){return r.get()},set:function(r,o){E()&&a.push(function(){return r.set(o)})},update:function(r,o){E()&&a.push(function(){return r.update(o)})},delete:function(r){E()&&a.push(function(){return r.delete()})}})).then(function(v){return a.reduce(function(p,g){return p.then(g)},Promise.resolve()).then(function(){return v})})}};
 var user={id:'gi',name:P.__GI_NAME||'',isOwner:function(){return Promise.resolve(E())},get:function(){return Promise.resolve({id:'gi',name:P.__GI_NAME||'',isOwner:E()})}};
 // 캡처(저장)·공유: 관제앱은 navigator.share → claude downloads 차례로 쓴다. 앱(APK) 화면에는 둘 다 없어 안내 글만 떴다(마스터 12-04) → Gi 가 둘 다 채운다.
-// 캡처 = claude.use('downloads').save({filename,data}) → 폰 사진첩·내려받기에 저장 / 공유 = navigator.share({files}) → 저장 뒤 공유 창(카톡 등)
+// 캡처 = claude.use('downloads').save({filename,data}) → 폰 사진첩·내려받기에 저장 / 공유 = navigator.share({files}) → 공유 창(카톡 등). 앱 v4.2 부터 사진첩에 안 남김(SH1223)
 function giB64(bl){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(String(f.result).split(',')[1]||'')};f.onerror=function(){r('')};f.readAsDataURL(bl)})}
 function giSave(name,bl,share){if(P.__giSave)return giB64(bl).then(function(d){if(!d)throw new Error('read');P.__giSave(name,bl.type||'image/png',d,!!share)}).catch(function(e){try{P.__giErr&&P.__giErr('저장·공유',String(e&&e.message||e)+' · '+Math.round((bl&&bl.size||0)/1024)+'KB')}catch(x){}throw e});
  var u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(function(){l.remove();URL.revokeObjectURL(u)},3000);return Promise.resolve()}
@@ -1746,8 +1746,8 @@ function barTool(start){let d=$('giBar');d&&d.remove();d=document.createElement(
   const make=()=>{const t=$('gbT').value.trim(),O=$('gbO');if(!t){O.innerHTML='';return}if(!mk){O.innerHTML='<p class="hint">바코드 만들기는 Gi 폰 앱(3.0 이상)에서 됩니다.</p>';return}
     const a=/^[\x20-\x7E]+$/.test(t)?barImg(t,'code128'):'',q=barImg(t,'qr');
     O.innerHTML=(a?'<figure class="gb-f"><img src="'+a+'" alt="'+esc(t)+' 바코드"><figcaption class="mono">'+esc(t)+'</figcaption></figure>':'<p class="hint">한글이 있으면 1차원 바코드는 못 만들어 QR만 만듭니다.</p>')+(q?'<figure class="gb-f q"><img src="'+q+'" alt="'+esc(t)+' QR"><figcaption>QR</figcaption></figure>':'')+
-      (a||q?'<button type="button" class="btn ghost" id="gbS">그림 저장·공유</button>':'');
-    if($('gbS'))$('gbS').onclick=()=>{const src=a||q;nv('saveFile','Gi_바코드_'+t.replace(/[^\w가-힣-]/g,'').slice(0,30)+'.png','image/png',src.split(',')[1],true)}};
+      (a||q?'<div style="display:flex;gap:8px"><button type="button" class="btn ghost" style="flex:1" data-gbs="0">📷 사진첩에 저장</button><button type="button" class="btn ghost" style="flex:1" data-gbs="1">📤 공유</button></div>':'');
+    /*SH1223 저장과 공유를 나눔(공유는 사진첩에 안 남김)*/document.querySelectorAll('[data-gbs]').forEach(b=>b.onclick=()=>{const src=a||q;nv('saveFile','Gi_바코드_'+t.replace(/[^\w가-힣-]/g,'').slice(0,30)+'.png','image/png',src.split(',')[1],b.dataset.gbs==='1')})};
   if(!mul){$('gbG').onclick=make;$('gbT').onkeydown=e=>{if(e.key==='Enter')make()}}
   const scan=async()=>{const t=await window.__giScan('any');if(t)show(t)};
   if(can)d.querySelector('.gb-s').onclick=scan;
@@ -3041,7 +3041,7 @@ function step(dry){
   const gm=$('gkMenu');if(gm&&!gm.hidden&&gm.classList.contains('on')){dry||(gkMenuClose(),giSubClose());return true}
   const d=live();if(d&&d.getElementById('navmm')){dry||giSubClose();return true}
   const o1=top(document);if(o1){dry||hit(o1);return true}
-  if(d){try{const w=d.defaultView;for(const n of['gjTabSrch','gjSrch']){const g=w[n];if(g&&g.isOpen&&g.isOpen()){dry||g.close();return true}}}catch(e){}const o2=top(d);if(o2){dry||hit(o2);return true}}
+  if(d){try{const w=d.defaultView;for(const n of['gjTabSrch','gjSrch']){const g=w[n];if(g&&g.isOpen&&g.isOpen()){dry||g.close();return true}}}catch(e){}const o2=top(d);if(o2){dry||hit(o2);return true}/*DD1223 지표관리 그래프 일별 → 주별 → 월별*/try{const g=d.defaultView.__gkdBack;if(g&&g(!!dry))return true}catch(e){}}
   const m=!$('vMap').hidden?fr('mapF'):null;if(m){const o3=top(m);if(o3){dry||hit(o3);return true}}
   if(!$('vBus').hidden){dry||$('busBk').click();return true}
   rec();const S=BK.st;if(S.length>1){if(!dry){S.pop();goSig(S[S.length-1])}return true}
