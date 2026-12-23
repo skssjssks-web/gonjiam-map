@@ -1493,7 +1493,8 @@ async function liveApp(fast){let info=null,buf=null,hc=null;const hcP=LIVE.hcP||
   if(fast){hc=await hcP;if(hc&&hc.h&&hc.b){info={h:hc.h}}else{const c=await kvGet('app');if(c&&c.h&&c.buf){info={h:c.h};buf=new Uint8Array(c.buf)}else return false}
     /* 12-07 마스터 「로딩 짧게·새로고침 너무 많아 흐름 끊김」: 폰에 남은 화면이 최신인지 작은 app.json 만 1.5초 안에 확인 → 같으면 바로 그리고(한 번만 그림), 다르면 새 판으로 처음부터 한 번에 */
     /*KV1223 새 판이 나온 날은 처음부터 다시 받느라 오래 걸리던 것 → 폰에 있는 화면을 먼저 띄우고, 새 판은 appPrep 이 뒤에서 받아 만들어 둠(다음에 켤 때 새 판). 엔진 탭은 예전대로 새 판을 기다림 */
-    if(engWant()||bootBad()||staleN(info.h)>=3){/*엔진 탭 · 지난번에 켜다 멈춘 판 · 새 판을 3번 못 받은 폰*/const nf=await ajP;if(nf&&nf.h&&nf.h!==info.h)return false}else ajP.then(nf=>{if(nf&&nf.h&&nf.h!==info.h){staleN(info.h,1);appPrep(nf.h)}}).catch(()=>{})}
+    let ap=0;try{ap=sessionStorage.getItem('gi_apply1224');sessionStorage.removeItem('gi_apply1224')}catch(e){}
+    if(engWant()||ap/*NV1224 빨간 점을 누른 뒤*/||bootBad()||staleN(info.h)>=3){/*엔진 탭 · 지난번에 켜다 멈춘 판 · 새 판을 3번 못 받은 폰*/const nf=await ajP;if(nf&&nf.h&&nf.h!==info.h)return false}else ajP.then(nf=>{if(nf&&nf.h&&nf.h!==info.h){staleN(info.h,1);appPrep(nf.h)}}).catch(()=>{})}
   else{const pf=LIVE.pfP,ab=LIVE.abP;LIVE.pfP=null;LIVE.abP=null;await (pf||pageFresh());const r=ab?await ab:null;if(r&&r.h)info=r;else try{info=await (await fetch('app.json',{cache:'no-store'})).json()}catch(e){}}
   if(!buf&&info&&info.h){const c=await kvGet('app');if(c&&c.h===info.h&&c.buf)buf=new Uint8Array(c.buf)}
   if(!info||!info.h){const c=OFF.on&&!LIVE.ok?await kvGet('app'):null;if(!c||!c.h||!c.buf)throw new Error('app');info={h:c.h};buf=new Uint8Array(c.buf)}
@@ -1613,15 +1614,20 @@ async function appBuild(info,buf,hsig){let blob=null;{
   html=i>=0?html.slice(0,i+6)+inj+html.slice(i+6):inj+html;
   blob=new Blob([html],{type:'text/html;charset=utf-8'});html='';blob.arrayBuffer().then(b=>kvSet('apph',{h:info.h,s:hsig,b})).catch(()=>{})/*FR1223*/}
   return blob}
-/*KV1223 새 판 미리 받아 두기: 5초 뒤 받고, 손대지 않는 틈(또는 앱을 내릴 때)에 만들어 둠. 화면은 안 건드리고 ↻ 빨간 점만 켬(가운데 알림창은 안 띄움: 다음에 켤 때 저절로 새 판) */
-const PREP={h:'',buf:null,busy:0};
+/*KV1223 새 판 미리 받아 두기: 5초 뒤 받고, 손대지 않는 틈(또는 앱을 내릴 때)에 만들어 둠. 보는 중이면 ↻ 빨간 점만, 막 켠 때면 prepAuto 가 저절로 바꿔 끼움 */
+const PREP={h:'',buf:null,busy:0,auto:0,done:'',blob:null};
+/*NV1224*/async function prepAuto(){if(!PREP.auto)return;if(Date.now()-PREP.auto>18e4){PREP.auto=0;PREP.blob=null;giNewChk();return}
+  if(!LIVE.ok||LIVE.busy||document.hidden||frameTouch()||frameBusy()||(nvTouched()&&Date.now()-LIVE.useAt<2500))return;
+  if(PREP.buf){appPrepRun();return}if(PREP.busy||!PREP.done||PREP.done!==PREP.h)return;
+  const h=PREP.done,b=PREP.blob;PREP.auto=0;PREP.blob=null;LIVE.busy=true;try{LIVE.pfP=Promise.resolve();LIVE.abP=Promise.resolve({h});LIVE.hcP=b?b.arrayBuffer().then(x=>({h,s:giHsig(),b:x})):null;if(await liveApp()){liveTab();themeApply()}NEWV.on=!!NEWV.pv;giNewDot()}catch(e){setTimeout(giNewChk,5000)}finally{LIVE.busy=false}}
+setInterval(prepAuto,700);
 /* 켜는 중 표시: 화면을 끼운 뒤 4초를 못 버티고 멈추면 다음에 켤 때 새 판부터 확인 */
 function bootMark(v){try{v?localStorage.setItem('gi_boot1223','1'):localStorage.removeItem('gi_boot1223')}catch(e){}}
 function bootBad(){try{return !!localStorage.getItem('gi_boot1223')}catch(e){return false}}
 /* 옛 판(h)으로 연 횟수: 잠깐씩만 여는 폰도 3번 뒤엔 새 판으로 */
 function staleN(h,add){try{const a=(localStorage.getItem('gi_stale1223')||'').split(':');let n=a[0]===h?+a[1]||0:0;if(add)localStorage.setItem('gi_stale1223',h+':'+(++n));return n}catch(e){return 0}}
-function appPrep(h,ask){if(!ask){NEWV.ask='a'+h;NEWV.on=true;giNewDot()}if(PREP.h===h)return;PREP.h=h;PREP.buf=null;setTimeout(async()=>{try{const r=await fetch('app.bin?h='+h);if(!r.ok)throw 0;const ab=await r.arrayBuffer();if(PREP.h!==h||LIVE.h===h)return;PREP.buf=new Uint8Array(ab)}catch(e){if(PREP.h===h)PREP.h=''}},5000)}
-async function appPrepRun(){if(!PREP.buf||PREP.busy||!LIVE.key||!LIVE.ok)return;PREP.busy=1;const h=PREP.h,b=PREP.buf;PREP.buf=null;try{if(LIVE.h!==h){const x=await appBuild({h},b,giHsig());if(x)await kvSet('app',{h,buf:b.buf})}}catch(e){PREP.h=''}finally{PREP.busy=0}}
+function appPrep(h,ask){if(!ask)PREP.auto=Date.now();/*NV1224 켤 때: 보던 화면 먼저 → 새 판이 다 만들어지면 저절로*/if(PREP.h===h)return;PREP.h=h;PREP.buf=null;setTimeout(async()=>{try{const r=await fetch('app.bin?h='+h);if(!r.ok)throw 0;const ab=await r.arrayBuffer();if(PREP.h!==h||LIVE.h===h)return;PREP.buf=new Uint8Array(ab)}catch(e){if(PREP.h===h)PREP.h=''}},ask?5000:800)}
+async function appPrepRun(){if(!PREP.buf||PREP.busy||!LIVE.key||!LIVE.ok)return;PREP.busy=1;const h=PREP.h,b=PREP.buf;PREP.buf=null;try{if(LIVE.h!==h){const x=await appBuild({h},b,giHsig());if(x){PREP.done=h;PREP.blob=PREP.auto?x:null;await kvSet('app',{h,buf:b.buf})}}}catch(e){PREP.h=''}finally{PREP.busy=0}}
 setInterval(()=>{if(PREP.buf&&!document.hidden&&Date.now()-LIVE.useAt>4000&&!frameTouch()&&!frameBusy())appPrepRun()},3000);
 const LERR={net:'서버가 바빠 다 못 받았습니다. 받은 만큼 남겨 두고 20초 뒤 저절로 이어서 엽니다',app:'관제판 화면 파일을 못 받았습니다. 잠시 뒤 다시 열어 주세요',key:'관제판 화면을 열 열쇠가 맞지 않습니다. 관리자에게 알려 주세요',nodata:'모니터링 자료가 아직 서버에 없습니다. 모니터링 PC가 켜져 있어야 보입니다'};
 async function liveOpen(){if(LIVE.ok||LIVE.busy)return;LIVE.busy=true;lvMsg('관제판을 여는 중입니다');
@@ -1653,30 +1659,34 @@ async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.vi
       /* 관제 화면이 다른 곳으로 넘어가 버렸으면(바깥 주소 열림 등) 다시 띄운다 */
       if(lost&&Date.now()-LIVE.hAt>20000){LIVE.h='';try{await liveApp();liveTab()}catch(e){}}
       /* 12-07 마스터: 보는 중엔 새 판으로 바꿔 끼우지 않음(2분마다 → 없앰). 앱을 30초 넘게 내려 뒀다 돌아올 때만 새 판 확인 */
-      else if(!lost&&(LIVE.resume||(document.visibilityState==='visible'&&Date.now()-(LIVE.useAt||Date.now())>3600000))&&!frameBusy()&&!frameTouch()){LIVE.resume=false;LIVE.useAt=Date.now();NEWV.on=false;NEWV.ask='';giNewDot();try{if(await liveApp())liveTab()}catch(e){}}}
+      else if(!lost&&(LIVE.resume||(document.visibilityState==='visible'&&Date.now()-(LIVE.useAt||Date.now())>3600000))&&!frameBusy()&&!frameTouch()){LIVE.resume=false;LIVE.useAt=Date.now();NEWV.on=false;giNewDot();try{if(await liveApp())liveTab()}catch(e){}}}
     else if(s.err==='login'){sessVerify(TOK)}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
 function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MIR.got={};MIR.x={};for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
 /* 12-07 마스터 「새판이 나오면 새로고침에 알림표시나 화면 중앙에 새판설치 알림창」: 새 화면이 나오면 바로 바꾸지 않고 ↻ 단추에 빨간 점 + 가운데 알림창(지금 적용 / 나중에). 확인은 작은 app.json·index 머리(ETag)만 — 앱으로 돌아올 때와 켜 둔 동안 10분마다. 화면은 안 건드림 */
-const NEWV={on:false,ask:'',et:''};
-async function giNewChk(){try{if(OFF.on||!navigator.onLine||!LIVE.ok||!LIVE.h)return;let nw=false,why='';
-  try{const j=await (await fetch('app.json?t='+Date.now(),{cache:'no-store'})).json();if(j&&j.h&&j.h!==LIVE.h){nw=true;why='a'+j.h;if(!engWant())appPrep(j.h,1)/*KV1223*/}}catch(e){}
-  try{const r=await fetch(location.pathname+'?_h='+Date.now(),{method:'HEAD',cache:'no-store'});const t=r.headers.get('etag')||r.headers.get('last-modified')||'';if(t){if(!NEWV.et)NEWV.et=t;else if(t!==NEWV.et){nw=true;NEWV.pg=1;why+='p'+t}}}catch(e){}
-  if(nw)giNewShow(why)}catch(e){}}
-function giNewApply(){NEWV.on=false;giNewDot();if(NEWV.pg){try{sessionStorage.removeItem('gi_pf')}catch(e){}location.replace(location.pathname+'?_='+Date.now());return}
+const NEWV={on:false,tx:-1,pv:'',n:0};
+/*NV1224 마스터 12-24 「업데이트한게없는데 왜케 지금적용 버튼이 많이 뜨는거야」「가운데 창 없이 ↻ 빨간 점만… 응 그렇게해주고 동료들 화면도 동일하게해줘 앱을 껐다 키면 자동적용되게」:
+  ① 가운데 창 없앰(다시 넣지 말 것) ② 바깥 화면은 ETag(내용이 그대로여도 어디든 올릴 때마다 바뀜) 대신 실제 글(스크립트·모양)을 지금 화면과 대조. no-cache = 안 바뀌었으면 서버가 「그대로」만 답함, 바뀌었으면 폰에 새 글이 남아 다음에 켤 때 바로 새 화면 */
+async function nvDiff(){const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return null;const h=await r.text();if(h.indexOf('id="liveF"')<0)return null;
+  let k=0;for(let i=0;i<h.length;i++)k=(k*31+h.charCodeAt(i))|0;if(k===NEWV.tx)return NEWV.pv;
+  const T=d=>[...d.querySelectorAll('script:not([src]),style')].map(e=>e.textContent),mine=new Set(T(document)),df=T(new DOMParser().parseFromString(h,'text/html')).some(t=>!mine.has(t));NEWV.tx=k;return df?'p'+k:''}
+const NV0=Date.now(),nvTouched=()=>LIVE.useAt>NV0+500;/*켠 뒤 손댄 적 있나*/
+async function giNewChk(){try{if(OFF.on||!navigator.onLine||!LIVE.ok||!LIVE.h)return;let nw=false,er=0;
+  try{const j=await (await fetch('app.json?t='+Date.now(),{cache:'no-store'})).json();if(j&&j.h&&j.h!==LIVE.h){if(!engWant())appPrep(j.h,NEWV.n||performance.now()>4e4?1:0)/*KV1223, 첫 확인이면 켤 때와 같게 저절로*/;if(!PREP.auto&&!(Array.isArray(j.qs)&&j.qs.includes(LIVE.h)))nw=true/*마스터 12-24 「숫자표기만 변경…새로고침이나 지금적용뜨게할필요가없잖아」: qs = 지금 판까지 계산만 바뀐 옛 판들 → 표시 없이 다음에 켤 때*/}}catch(e){er=1}
+  try{const d=await nvDiff();if(d!==null){NEWV.pv=d;NEWV.pg=d?1:0}else er=1}catch(e){er=1}
+  if(NEWV.pv){nw=true;/*방금 켰고 아직 손대지 않았으면 바로 새 바깥 화면으로(한 번만)*/if(!NEWV.n&&!engWant()&&!nvTouched()&&!frameTouch()&&!frameBusy()&&performance.now()<4e4){let k='';try{k=sessionStorage.getItem('gi_auto1224');sessionStorage.setItem('gi_auto1224',NEWV.pv)}catch(e){k=1}if(!k){giNewApply();return}}}
+  NEWV.n++;if(!nw&&!er&&NEWV.on){NEWV.on=false;giNewDot()}
+  if(nw){NEWV.on=true;giNewDot()}}catch(e){}}
+function giNewApply(){NEWV.on=false;giNewDot();if(NEWV.pg){try{sessionStorage.removeItem('gi_pf');sessionStorage.setItem('gi_apply1224','1')}catch(e){}location.replace(location.pathname+'?_='+Date.now());return}
   (async()=>{try{if(await liveApp())liveTab()}catch(e){}})()}
 function giNewDot(){const on=NEWV.on;try{const b=$('rfb');if(b){b.classList.toggle('giNew',on);if(on)b.textContent='🔴 새 화면 적용하기';else b.textContent='새로고침 (새 화면 받기)';b.onclick=on?giNewApply:()=>location.reload()}}catch(e){}
   try{const w=$('liveF').contentWindow,d=w.document,b=d.getElementById('rfb');if(!d.getElementById('giNewCss')){const st=d.createElement('style');st.id='giNewCss';st.textContent='#rfb{position:relative}#rfb .giNewDot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#F04452;border:2px solid #fff;box-shadow:0 0 0 1px rgba(240,68,82,.35)}';d.head.appendChild(st)}
     if(b){let dot=b.querySelector('.giNewDot');if(on&&!dot){dot=d.createElement('span');dot.className='giNewDot';dot.setAttribute('aria-label','새 화면 있음');b.appendChild(dot)}else if(!on&&dot)dot.remove();b.title=on?'새 화면이 나왔습니다 · 누르면 적용':''}
     w.__rf=on?function(){giNewApply()}:undefined}catch(e){}}
-function giNewShow(why){NEWV.on=true;giNewDot();if(NEWV.ask===why||(typeof engWant==='function'&&engWant()))return;
-  if(document.visibilityState!=='visible'||frameBusy()){setTimeout(()=>{if(NEWV.on)giNewShow(why)},20000);return}
-  NEWV.ask=why;giSheet('Gi 새 화면이 나왔습니다',['지금 적용하면 화면을 한 번 새로 그립니다.','「나중에」를 누르면 지금 화면 그대로 쓰고, ↻ 단추의 빨간 점을 누르면 그때 적용됩니다.'],[{t:'지금 적용',pri:1,f:giNewApply}]);
-  try{const bs=$('giInsS').querySelectorAll('.gis-r button');bs[bs.length-1].textContent='나중에'}catch(e){}}
 setInterval(()=>{if(document.visibilityState==='visible')giNewChk()},600000);setInterval(()=>{if(NEWV.on)giNewDot()},15000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(giNewChk,1500)});setTimeout(giNewChk,8000);
-LIVE.useAt=Date.now();function giUse(){LIVE.useAt=Date.now()}['pointerdown','keydown','wheel'].forEach(e=>document.addEventListener(e,giUse,{capture:true,passive:true}));setInterval(()=>{try{const w=$('liveF').contentWindow;if(w&&!w.__giUse){w.__giUse=1;['pointerdown','keydown','wheel','touchmove'].forEach(e=>w.document.addEventListener(e,giUse,{capture:true,passive:true}))}}catch(e){}},5000);setInterval(liveTick,3000);/*KV1223 「앱을 아예 껐다 켜는 게 아니면 보던 화면 그대로」: 돌아왔을 때 통째 새로고침·새 판 바꿔 끼우기 안 함(엔진 탭만 예전대로). 숫자는 바로 아래 liveTick 이 새로 받음. 멈춰 있던 「읽기」 통신은 끊고 다시 물음 */
-let HIDAT=0;document.addEventListener('visibilitychange',()=>{const n=Date.now();if(document.visibilityState!=='visible'){HIDAT=n;try{if(LIVE.ok&&n-OFF.saved>5000&&(OFFB.id||n-OFF.saved>6e4))offSave(true)}catch(e){}try{appPrepRun()}catch(e){}return}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(giNewChk,1500)});{let n=0;const iv=setInterval(()=>{if(++n>90)clearInterval(iv);else if(n>=5&&LIVE.ok){clearInterval(iv);if(!NEWV.n)giNewChk()}},1000)}
+LIVE.useAt=Date.now();function giUse(){LIVE.useAt=Date.now()}['pointerdown','keydown','wheel'].forEach(e=>document.addEventListener(e,giUse,{capture:true,passive:true}));setInterval(()=>{try{const w=$('liveF').contentWindow;if(w&&!w.__giUse){w.__giUse=1;['pointerdown','keydown','wheel','touchmove'].forEach(e=>w.document.addEventListener(e,giUse,{capture:true,passive:true}))}}catch(e){}},700);setInterval(liveTick,3000);/*KV1223 「앱을 아예 껐다 켜는 게 아니면 보던 화면 그대로」: 돌아왔을 때 통째 새로고침·새 판 바꿔 끼우기 안 함(엔진 탭만 예전대로). 숫자는 바로 아래 liveTick 이 새로 받음. 멈춰 있던 「읽기」 통신은 끊고 다시 물음 */
+let HIDAT=0;document.addEventListener('visibilitychange',()=>{const n=Date.now();if(document.visibilityState!=='visible'){HIDAT=n;try{if(LIVE.ok&&n-OFF.saved>5000&&(OFFB.id||n-OFF.saved>6e4))offSave(true)}catch(e){}/*NV1224 내렸다 돌아오면 보던 화면 그대로*/PREP.auto=0;PREP.blob=null;NEWV.n=NEWV.n||1;try{appPrepRun()}catch(e){}return}
   if(engWant()){if(n-LIVE.useAt>3600000)LIVE.resume=true;return}LIVE.useAt=Math.max(LIVE.useAt,n-13e4);/*손대기 전엔 10초 간격 그대로*/if(LIVE.ok&&HIDAT&&n-HIDAT>5000){let k=0;RDR.forEach(x=>{if(x.t<HIDAT+1000){k++;try{x.c.abort()}catch(e){}}});if(k){VER.v='';setTimeout(()=>{VER.v='';liveTick()},150)}}HIDAT=0});document.addEventListener('visibilitychange',liveTick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('vMe').hidden)setUI()});
 $('lvRe').onclick=()=>liveOpen();
 
