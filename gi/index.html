@@ -1485,7 +1485,14 @@ window.__giMir=function(p,isColl){if(!LIVE.key)return null;return mirIdx().then(
   if(ch.length){try{const w=$('liveF').contentWindow;w&&w.__giPush&&w.__giPush(ch)}catch(e){}}return ch}).catch(()=>[])};
 /* 창고 원문(archive/vault/<id>.json): 관제앱 보관함이 원문을 창고에서 읽을 때 → gi/m/v (마스터 열쇠) */
 window.__giVault=async function(id){if(!LIVE.akey)throw new Error('files');const I=await mirIdx();const h=I.v&&I.v[id];if(!h)throw new Error('files');return mirBin('m/v/'+h+'.bin',LIVE.akey)};
-window.__giRe=function(){LIVE.h='';liveApp().then(()=>liveTab()).catch(()=>{})};
+/* __giRe = 안쪽이 스스로 다시 그릴 때(새 반영 자료 등)도 부름 → 안쪽만 다시 엶. 바깥에서 쓰던 글이 지워지지 않게 바깥은 건드리지 않음 */
+function giRfEnd(){try{const b=$('liveF').contentDocument.getElementById('rfb');b.classList.remove('ing');b.setAttribute('aria-busy','false')}catch(e){}}
+window.__giRe=function(){const h=LIVE.h;LIVE.h='';liveApp().then(()=>liveTab()).catch(()=>{if(!LIVE.h)LIVE.h=h;giRfEnd()})};
+/*RF1225 사람이 관제판 ↻ 를 빨간 점이 켜진 때 눌렀을 때만: 바깥이 바뀌었으면 바깥까지(엔진 탭 빼고), 아니면 안쪽 새 판. 먼저 받아 보고 안 되면 화면은 그대로 두고 점만 남김 */
+window.__giNewOn=()=>NEWV.on;window.__giRfb=async function(){const h=LIVE.h;try{
+  if(NEWV.pg&&!engWant()){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);let ok=false;try{const r=await fetch(location.origin+location.pathname,{cache:'no-cache',signal:c.signal});ok=r.ok&&(await r.text()).includes('id="liveF"')}finally{clearTimeout(t)}if(!ok)throw 0;giNewApply();return}
+  if(!(await ajGet(6000)))throw 0;LIVE.h='';await liveApp();liveTab();if(!NEWV.pg)NEWV.on=false;giNewDot()}
+  catch(e){if(!LIVE.h)LIVE.h=h;giRfEnd();giNewDot();toast('통신이 안 돼 새 화면을 못 받았습니다. 잠시 뒤 다시 눌러 주세요')}};
 /*LD1212b 마스터 12-12 「관제판도 로딩 줄여」: ① app.json 확인·지난 화면 읽기를 폰 자료 읽기와 동시에(liveOpen 맨 앞에서 시작) ② 복호·고리 끼우기까지 끝난 화면을 폰(kv apph)에 Blob 으로 두고, 같은 판·같은 바깥 코드(giHsig)면 다시 만들지 않고 바로 띄움 */
 function ajGet(ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);return fetch('app.json?t='+Date.now(),{cache:'no-store',signal:ac.signal}).then(r=>r.json()).catch(()=>null).finally(()=>clearTimeout(tm))}
 let GI_HS='';function giHsig(){if(GI_HS)return GI_HS;let s=liveApp.toString()+appBuild.toString()+SHIM+LIVE_CSS;document.querySelectorAll('script[id][type="text/plain"]').forEach(t=>{s+=t.id+t.textContent});let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return GI_HS=(h>>>0).toString(36)+'.'+s.length}
@@ -1518,15 +1525,15 @@ function frNav(u){let f=$('liveF');if(f.__on){const n=f.cloneNode(false);n.remov
 const FRW={bad:0,t:[],go:0,wr:0,ask:0,at:Date.now()};function frOk(){try{const d=$('liveF').contentDocument;return !!d&&(d.__gi1225===LIVE.url||d.URL.split('#')[0]===LIVE.url)}catch(e){return false}}
 /*KF1225 12-25 01:36 아이폰 카톡 안에서 연 Gi: 카톡이 폰 안에서 만든 화면 주소(blob)를 막아 관제판이 처음부터 안 열리고, 되돌리기도 같은 주소라 계속 실패 → 주소로 부르지 않고 화면 글을 틀에 바로 써 넣음(frWrite). 써 넣은 화면에서 location.reload 는 Gi 안에 Gi 를 또 띄우므로 바깥 것을 부르게 바꿈 */
 function frKko(){const u=navigator.userAgent;return /iPhone|iPad/.test(u)&&/KAKAOTALK/i.test(u)}
-async function frWrite(u){try{const b=LIVE.blob;if(!b)return false;const h=(await b.text()).split('location.reload()').join('parent.__giRe()');if(LIVE.url!==u)return false;
+async function frWrite(u){try{const b=LIVE.blob;if(!b)return false;const h=(await b.text()).split('location.reload()').join('parent.__giRe()');if(LIVE.url!==u)return false;if(frOk())return true;
   let f=$('liveF');const n=f.cloneNode(false);n.removeAttribute('src');f.onload=null;f.replaceWith(n);n.__on=1;const d=n.contentDocument;d.open();d.write(h);d.close();d.__gi1225=u;FRW.wr=1;return frOk()}catch(e){return false}}
 /* 오류 기록에 그때 틀의 상태를 같이(주소 원문·이름은 안 남김) */
 function frSt(){let s;try{const d=$('liveF').contentDocument;s=!d?'다른 주소':/^about:/.test(d.URL)?'빈 화면':/^blob:/.test(d.URL)?'옛 화면 주소':'Gi 주소'}catch(e){s='다른 주소'}const u=navigator.userAgent;return s+' · '+(/KAKAOTALK/i.test(u)?'카톡 안':/NAVER|Instagram|; wv\)/.test(u)?'앱 안':'브라우저')+' · 켠 지 '+Math.round((Date.now()-FRW.at)/1000)+'초'+(FRW.wr?' · 써 넣기':'')}
 async function frWatch(){try{if(!LIVE.ok||!LIVE.url||LIVE.busy||FRW.go||document.hidden||$('vLive').hidden||frOk()){FRW.bad=0;return}
-  if(++FRW.bad<2)return;const n=Date.now();FRW.t=FRW.t.filter(t=>n-t<6e5);if(FRW.t.length>=5)return;FRW.t.push(n);FRW.go=1;FRW.bad=0;const u=LIVE.url;errSend('틀','화면이 오류 페이지로 바뀌어 되돌림 ('+frSt()+')');
+  if(++FRW.bad<2)return;const n=Date.now();FRW.t=FRW.t.filter(t=>n-t<6e5);if(FRW.t.length>=5)return;FRW.t.push(n);FRW.go=1;FRW.bad=0;const u=LIVE.url;if(FRW.t.length<3)errSend('틀','화면이 오류 페이지로 바뀌어 되돌림 ('+frSt()+')');
   if(!FRW.wr){frNav(u);await new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{if(LIVE.url!==u||frOk()||Date.now()-t0>4000){clearInterval(iv);res()}},100)})}
   if(LIVE.url===u&&!frOk())await frWrite(u);if(LIVE.url===u&&frOk()){themeApply();liveTab()}
-  else if(LIVE.url===u&&!FRW.ask&&/iPhone|iPad/.test(navigator.userAgent)){FRW.ask=1;const k=frKko();giSheet('사파리로 열어 주세요',['지금 연 화면에서는 관제판이 열리지 않습니다.',k?'아래 단추를 누르면 사파리로 열립니다.':'사파리에서 Gi 주소를 열어 주세요.'],k?[{t:'사파리로 열기',pri:1,f:()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(GI_URL)}}]:[])}}catch(e){}finally{FRW.go=0}}
+  else if(LIVE.url===u&&!FRW.ask&&/iPhone|iPad/.test(navigator.userAgent)){FRW.ask=1;const k=frKko();giSheet('사파리로 열어 주세요',['지금 연 화면에서는 관제판이 열리지 않습니다.',k?'아래 단추를 누르면 사파리로 열립니다. 처음 한 번은 다시 로그인해 주세요.':'사파리에서 Gi 주소를 열어 주세요.'],k?[{t:'사파리로 열기',pri:1,f:()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(GI_URL)}}]:[])}}catch(e){}finally{FRW.go=0}}
 setInterval(frWatch,2000);
 async function appBuild(info,buf,hsig){let blob=null;{
   let gz;try{const key=await crypto.subtle.importKey('raw',hex2buf(LIVE.key),'AES-GCM',false,['decrypt']);gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))}catch(e){throw new Error('key')}
@@ -1609,6 +1616,8 @@ async function appBuild(info,buf,hsig){let blob=null;{
   html=html.split('const kd=IS_K[k],d=IN.d,sg=ivHash(t.trim());b&&(b.disabled=!0,b.textContent="저장 중…");').join('if(parent.__giRC&&await parent.__giRC("insave",{k:k,d:IN.d,t:String(IN[k]||"")}))return;const kd=IS_K[k],d=IN.d,sg=ivHash(t.trim());b&&(b.disabled=!0,b.textContent="저장 중…");');
   html=html.split('async function isGeni(k){IN.sugi=sgJoin();const kd=IS_K[k];').join('async function isGeni(k){IN.sugi=sgJoin();const kd=IS_K[k];if(parent.__giRC&&await parent.__giRC("ingeni",{k:k,d:IN.d,t:String(IN[k]||"")}))return;');
   html=html.split('unlKeep=()=>{try{localStorage.setItem(UNK,JSON.stringify(S.unl))}catch(s){}').join('unlKeep=()=>{try{localStorage.setItem(UNK,JSON.stringify(S.unl))}catch(s){}try{parent.__giRC&&S.unl&&parent.__giRC("unl",{u:JSON.parse(JSON.stringify(S.unl))})}catch(s){}');
+  /*RF1225 관제판 맨 위 ↻ 는 uiReload 를 못 찾아(다른 묶음 안) 안쪽 화면만 그 자리에서 다시 열었음 → 빨간 점을 눌러도 새 화면이 안 들어감. 새 화면이 있을 때만 바깥에 맡김 */
+  html=html.split('setTimeout(()=>{try{typeof uiReload==="function"?uiReload():location.reload()}catch(e){location.reload()}},400)}').join('setTimeout(()=>{try{if(parent.__giNewOn&&parent.__giNewOn()){parent.__giRfb();return}}catch(e){}try{typeof uiReload==="function"?uiReload():location.reload()}catch(e){location.reload()}},400)}');
   html=html.split('function uiReload(){try{sessionStorage.setItem("gj_ui",JSON.stringify(uiSnap()))}catch(e){}location.reload()}').join('function uiReload(){try{sessionStorage.setItem("gj_ui",JSON.stringify(uiSnap()))}catch(e){}if(parent.__giRe)parent.__giRe();else location.reload()}');
   // 📞 전화: 관제앱은 claude 화면 안이라 번호 복사만 한다 → Gi 는 바로 전화 앱을 연다(마스터 12-04 「전화가 안 걸리고 복사만 된다」). 번호 글자는 화면에 안 보임.
   html=html.split('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;').join('telGo=function(num,el){const n=String(num||"").replace(/[^\\d+]/g,"");if(!n)return;if(parent.__giTel){parent.__giTel(n);return}');
@@ -1685,7 +1694,7 @@ async function giNewChk(){try{if(OFF.on||!navigator.onLine||!LIVE.ok||!LIVE.h)re
   if(NEWV.pv){nw=true;/*방금 켰고 아직 손대지 않았으면 바로 새 바깥 화면으로(한 번만)*/if(!NEWV.n&&!engWant()&&!nvTouched()&&!frameTouch()&&!frameBusy()&&performance.now()<4e4){let k='';try{k=sessionStorage.getItem('gi_auto1224');sessionStorage.setItem('gi_auto1224',NEWV.pv)}catch(e){k=1}if(!k){giNewApply();return}}}
   NEWV.n++;if(!nw&&!er&&NEWV.on){NEWV.on=false;giNewDot()}
   if(nw){NEWV.on=true;giNewDot()}}catch(e){}}
-function giNewApply(){NEWV.on=false;giNewDot();if(NEWV.pg){try{sessionStorage.removeItem('gi_pf');sessionStorage.setItem('gi_apply1224','1')}catch(e){}location.replace(location.pathname+'?_='+Date.now());return}
+function giNewApply(){NEWV.on=false;giNewDot();if(NEWV.pg){try{sessionStorage.removeItem('gi_pf');sessionStorage.setItem('gi_apply1224','1')}catch(e){}/*RF1225 관제판 안에서 눌리면 짧은 주소가 안쪽 화면 기준으로 풀려 실패하므로 온전한 주소로*/location.replace(location.origin+location.pathname+'?_='+Date.now());return}
   (async()=>{try{if(await liveApp())liveTab()}catch(e){}})()}
 function giNewDot(){const on=NEWV.on;try{const b=$('rfb');if(b){b.classList.toggle('giNew',on);if(on)b.textContent='🔴 새 화면 적용하기';else b.textContent='새로고침 (새 화면 받기)';b.onclick=on?giNewApply:()=>location.reload()}}catch(e){}
   try{const w=$('liveF').contentWindow,d=w.document,b=d.getElementById('rfb');if(!d.getElementById('giNewCss')){const st=d.createElement('style');st.id='giNewCss';st.textContent='#rfb{position:relative}#rfb .giNewDot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#F04452;border:2px solid #fff;box-shadow:0 0 0 1px rgba(240,68,82,.35)}';d.head.appendChild(st)}
