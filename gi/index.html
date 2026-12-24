@@ -1505,9 +1505,9 @@ async function liveApp(fast){let info=null,buf=null,hc=null;const hcP=LIVE.hcP||
   blob=await appBuild(info,buf,hsig)}
   liveSeed();
   try{const o=JSON.parse(localStorage.getItem('gj_scr1211')||'null'),n=Date.now();if(o&&!LIVE.h){let c=0;for(const k in o){const x=o[k];if(!x||!x.at)continue;const t=x.a0&&x.ab===x.at?x.a0:x.at;if(n-t>6e6){x.a0=t;x.at=x.ab=n-t<432e5?n-6e6:t;c=1}}if(c)localStorage.setItem('gj_scr1211',JSON.stringify(o))}}catch(e){}/*KV1223 안쪽 되살리기 한도 2시간 → 12시간(진짜 본 시각은 a0 에)*/bootMark(1);setTimeout(()=>bootMark(0),4000);
-  if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(blob);LIVE.h=info.h;
+  if(LIVE.url)URL.revokeObjectURL(LIVE.url);LIVE.url=URL.createObjectURL(blob);LIVE.blob=blob;LIVE.h=info.h;
   let y0=0,v0='';try{const w=$('liveF').contentWindow;y0=w.scrollY|0;v0=w.document.querySelector('.nav button[aria-current=page]')?.dataset.v||''}catch(e){}
-  await new Promise(res=>{let iv=0;const ok=()=>{clearInterval(iv);res()},f=frNav(LIVE.url);f.onload=ok;/*LD1212b*/const u=LIVE.url;iv=setInterval(()=>{try{const d=f.contentDocument;if(d&&d.URL===u&&d.readyState!=='loading')ok()}catch(e){}},30);setTimeout(ok,15000)});
+  await new Promise(res=>{let iv=0;const ok=()=>{clearInterval(iv);iv=0;res()},u=LIVE.url;const put=async()=>{if(await frWrite(u))ok()};if(frKko()||FRW.wr){put()}else{const f=frNav(u);f.onload=()=>{if(frOk())ok()};/*KF1225 4초가 지나도 우리 화면이 안 들어왔으면 막힌 브라우저*/setTimeout(()=>{if(iv&&LIVE.url===u&&!frOk())put()},4000)}/*LD1212b*/iv=setInterval(()=>{try{if(frOk()&&$('liveF').contentDocument.readyState!=='loading')ok()}catch(e){}},30);setTimeout(ok,15000)});
   /* 12-05: 새 판으로 바꿔 끼워도 보던 자리 그대로(같은 화면일 때만, 손대면 멈춤) */
   if(y0>40){let stop=false;try{const w=$('liveF').contentWindow;['touchstart','wheel','keydown','mousedown'].forEach(k=>w.addEventListener(k,()=>{stop=true},{passive:true,capture:true,once:true}))}catch(e){}
     [400,1200,2500,4000].forEach(t=>setTimeout(()=>{if(stop)return;try{const w=$('liveF').contentWindow,v=w.document.querySelector('.nav button[aria-current=page]')?.dataset.v||'';if(v===v0&&w.scrollY<10&&w.document.documentElement.scrollHeight>y0+100)w.scrollTo(0,y0)}catch(e){}},t))}
@@ -1515,10 +1515,18 @@ async function liveApp(fast){let info=null,buf=null,hc=null;const hcP=LIVE.hcP||
 /*FR1223 마스터 12-23 「갑자기 페이지 정보없음이 좀 뜨는데」: 화면을 바꿔 끼운 뒤(새 화면 적용 등) 뒤로가기 지킴 칸(BK1222)의 history.back() 이 웹 기록에 남은, 이미 버린 옛 화면 주소로 돌아가 오류 페이지가 떴음 → 바꿔 끼울 땐 화면 틀(iframe)을 새것으로 갈아 옛 기록과 끊음 */
 function frNav(u){let f=$('liveF');if(f.__on){const n=f.cloneNode(false);n.removeAttribute('src');f.onload=null;f.replaceWith(n);f=n}f.__on=1;f.src=u;return f}
 /* 화면이 우리 것이 아니게 됐으면(어떤 까닭이든) 2~4초 안에 가지고 있는 화면으로 되돌림. 10분에 5번까지 */
-const FRW={bad:0,t:[],go:0};function frOk(){try{const d=$('liveF').contentDocument;return !!d&&d.URL.split('#')[0]===LIVE.url}catch(e){return false}}
+const FRW={bad:0,t:[],go:0,wr:0,ask:0,at:Date.now()};function frOk(){try{const d=$('liveF').contentDocument;return !!d&&(d.__gi1225===LIVE.url||d.URL.split('#')[0]===LIVE.url)}catch(e){return false}}
+/*KF1225 12-25 01:36 아이폰 카톡 안에서 연 Gi: 카톡이 폰 안에서 만든 화면 주소(blob)를 막아 관제판이 처음부터 안 열리고, 되돌리기도 같은 주소라 계속 실패 → 주소로 부르지 않고 화면 글을 틀에 바로 써 넣음(frWrite). 써 넣은 화면에서 location.reload 는 Gi 안에 Gi 를 또 띄우므로 바깥 것을 부르게 바꿈 */
+function frKko(){const u=navigator.userAgent;return /iPhone|iPad/.test(u)&&/KAKAOTALK/i.test(u)}
+async function frWrite(u){try{const b=LIVE.blob;if(!b)return false;const h=(await b.text()).split('location.reload()').join('parent.__giRe()');if(LIVE.url!==u)return false;
+  let f=$('liveF');const n=f.cloneNode(false);n.removeAttribute('src');f.onload=null;f.replaceWith(n);n.__on=1;const d=n.contentDocument;d.open();d.write(h);d.close();d.__gi1225=u;FRW.wr=1;return frOk()}catch(e){return false}}
+/* 오류 기록에 그때 틀의 상태를 같이(주소 원문·이름은 안 남김) */
+function frSt(){let s;try{const d=$('liveF').contentDocument;s=!d?'다른 주소':/^about:/.test(d.URL)?'빈 화면':/^blob:/.test(d.URL)?'옛 화면 주소':'Gi 주소'}catch(e){s='다른 주소'}const u=navigator.userAgent;return s+' · '+(/KAKAOTALK/i.test(u)?'카톡 안':/NAVER|Instagram|; wv\)/.test(u)?'앱 안':'브라우저')+' · 켠 지 '+Math.round((Date.now()-FRW.at)/1000)+'초'+(FRW.wr?' · 써 넣기':'')}
 async function frWatch(){try{if(!LIVE.ok||!LIVE.url||LIVE.busy||FRW.go||document.hidden||$('vLive').hidden||frOk()){FRW.bad=0;return}
-  if(++FRW.bad<2)return;const n=Date.now();FRW.t=FRW.t.filter(t=>n-t<6e5);if(FRW.t.length>=5)return;FRW.t.push(n);FRW.go=1;FRW.bad=0;const u=LIVE.url;errSend('틀','화면이 오류 페이지로 바뀌어 되돌림');
-  frNav(u);await new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{if(LIVE.url!==u||frOk()||Date.now()-t0>8000){clearInterval(iv);res()}},100)});if(LIVE.url===u&&frOk()){themeApply();liveTab()}}catch(e){}finally{FRW.go=0}}
+  if(++FRW.bad<2)return;const n=Date.now();FRW.t=FRW.t.filter(t=>n-t<6e5);if(FRW.t.length>=5)return;FRW.t.push(n);FRW.go=1;FRW.bad=0;const u=LIVE.url;errSend('틀','화면이 오류 페이지로 바뀌어 되돌림 ('+frSt()+')');
+  if(!FRW.wr){frNav(u);await new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{if(LIVE.url!==u||frOk()||Date.now()-t0>4000){clearInterval(iv);res()}},100)})}
+  if(LIVE.url===u&&!frOk())await frWrite(u);if(LIVE.url===u&&frOk()){themeApply();liveTab()}
+  else if(LIVE.url===u&&!FRW.ask&&/iPhone|iPad/.test(navigator.userAgent)){FRW.ask=1;const k=frKko();giSheet('사파리로 열어 주세요',['지금 연 화면에서는 관제판이 열리지 않습니다.',k?'아래 단추를 누르면 사파리로 열립니다.':'사파리에서 Gi 주소를 열어 주세요.'],k?[{t:'사파리로 열기',pri:1,f:()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(GI_URL)}}]:[])}}catch(e){}finally{FRW.go=0}}
 setInterval(frWatch,2000);
 async function appBuild(info,buf,hsig){let blob=null;{
   let gz;try{const key=await crypto.subtle.importKey('raw',hex2buf(LIVE.key),'AES-GCM',false,['decrypt']);gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))}catch(e){throw new Error('key')}
@@ -1662,7 +1670,7 @@ async function liveTick(){if(!LIVE.ok||LIVE.busy||$('vLive').hidden||document.vi
       else if(!lost&&(LIVE.resume||(document.visibilityState==='visible'&&Date.now()-(LIVE.useAt||Date.now())>3600000))&&!frameBusy()&&!frameTouch()){LIVE.resume=false;LIVE.useAt=Date.now();NEWV.on=false;giNewDot();try{if(await liveApp())liveTab()}catch(e){}}}
     else if(s.err==='login'){sessVerify(TOK)}
     else if(s.err==='net'){OFF.on=true;OFF.at=OFF.at||LIVE.last;offBar()}}finally{LIVE.busy=false}}
-function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MIR.got={};MIR.x={};for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};$('liveF').removeAttribute('src');if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
+function liveClose(){LIVE.ok=false;LIVE.h='';MIR.i=null;MIR.ip=null;MIR.ld={};MIR.got={};MIR.x={};for(const k of Object.keys(LIVE.db))delete LIVE.db[k];LIVE.have={};{const f=$('liveF');if(FRW.wr){const n=f.cloneNode(false);n.removeAttribute('src');f.onload=null;f.replaceWith(n)}else f.removeAttribute('src')}/*KF1225 써 넣은 화면은 틀을 갈아야 지워짐*/LIVE.blob=null;if(LIVE.url){URL.revokeObjectURL(LIVE.url);LIVE.url=''}$('lvBar').hidden=true}
 /* 12-07 마스터 「새판이 나오면 새로고침에 알림표시나 화면 중앙에 새판설치 알림창」: 새 화면이 나오면 바로 바꾸지 않고 ↻ 단추에 빨간 점 + 가운데 알림창(지금 적용 / 나중에). 확인은 작은 app.json·index 머리(ETag)만 — 앱으로 돌아올 때와 켜 둔 동안 10분마다. 화면은 안 건드림 */
 const NEWV={on:false,tx:-1,pv:'',n:0};
 /*NV1224 마스터 12-24 「업데이트한게없는데 왜케 지금적용 버튼이 많이 뜨는거야」「가운데 창 없이 ↻ 빨간 점만… 응 그렇게해주고 동료들 화면도 동일하게해줘 앱을 껐다 키면 자동적용되게」:
