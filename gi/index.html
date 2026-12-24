@@ -3267,7 +3267,13 @@ hook(document);setInterval(()=>{hook(fr('liveF'));hook(fr('mapF'));sync()},1500)
 .ugw .btn{width:100%}.ugw .r{background:#D5121E!important;color:#fff!important}
 .ugw .now{border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px}.ugw .now h3{margin:0 0 4px;font-size:18px;font-weight:800}.ugw .now small{font-size:14px;font-weight:700}
 .ugw .cnt{font-size:30px;font-weight:900;margin:8px 0;color:var(--navy);font-variant-numeric:tabular-nums}.ugw .cnt i{font-style:normal;font-size:16px;font-weight:700;margin-left:4px}
-.ugw details{margin-bottom:12px;font-size:15px;font-weight:700;line-height:1.6}.ugw summary{min-height:44px;display:flex;align-items:center;color:var(--blue);cursor:pointer;font-weight:800}
+/*본 사람 | 안 본 사람 나란히(12-25 05:20 「본사람들/안본사람들 둘다 표시해줘」)*/
+.ugw .ugv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px}.ugw .ugv section{border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.ugw .ugv h4{margin:0;padding:9px 12px;font-size:15px;font-weight:800;color:#fff;background:#0B7A3B}.ugw .ugv section+section h4{background:#C4101B}
+.ugw .ugv ul{list-style:none;margin:0;padding:6px 12px;height:190px;overflow-y:auto;font-size:15px;font-weight:700;line-height:1.35}
+.ugw .ugv ul:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.ugw .ugv li{display:flex;justify-content:space-between;gap:8px;padding:5px 0}.ugw .ugv li b{font-weight:700;min-width:0}.ugw .ugv li i{font-style:normal;flex:none;font-variant-numeric:tabular-nums}
+@media(max-width:359px){.ugw .ugv h4{padding:9px 8px;font-size:14px}.ugw .ugv ul{padding:6px 8px}.ugw .ugv li{gap:4px}}
 body:has(.ug,.ugw) #toast{z-index:2147483645;bottom:auto;top:calc(20px + env(safe-area-inset-top,0px));background:#0B1B3A;color:#fff;font-size:15px;width:max-content;max-width:calc(100vw - 32px);word-break:keep-all}
 .ugw ::placeholder{color:var(--sub);opacity:1}.ug:focus{outline:none}
 #ug24t{position:relative;padding:0 9px}#ug24t[hidden]{display:none}#ug24t svg path:first-child{fill:currentColor}#ug24t::after{content:'';position:absolute;inset:-7px -4px}
@@ -3336,8 +3342,10 @@ function write(){if(!ME||!ME.admin)return;wClose();const w=UG.w=document.createE
     const pv=big({t,b,at:Date.now()},[['고치기',()=>pv.remove(),'g'],['모두에게 올리기',async bt=>{if(bt.disabled)return;bt.disabled=true;bt.textContent='올리는 중…';const j=await call('put',{p_t:t,p_b:b});if(j&&j.ok){try{localStorage.removeItem(DR)}catch(e){}pv.remove();T.value=B.value='';n();toast('모든 동료에게 올렸습니다');stat()}else{bt.disabled=false;bt.textContent='모두에게 올리기';toast(j&&j.err==='nofn'?'서버 준비가 아직 안 됐습니다':j&&j.err==='login'?ERR.login:'못 올렸습니다. 다시 눌러 주세요')}}]])};
   stat();UG.wt=setInterval(()=>{if(document.visibilityState==='visible')stat()},10000)}
 async function stat(){const w=UG.w;if(!w)return;const j=await call('st');const box=w.querySelector('#ugNow');if(UG.w!==w||!box||!j||!j.ok)return;const u=j.u,s=j.st;if(!u){box.innerHTML='';box.__k='';return}
-  const k=JSON.stringify([u.id,s]);if(box.__k===k)return;box.__k=k;const op=!!box.querySelector('details[open]');
-  box.innerHTML='<div class="now"><small>지금 떠 있는 공지 · '+when(u.at)+'</small><h3>'+esc(u.t)+'</h3><div class="cnt">'+(+s.n)+'<i>/ '+(+s.all)+'명 확인</i></div>'+(s.no.length?'<details'+(op?' open':'')+'><summary>아직 확인 안 한 동료 '+s.no.length+'명 보기</summary>'+s.no.map(esc).join(', ')+'</details>':'')+'<button type="button" class="btn ghost">이 공지 내리기</button></div>';
+  const k=JSON.stringify([u.id,s]);if(box.__k===k)return;box.__k=k;const sc=[...box.querySelectorAll('.ugv ul')].map(e=>box.__u===u.id?e.scrollTop:0);box.__u=u.id;
+  /*본 사람 = 확인을 누른 동료(누른 차례·시각). 서버가 아직 명단을 안 보내면(yes 없음) 그렇다고 적음*/const li=(a,z)=>a.length?a.map(x=>'<li><b>'+esc(x.n)+'</b>'+(x.at?'<i>'+when(x.at)+'</i>':'')+'</li>').join(''):'<li>'+z+'</li>',col=(t,n,h)=>'<section><h4>'+t+' '+n+'명</h4><ul tabindex="0" aria-label="'+t+'">'+h+'</ul></section>';
+  box.innerHTML='<div class="now"><small>지금 떠 있는 공지 · '+when(u.at)+'</small><h3>'+esc(u.t)+'</h3><div class="cnt">'+(+s.n)+'<i>/ '+(+s.all)+'명 확인</i></div>'+'<div class="ugv">'+col('본 사람',+s.n,li(s.yes||[],s.yes||!+s.n?'아직 없습니다':'서버 준비가 끝나면 이름이 나옵니다'))+col('안 본 사람',s.no.length,li(s.no.map(n=>({n})),'모두 확인했습니다'))+'</div>'+'<button type="button" class="btn ghost">이 공지 내리기</button></div>';
+  box.querySelectorAll('.ugv ul').forEach((e,i)=>{e.scrollTop=sc[i]||0});
   box.querySelector('.btn').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const r=await call('off',{p_id:u.id});b.disabled=false;if(r&&(r.ok||r.err==='gone')){toast('공지를 내렸습니다');box.innerHTML='';box.__k='';stat()}else toast('못 내렸습니다. 다시 눌러 주세요')}}
 })();
 </script>
