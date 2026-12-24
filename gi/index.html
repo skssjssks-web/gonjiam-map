@@ -3214,14 +3214,20 @@ hook(document);setInterval(()=>{hook(fr('liveF'));hook(fr('mapF'));sync()},1500)
 })();
 </script>
 <style id="ug1224css">
-.ug{position:fixed;inset:0;z-index:2147483640;background:#D5121E;color:#fff;display:flex;flex-direction:column;padding:calc(32px + env(safe-area-inset-top,0px)) 26px calc(24px + env(safe-area-inset-bottom,0px));word-break:keep-all;overflow-wrap:anywhere;overscroll-behavior:contain;touch-action:pan-y}
+.ug{--px:26px;position:fixed;inset:0;z-index:2147483640;background:#D5121E;color:#fff;display:flex;flex-direction:column;padding:calc(32px + env(safe-area-inset-top,0px)) var(--px) calc(24px + env(safe-area-inset-bottom,0px));word-break:keep-all;overflow-wrap:anywhere;overscroll-behavior:contain;touch-action:pan-y}
 .ug>*{width:100%;max-width:1080px;margin-inline:auto}
-.ug .k{font-size:21px;font-weight:800;display:flex;gap:10px;align-items:center;flex:none}
-.ug .mid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:18px 0}
+.ug .k{font-size:30px;font-weight:900;line-height:1.3;text-align:center;flex:none;margin-top:15vh}.ug .mid::after{content:'';flex:0 1 15vh}/*08:56 「긴급공지 멘트 좀더 아래로」: 제목은 가운데 그대로, 글이 길면 저절로 줄어듦*/.ug.lg .k{margin-top:3vh}.ug.lg .mid::after{content:none}/*12-24 08:53 「긴급공지 멘트를 중앙 상단에 띄워줘 ※긴급공지※ 이걸로」*/
+.ug .mid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:18px 0;overflow-x:hidden}
+.ug>.mid{width:calc(100% + var(--px)*2);max-width:none;margin-inline:calc(var(--px)*-1)}
 .ug .mid>div{margin-block:auto}
-.ug h2{font-size:clamp(36px,11.5vw,46px);font-weight:900;line-height:1.18;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance;color:#fff}
-.ug p{font-size:21px;font-weight:700;line-height:1.55;margin:0;white-space:pre-line;text-wrap:pretty}
-.ug.lg h2{font-size:clamp(29px,8.8vw,36px)}.ug.lg p{font-size:19px}
+.ug h2{font-size:clamp(52px,17vw,72px);font-weight:900;line-height:1.25;letter-spacing:-.02em;margin:0 0 22px;color:#fff;overflow:hidden;white-space:nowrap}
+/*제목 = 옆으로 끊기지 않고 흐르는 글(텍스트 마키, 12-24 08:38 「중앙에 텍스트마키식으로 메시지 메인 제목글은 움직이게 해줘」). 내용 글은 멈춰 둠*/
+.ug .mq{font-size:1.06em;position:relative;display:inline-flex;padding-left:var(--px);will-change:transform;animation:ugmq var(--t,12s) linear .8s infinite!important}
+.ug .mq span{flex:none;white-space:pre}.ug .mq span::after{content:'·';margin:0 .38em}.ug .mq::before{content:'·';position:absolute;right:calc(100% - var(--px));margin:0 .38em}/*되돌아가는 순간 왼쪽 점이 사라져 보이지 않게*/
+@keyframes ugmq{to{transform:translate3d(calc(var(--w,0px)*-1),0,0)}}
+.ug p{font-size:21px;font-weight:700;line-height:1.55;margin:0;padding-inline:max(var(--px),calc((100% - 1080px)/2));white-space:pre-line;text-wrap:pretty}
+.ug .k,.ug h2{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400}/*글씨체 시안 10개 중 12-24 09:04 「1번으로해」*/
+.ug.lg p{font-size:19px}
 .ug .more{flex:none;text-align:center;font-size:15px;font-weight:800;padding:6px 0}
 .ug .m{font-size:15px;font-weight:700;margin-bottom:14px;flex:none}
 .ug .bt{display:flex;gap:10px;flex:none}
@@ -3229,8 +3235,9 @@ hook(document);setInterval(()=>{hook(fr('liveF'));hook(fr('mapF'));sync()},1500)
 .ug .bt button.g{flex:.6;background:#8F0A14;color:#fff}
 .ug .bt button:disabled{opacity:.7}
 .ug button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media(min-width:900px) and (min-height:620px){.ug{padding:56px 90px 48px}.ug h2{font-size:80px}.ug p{font-size:30px}.ug.lg h2{font-size:58px}.ug.lg p{font-size:24px}.ug .bt{justify-content:flex-start}.ug .bt button{flex:none;width:400px}.ug .bt button.g{flex:none;width:220px}.ug .bt,.ug .m,.ug .k{max-width:1080px}}
-@media(max-height:480px){.ug{padding-top:14px;padding-bottom:12px}.ug h2{font-size:28px;margin-bottom:8px}.ug .bt button{min-height:50px}.ug .mid{padding:8px 0}.ug .m{margin-bottom:6px}}
+@media(min-width:900px) and (min-height:620px){.ug{--px:90px;padding:56px var(--px) 48px}.ug h2{font-size:120px}.ug .k{font-size:48px}.ug p{font-size:30px}.ug.lg p{font-size:24px}.ug .bt{justify-content:flex-start}.ug .bt button{flex:none;width:400px}.ug .bt button.g{flex:none;width:220px}.ug .bt,.ug .m,.ug .k{max-width:1080px}}
+/*폰의 「움직임 줄이기」가 켜져 있어도 흐름(12-24 08:53 마스터 폰에서 「전혀 안움직이는데」). 멈추는 예외 다시 넣지 말 것*/
+@media(max-height:480px){.ug{padding-top:14px;padding-bottom:12px}.ug .k{font-size:22px;margin-top:2vh}.ug .mid::after{content:none}.ug h2{font-size:44px;margin-bottom:8px}.ug .bt button{min-height:50px}.ug .mid{padding:8px 0}.ug .m{margin-bottom:6px}}
 .ugw{position:fixed;inset:0;z-index:2147483500;background:rgba(11,27,58,.45);display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:contain}
 .ugw .c{overflow-wrap:anywhere;background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:94%;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));word-break:keep-all}
 @media(min-width:700px){.ugw{align-items:center}.ugw .c{border-radius:24px}}
@@ -3263,16 +3270,21 @@ function mem(){if(UG.okU!==ME.login){UG.okU=ME.login;let o={};try{o=JSON.parse(l
 function keep(){try{localStorage.setItem(lk(),JSON.stringify({k:[...UG.ok].slice(-30),q:UG.q}))}catch(e){}}
 async function flush(){if(UG.fl||!UG.q.length||!TOK)return;UG.fl=1;const u=UG.okU,id=UG.q[0];const j=await call('ok',{p_id:+id});UG.fl=0;if(u!==UG.okU)return;if(j&&(j.ok||j.err==='gone')){UG.q=UG.q.filter(x=>x!==id);keep();if(UG.q.length)flush()}}
 /*큰 빨간 화면: 동료 받기 창과 마스터 미리 보기가 같은 모양*/
-function big(d,btns){const e=document.createElement('div');e.className='ug'+((d.b||'').length>90||d.t.length>22?' lg':'');e.tabIndex=-1;e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','긴급공지');
-  e.innerHTML='<div class="k">'+MIC+'긴급공지</div><div class="mid" tabindex="-1"><div><h2></h2><p></p></div></div><div class="more" hidden>아래로 밀면 글이 더 있습니다</div><div class="m">마스터 · '+when(d.at)+'</div><div class="bt"></div>';
-  e.querySelector('h2').textContent=d.t;e.querySelector('p').textContent=d.b||'';
+function big(d,btns){const e=document.createElement('div');e.className='ug'+((d.b||'').length>90?' lg':'');e.tabIndex=-1;e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','긴급공지');
+  e.innerHTML='<div class="k">※긴급공지※</div><div class="mid" tabindex="-1"><div><h2></h2><p></p></div></div><div class="more" hidden>아래로 밀면 글이 더 있습니다</div><div class="m">마스터 · '+when(d.at)+'</div><div class="bt"></div>';
+  const h=e.querySelector('h2'),q=document.createElement('div');q.className='mq';h.setAttribute('aria-label',d.t);h.appendChild(q);
+  /*같은 제목을 화면이 찰 만큼 이어 붙이고 한 제목 너비만큼 밀고 되돌림 → 끊긴 데가 안 보임. 빠르기는 화면 너비에 맞춤*/
+  const one=()=>{const s=document.createElement('span');s.textContent=d.t.replace(/\s+/g,' ');s.setAttribute('aria-hidden','true');return s};q.appendChild(one());
+  const mq=()=>{const w=q.firstChild.getBoundingClientRect().width,W=h.clientWidth;if(!w||!W)return;const n=Math.ceil(W/w)+1;while(q.children.length<n)q.appendChild(one());q.style.setProperty('--w',w+'px');q.style.setProperty('--t',(w/Math.min(220,Math.max(105,W*.3))).toFixed(2)+'s')};e.querySelector('p').textContent=d.b||'';
   const bt=e.querySelector('.bt');btns.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0];if(x[2]){b.className=x[2];b.setAttribute('data-x','1')/*폰 뒤로 단추 = 고치기(BK1222). 확인 단추엔 달지 말 것*/}b.onclick=()=>x[1](b);bt.appendChild(b)});
-  document.body.appendChild(e);const mid=e.querySelector('.mid'),mo=e.querySelector('.more'),f=()=>{mo.hidden=mid.scrollHeight<=mid.clientHeight+4||mid.scrollTop+mid.clientHeight>=mid.scrollHeight-8};f();mid.addEventListener('scroll',f,{passive:true});e.__f=f;
+  document.body.appendChild(e);/*글꼴이 늦게 와 제목 너비가 바뀌면 다시 잼*/try{new ResizeObserver(mq).observe(q.firstChild)}catch(x){}const mid=e.querySelector('.mid'),mo=e.querySelector('.more'),g=()=>{mo.hidden=mid.scrollHeight<=mid.clientHeight+4||mid.scrollTop+mid.clientHeight>=mid.scrollHeight-8},f=()=>{mq();g()};f();mid.addEventListener('scroll',g,{passive:true});e.__f=f;
   e.addEventListener('keydown',k=>{if(k.key==='Tab'){const L=[...bt.children],i=L.indexOf(document.activeElement),n=L.length;k.preventDefault();L[i<0?0:(i+(k.shiftKey?n-1:1))%n].focus()}});
   try{const w=$('liveF').contentWindow,a=w&&w.document.activeElement;a&&a.blur&&a.blur()}catch(x){}/*단추가 아니라 창에 초점: 글 치던 중 뜨면 Enter·빈칸으로 저도 모르게 확인되지 않게*/try{e.focus({preventScroll:true})}catch(x){}return e}
 addEventListener('resize',()=>{document.querySelectorAll('.ug').forEach(e=>e.__f&&e.__f())});
 function hide(){if(UG.el){UG.el.remove();UG.el=null;UG.shown=0}}
 function show(d){hide();UG.shown=d.id;const t0=Date.now();UG.el=big(d,[['확인',()=>{if(Date.now()-t0<600)return;if(!ME){hide();return}/*다른 데를 누르던 손가락*/const id=String(d.id);mem().add(id);if(!UG.q.includes(id))UG.q.push(id);keep();hide();flush()}]]);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+/*공지 글씨체는 미리 받아 둠(공지가 뜰 때 글씨가 바뀌어 보이지 않게). 못 받으면 원래 글씨체*/
+setTimeout(()=>{if(off())return;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap';l.onload=()=>{try{document.fonts.load('30px "Black Han Sans"','※긴급공지·').catch(()=>{})}catch(e){}};document.head.appendChild(l)},1500);
 const live=d=>!!d&&!d.off&&!!d.t&&+d.until>Date.now();
 function take(d){if(d&&d.rev&&(!UG.cur||+d.rev>+UG.cur.rev))UG.cur=d}
 async function ask(){if(UG.busy||Date.now()<UG.no)return null;UG.busy=1;UG.at=Date.now();const u=ME&&ME.login,j=await call('get');UG.busy=0;if(!ME||ME.login!==u)return null;if(j&&j.err==='nofn')UG.no=Date.now()+6e4;if(!j||!j.ok)return null;take(j.u);if(j.ack&&j.u)mem().add(String(j.u.id)),keep();return j}
