@@ -3273,7 +3273,7 @@ body:has(.ug,.ugw) #toast{z-index:2147483645;bottom:auto;top:calc(20px + env(saf
 #ug24t{position:relative;padding:0 9px}#ug24t[hidden]{display:none}#ug24t svg path:first-child{fill:currentColor}#ug24t::after{content:'';position:absolute;inset:-7px -4px}
 </style>
 <script id="ug1224">/*UG1224 마스터 12-24 「내가 전체 공지 톡은 올릴수있게해줘 동료들 모든 화면에 뜨고 확인을 눌러야 사라지게해」 → 시안 15개 중 「3번으로해줘」(화면 전체 빨강).
-  올리기 = 마스터만(통근버스 옆 확성기 단추 → 쓰기 → 크게 미리 보기 → 모두에게 올리기). 받기 = 모든 등급·모든 탭(바깥 화면에 떠서 지도·내정보·바코드 위에도 덮음), 확인은 계정마다 한 번(다른 기기도 닫힘). 1시간 뒤 저절로 내려감(12-24 08:09 「최대 24시말고 1시간으로 하자」, 시간은 서버 rv_gi_urgent put).
+  올리기 = 마스터만(통근버스 옆 확성기 단추 → 쓰기 → 크게 미리 보기 → 모두에게 올리기). 받기 = 모든 등급·모든 탭(바깥 화면에 떠서 지도·내정보·바코드 위에도 덮음), 확인은 계정마다 한 번(다른 기기도 닫힘). 2시간 뒤 저절로 내려감(12-25 04:15 「유지시간 2시간으로해줘」, 전에는 1시간, 시간은 서버 rv_gi_urgent put).
   길: 서버 rv_gi_urgent(표 rv_private.gi_urgent·gi_urgent_ok) + 문서 urgent/now(관제 화면이 받는 길로 몇 초 안에 옴). 관제 화면이 아닌 탭은 받기가 쉬므로 여기서 15초마다 따로 물음.
   마스터 계정(모니터링 PC 포함)에는 안 뜸 — 엔진 화면을 가리지 않게. 끄기 localStorage gi_ug24="0"*/
 (function(){if(window.__ug1224)return;const UG=window.__ug1224={cur:null,el:null,shown:0,ok:null,okU:null,q:[],at:0,no:0,busy:0,chk:{},w:null,st:null};
@@ -3328,7 +3328,7 @@ function btn(){const a=ME&&ME.admin,o=$('busTop');let b=$('ug24t');
 const DR='gi_ug_dr';const drG=()=>{try{return JSON.parse(localStorage.getItem(DR)||'{}')||{}}catch(e){return {}}};
 function wClose(){clearInterval(UG.wt);if(UG.w){UG.w.remove();UG.w=null}}
 function write(){if(!ME||!ME.admin)return;wClose();const w=UG.w=document.createElement('div');w.className='ugw';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','긴급공지 올리기');const x=drG();
-  w.innerHTML='<div class="c"><div class="hd"><b>긴급공지 올리기</b><button type="button" aria-label="닫기">✕</button></div><div id="ugNow"></div><label><span>제목<em id="ugTn" style="font-style:normal"></em></span><input id="ugT" maxlength="40" autocomplete="off" placeholder="예: 3번 도크 앞 통행 금지"></label><label><span>내용<em id="ugBn" style="font-style:normal"></em></span><textarea id="ugB" maxlength="1000" placeholder="예: 23:40까지 뒤쪽 통로로 돌아가 주세요."></textarea></label><p class="n">모든 동료의 Gi 화면을 빨갛게 덮고, 확인을 눌러야 사라집니다. 1시간 뒤에는 저절로 내려갑니다. Gi를 꺼 둔 동료는 1시간 안에 다시 켜야 뜹니다.</p><button type="button" class="btn r" id="ugP">크게 미리 보기</button></div>';
+  w.innerHTML='<div class="c"><div class="hd"><b>긴급공지 올리기</b><button type="button" aria-label="닫기">✕</button></div><div id="ugNow"></div><label><span>제목<em id="ugTn" style="font-style:normal"></em></span><input id="ugT" maxlength="40" autocomplete="off" placeholder="예: 3번 도크 앞 통행 금지"></label><label><span>내용<em id="ugBn" style="font-style:normal"></em></span><textarea id="ugB" maxlength="1000" placeholder="예: 23:40까지 뒤쪽 통로로 돌아가 주세요."></textarea></label><p class="n">모든 동료의 Gi 화면을 빨갛게 덮고, 확인을 눌러야 사라집니다. 2시간 뒤에는 저절로 내려갑니다. Gi를 꺼 둔 동료는 2시간 안에 다시 켜야 뜹니다.</p><button type="button" class="btn r" id="ugP">크게 미리 보기</button></div>';
   document.body.appendChild(w);const T=w.querySelector('#ugT'),B=w.querySelector('#ugB');T.value=x.t||'';B.value=x.b||'';
   const n=()=>{w.querySelector('#ugTn').textContent=T.value.length+'/40';w.querySelector('#ugBn').textContent=B.value.length+'/1000';try{localStorage.setItem(DR,JSON.stringify({t:T.value,b:B.value}))}catch(e){}};T.oninput=B.oninput=n;n();
   w.querySelector('.hd button').onclick=wClose;w.onclick=e=>{if(e.target===w)wClose()};
