@@ -5,7 +5,7 @@
    "t": "통근버스 운행 안내",
    "d": "12/3",
    "img": [
-    "https://cplogis.co.kr/cpfo-media/eyJ1IjoiMjU2MzgxZDQ1MTkyN2IyNzU2YjA4NzkxOWNiZDUwNmIiLCJzIjoiZiIsImUiOjE3OTg5MzQ0MDB9.q4cXbpbkEgK04GmNCeA08hjreYB2AluTBDKQa4l0Le8"
+    "https://cplogis.co.kr/cpfo-media/eyJ1IjoiMjU2MzgxZDQ1MTkyN2IyNzU2YjA4NzkxOWNiZDUwNmIiLCJzIjoiZiIsImUiOjE3OTkwMjA4MDB9.9_Y8zonFNPM64z8m1pVdl-oBIYiWLrorO7RAUKvudaQ"
    ]
   }
  ],
@@ -14,7 +14,7 @@
    "shift": "1",
    "shift_n": "야간1",
    "date": "2026-12-28",
-   "date_n": "12/28 (월) 내일",
+   "date_n": "12/28 (월) 오늘",
    "start": "17:40",
    "start_state": "확정",
    "head": "야간1 · 12/28 (월) · 작업시작 17:40 기준",
@@ -417,7 +417,7 @@
    "shift": "1",
    "shift_n": "야간1",
    "date": "2026-12-29",
-   "date_n": "12/29 (화)",
+   "date_n": "12/29 (화) 내일",
    "start": "20:00",
    "start_state": "예정 · 변경될 수 있음",
    "head": "야간1 · 12/29 (화) · 작업시작 20:00 기준",
@@ -817,8 +817,8 @@
    ]
   }
  ],
- "fp": "c47ae8150a27",
- "changed": "2026-12-27 03:28",
- "prev_fp": "6cbb600766df",
+ "fp": "920a88a755fe",
+ "changed": "2026-12-28 00:13",
+ "prev_fp": "c47ae8150a27",
  "new_dates": []
 }
