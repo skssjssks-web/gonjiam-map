@@ -2226,6 +2226,29 @@ function ginSpLines(t){const o={},L=String(t||'').replace(/\r/g,'').split('\n');
 function ginSpBase(n){return String(n||'').replace(/\s/g,'').replace(/(Sub|sub|SUB|Hub|HUB|센터)$/,'')}
 function ginSpFor(sp0,sp1,n){const b=ginSpBase(n);if(!b)return null;const ks=[...new Set([...Object.keys(sp0||{}),...Object.keys(sp1||{})])].filter(k=>k===b||(k.startsWith(b)&&/분구$/.test(k)));if(ks.length!==1)return null;const k=ks[0],a=(sp0&&sp0[k])||0,c=(sp1&&sp1[k])||0;return {k,a,c,dl:c-a}}
 function ginMemoRt(m){return /이중|Sub|Hub|센터|쿠팡|분구|임시|셔틀|별도/i.test(String(m||''))}
+/* SR1229 (마스터 12-29 「정확히 검수하고 저장후 반영까지 하였는지」): 12/24 처럼 이중슈트·셔틀 메모가 없어진 날 전 가동일 셔틀 인원이 그대로 남아 노선별 합 339 ≠ 시트 라인 325 이던 것.
+   바뀐 슈트를 ① 메모가 없으면(설명 글이면) 시트 인원 그대로 그 노선에 ② 이중·셔틀 메모가 있으면 확인된 배분표 SR29T(12/4~12/24 시트와 저장값이 맞던 것)에 같은 슈트·이름·인원·메모가 있을 때만 그 배분 ③ 둘 다 아니거나, 슈트 이름이 노선과 다르거나, 출고분 글 인원과 시트가 다르면 예전처럼 🔴 로 물음(짐작 안 함, 지난 날 저장값을 베끼지 않음).
+   같이 움직이는 슈트(덕양쿠팡 S44·덕양B S45, 강남D N41·은평A N49)는 묶어서 봄. 끝에 노선별 합 = 시트 라인 검산. 끄기 localStorage gj_sr29="0". 새 배분 모양은 SR29T 에 한 줄 더함(gi-sr1229/mktab.py). */
+function sr29On(){try{return store.get('gj_sr29')!=='0'}catch(e){return true}}
+const SR29N={'경기광주A':'광주A','경기광주B':'광주B','남서울반품':'남서울'};/* 시트 이름 → Gi 노선 이름. 여기 없는 이름이 노선과 다르면 🔴 로 물음 */
+const SR29G=[['S44','S45'],['N41','N49']];
+/* 슈트|시트 이름|인원|메모 → [{노선:명},{노선:[[이름,종류,명]]}] */
+const SR29T={"N18|강남ASub|2|직출고, 포항1Sub":[{"강남A":2}],"N20|화성A1Sub|3|이중슈트, 정선Sub":[{"정선":1,"화성A1":2}],"N20|화성A1Sub|4|이중슈트, 정선Sub":[{"정선":2,"화성A1":2}],"N22|대덕Sub|4|대덕 분구 2명":[{"대덕":2},{"대덕":[["대덕 6L26","분구",2]]}],"N25|서초ASub|2|직출고, 대구동Sub":[{"서초A":2}],"N32|속초Sub|3|이중슈트, 강화Sub":[{"강화":1,"속초":2}],"N32|속초Sub|4|이중슈트, 강화Sub":[{"강화":2,"속초":2}],"N39|서대문Sub|3|이중슈트, OS곤지암센터":[{"서대문":1},{"서대문":[["OS곤지암","임시",2]]}],"N40|OS곤지암센터|3|대전Hub":[{"OS곤지암":0},{"OS곤지암":[["대전","셔틀",3]]}],"N40|OS곤지암센터|3|이중슈트, 청원Hub":[{"OS곤지암":0},{"OS곤지암":[["청원","셔틀",3]]}],"N41|강남DSub|1|/N49|은평ASub|3|이중슈트, 강남DSub":[{"강남D":0,"은평A":2},{"강남D":[["옥천","셔틀",1]],"은평A":[["강남D","임시",1]]}],"N41|강남DSub|3|이중슈트, 옥천Hub/N49|은평ASub|4|이중슈트, 강남DSub":[{"강남D":0,"은평A":3},{"강남D":[["옥천","셔틀",3]],"은평A":[["강남D","임시",1]]}],"N42|진천Sub|3|미발송 대전Hub":[{"진천":0},{"진천":[["대전","셔틀",3]]}],"N42|진천Sub|3|이중슈트, 청원Hub":[{"진천":0},{"진천":[["청원","셔틀",3]]}],"N44|송파BSub|3|이중슈트, 진천Sub":[{"송파B":2},{"송파B":[["진천","임시",1]]}],"N44|송파BSub|4|이중슈트, 진천Sub":[{"송파B":3},{"송파B":[["진천","임시",1]]}],"N46|은평BSub|3|이중슈트, 영월Sub":[{"영월":1,"은평B":2}],"N46|은평BSub|4|이중슈트, 영월Sub":[{"영월":2,"은평B":2}],"N56|송파CSub|2|직출고, 연제Sub":[{"송파C":2}],"N61|마포ASub|3|이중슈트, 가평Sub":[{"가평":1,"마포A":2}],"N61|마포ASub|4|이중슈트, 가평Sub":[{"가평":2,"마포A":2}],"N63|양평Sub|2|직출고, 부산진Sub":[{"양평":2}],"N65|마포BSub|2|직출고, 달서ASub":[{"마포B":2}],"S14|강남CSub|1|직출고, 익산Sub":[{"강남C":1}],"S21|경기광주BSub|3|이중슈트, 인제Sub":[{"광주B":2,"인제":1}],"S21|경기광주BSub|4|이중슈트, 인제Sub":[{"광주B":2,"인제":2}],"S24|제천Sub|1|직출고, 군산Sub":[{"제천":1}],"S30|여주Sub|2|직출고, 성산Sub":[{"여주":2}],"S36|평창Sub|1|이중슈트, OS곤지암센터":[{"평창":1}],"S36|평창Sub|2|이중슈트, OS곤지암센터":[{"평창":2}],"S38|강서ASub|2|직출고, 완산Sub":[{"강서A":2}],"S41|청원Hub|3|대전Hub":[{"청원":3}],"S41|청원Hub|4|대전Hub":[{"청원":4}],"S42|대전Hub|3|미발송 대전Hub":[{"대전":3}],"S44|덕양BSub|1|덕양쿠팡/S45|덕양BSub|2|":[{"덕양B":2,"덕양쿠팡":1}],"S44|덕양BSub|3|이중슈트, 청원Hub/S45|덕양BSub|3|덕양B 쿠팡":[{"덕양B":1,"덕양쿠팡":0},{"덕양쿠팡":[["청원","셔틀",3],["S43 덕양쿠팡","임시",2]]}],"S54|성북ASub|3|이중슈트, 철원Sub":[{"성북A":2,"철원":1}],"S54|성북ASub|4|이중슈트, 철원Sub":[{"성북A":2,"철원":2}],"S57|서초B2Sub|2|직출고, 수성Sub":[{"서초B2":2}],"S59|서초B1Sub|1|임시 덕양B":[{"서초B1":1}],"S61|중구ASub|2|직출고, 대구북Sub":[{"중구A":2}],"S63|동작ASub|3|이중슈트, 동탄별도발송":[{"동작A":2,"동탄별도":1}],"S63|동작ASub|4|이중슈트, 동탄별도발송":[{"동작A":2,"동탄별도":2}],"S64|기흥BSub|2|직출고, 의창ASub":[{"기흥B":2}]};
+function sr29Sum(pp,ppx,ix){return ix.reduce((t,i)=>t+(pp&&pp[i]||0)+((ppx&&ppx[i])||[]).reduce((a,x)=>a+(+x[2]||0),0),0)}
+function sr29Fill({R,now,bad,pp,ppx}){const msg=[],G=[],ixOf=l=>R.map((r,i)=>r.l===l?i:-1).filter(i=>i>=0),nm=l=>{const b=ginSpBase(now[l].n);return SR29N[b]||b};
+  const dup=l=>Object.keys(now).some(k=>k.startsWith(l+'#')),spx=l=>bad.some(x=>x.k===l&&x.sp&&x.sp.dl!==(x.b?x.b.L:0)-(x.a?x.a.L:0)),nmOk=l=>l==='S44'?nm(l)==='덕양B':ixOf(l).some(i=>R[i].n===nm(l));
+  bad.forEach(x=>{const g=SR29G.find(z=>z.includes(x.k))||[x.k];if(!G.some(z=>z[0]===g[0]))G.push(g)});
+  for(const g of G){if(g.some(l=>!now[l]||!ixOf(l).length||dup(l)||spx(l))||!g.every(nmOk))continue;
+    const ix=[].concat(...g.map(ixOf)),L=g.reduce((t,l)=>t+now[l].L,0),n={},x={};let how='';
+    if(g.every(l=>!ginMemoRt(now[l].m)?l!=='S44':l==='S44'&&now[l].m==='덕양쿠팡')){how='시트 그대로';g.forEach(l=>ixOf(l).forEach(i=>{n[i]=l==='S44'||R[i].n===nm(l)?now[l].L:0}))}
+    else{const t=SR29T[g.map(l=>[l,now[l].n,now[l].L,now[l].m].join('|')).join('/')];if(!t||!ix.every(i=>t[0][R[i].n]!=null))continue;how='확인된 배분';ix.forEach(i=>{n[i]=t[0][R[i].n];const e=t[1]&&t[1][R[i].n];if(e)x[i]=e.map(z=>z.slice())})}
+    if(ix.reduce((t,i)=>t+n[i]+(x[i]||[]).reduce((a,z)=>a+z[2],0),0)!==L)continue;
+    ix.forEach(i=>{pp[i]=n[i];if(x[i])ppx[i]=x[i];else delete ppx[i]});bad.forEach(z=>{if(g.includes(z.k))z.ok=1});msg.push(g.map(l=>l+' '+now[l].n+' '+now[l].L+'명').join('+')+' '+how)}
+  return msg}
+/* 출고분 글 「상차 인원현황」 의 셔틀·직출고·대덕분구·아산·6번대응 = 그날 값(빈칸이면 셔틀 0, 나머지는 뺌). 인원현황이 없는 글이면 null */
+function sr29Text(raw){const L=String(raw||'').split('\n');let on=false,any=false;const o={};for(const l of L){const s=l.trim();if(/인원\s*현황/.test(s)){on=true;continue}if(!on)continue;if(/^\d-\d\s*반/.test(s)||/^[NS]\d{2}\s/.test(s))break;
+  const m=s.match(/^■?\s*(셔틀|직출고|대덕분구|아산|6번대응)\s*[•·]\s*(\d+)?\s*명?\s*$/);if(m){any=true;o[m[1]]=m[2]?+m[2]:0}}return any?o:null}
+function sr29Stfh(h,raw){const t=sr29Text(raw);if(!t)return h;['셔틀','직출고','대덕분구','아산','6번대응'].forEach(k=>{if(t[k]==null){if(k!=='셔틀')delete h[k]}else if(t[k]||k==='셔틀')h[k]=t[k];else delete h[k]});return h}
 async function ginStaffRoutes(d,S,I,raw){/* 12-08 실전 12/4: 바로 전날(12/3)에 노선별 인원이 없어 못 나눔 → 노선별 인원이 있는 가장 가까운 지난 날을 씀 */const days=ginProvDays().filter(x=>x<d&&LIVE.db['prov/'+x]&&Array.isArray(LIVE.db['prov/'+x].pp)&&LIVE.db['prov/'+x].pp.length),pd=days[days.length-1];if(!pd)return {why:'노선별 인원이 있는 지난 날 기록 없음'};
   const P=LIVE.db['prov/'+pd];
   let pv=GIC.prev[pd];if(!pv){let got=null;for(const t of ginTabs(pd)){let j=null;try{j=await ginSheet('get_values',{spreadsheetId:GIN_SHEET,range:"'"+t+"'!A1:J220"})}catch(e){break}if(j&&j.ok){const p=j.payload||j,v=p.values||(p.result&&p.result.values)||[];if(v.length){got=v;break}}}if(!got)return {why:'전 가동일('+pd+') 시트 탭을 못 읽음'};pv=GIC.prev[pd]=ginStaffCh(got)}
@@ -2235,9 +2258,10 @@ async function ginStaffRoutes(d,S,I,raw){/* 12-08 실전 12/4: 바로 전날(12/
   keys.forEach(k=>{const a=pv[k],b=now[k];if(a&&b&&a.L===b.L&&a.m===b.m&&a.n===b.n)return;ch.push({k,a,b})});
   const pp=P.pp.slice();ch.forEach(x=>{const l=x.k.replace(/#.*/,''),ix=R.map((r,i)=>r.l===l?i:-1).filter(i=>i>=0),two=/이중/.test((x.a&&x.a.m)||'')||/이중/.test((x.b&&x.b.m)||'');
     const dl=((x.b&&x.b.L)||0)-((x.a&&x.a.L)||0);if(sp&&x.a&&x.b){const z=ginSpFor(sp0,sp1,x.b.n);if(z&&z.dl)x.sp=z}if(x.a&&x.b&&x.a.n===x.b.n&&msame(x.a,x.b)&&!(x.sp&&x.sp.dl!==dl)&&ix.length===1&&!two&&!(P.ppx&&P.ppx[ix[0]])){pp[ix[0]]=(pp[ix[0]]||0)+dl;x.ok=1}else bad.push(x)});
+  let s29=null;if(sr29On()){const ppx=JSON.parse(JSON.stringify(P.ppx||{}));let ms=[];if(bad.length){ms=sr29Fill({R,now,bad,pp,ppx});for(let i=bad.length-1;i>=0;i--)if(bad[i].ok)bad.splice(i,1)}const all=R.map((r,i)=>i);s29={ppx,ms,sum:sr29Sum(pp,ppx,all),line:S&&S.s&&S.s.line!=null?S.s.line:null}}
   const txt=x=>x.k+' '+((x.b||x.a).n||'')+' '+(x.a?x.a.L:'없음')+'→'+(x.b?x.b.L:'없음')+'명'+((x.a&&x.b&&x.a.m!==x.b.m)?(sp&&!ginMemoRt(x.a.m)&&!ginMemoRt(x.b.m)?' (메모 「'+(x.b.m||'없음')+'」 설명 글)':' (메모 바뀜)'):'')+(x.sp?(x.sp.dl===((x.b?x.b.L:0)-(x.a?x.a.L:0))?' · 출고분 「'+x.sp.k+' '+x.sp.c+'명」(전 '+x.sp.a+') 과 같음':' · 🔴 출고분 「'+x.sp.k+'」 '+(x.sp.dl>0?'+':'')+x.sp.dl+'명 ≠ 시트'):'');
   const spx=[];if(sp&&sp0&&sp1)Object.keys(sp1).forEach(k=>{const a0=sp0[k]||0,c1=sp1[k]||0;if(a0===c1)return;if(ch.some(x=>x.sp&&x.sp.k===k))return;spx.push('출고분 「'+k+'」 '+a0+'→'+c1+'명 · 시트 슈트는 그대로')});
-  return {pd,pp,ch:ch.map(txt),done:ch.filter(x=>x.ok).map(txt),bad:bad.map(txt),spx,P}}
+  return {pd,pp,ch:ch.map(txt),done:ch.filter(x=>x.ok).map(txt),bad:bad.map(txt),spx,P,s29}}
 /* 검수 본체(화면 없이도 돎: 엔진 탭이 같은 함수로 다시 검수) */
 async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();if(!I)return {d,err:LIVE.ok?'old':'app'};
   if(glOn())await glLoad();const T=ginTidy(raw),[lo,li]=await Promise.all([ginLois(d,'out'),ginLois(d,'in')]);const vc=I.vhc(),cl=I.cls();
@@ -2265,7 +2289,8 @@ async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();i
     if(sr&&sr.spx&&sr.spx.length)info.push('노선별 인원 · '+sr.spx.join(' · '));
     if(sr.why)red('sr0','노선별 인원 · '+sr.why+' → 총원만 넣고 노선별 배분은 그대로 둠');
     else if(sr.bad.length)red('sr'+ginHash(sr.bad.join('|')),'노선별 인원 · 기준일('+sr.pd+')과 다른 슈트 중 Gi 가 못 나누는 곳 '+sr.bad.length+'곳: '+sr.bad.slice(0,6).join(' · ')+' → ✓ 누르면 그 곳은 전 가동일 배분 그대로');
-    else oks.push('노선별 인원 · 기준일('+sr.pd+')과 '+(sr.ch.length?'다른 슈트 '+sr.ch.length+'곳 바로 나눔: '+sr.ch.join(' · '):'모든 슈트 같음')+' ✅')}
+    else if(!(sr.s29&&sr.s29.line!=null&&sr.s29.sum!==sr.s29.line))oks.push('노선별 인원 · 기준일('+sr.pd+')과 '+(sr.ch.length?'다른 슈트 '+sr.ch.length+'곳 바로 나눔: '+sr.ch.join(' · '):'모든 슈트 같음')+' ✅')}
+  if(sr&&!sr.why&&sr.s29){if(sr.s29.ms.length)info.push('노선별 인원 · 메모 바뀐 슈트 나눔: '+sr.s29.ms.join(' · '));if(sr.s29.line!=null&&sr.s29.sum!==sr.s29.line)red('srsum'+sr.s29.sum+'_'+sr.s29.line,'노선별 인원 합 '+sr.s29.sum+'명 ≠ 원청 시트 라인 '+sr.s29.line+'명 ('+(sr.s29.sum>sr.s29.line?'+':'')+(sr.s29.sum-sr.s29.line)+'명)'+(sr.bad.length?' · 위에서 못 나눈 곳 때문':'')+' → ✓ 누르면 이대로 저장')}
   let cmp=null;try{cmp=ginCmp(T.t,d,lo,li,c,bd,fix,I)}catch(e){cmp=null}
   let chk=null,pvp=null;try{pvp=bd&&bd.o?await ginPrevProv(d):null;chk=ginChk(bd,c,lo,li,pvp,d,cmp)}catch(e){chk=null}
   if(chk){const a=chk[0];if(a.lr!=null&&a.sub[1].x){red('rk'+ginHash(a.sub[1].t),'출고율 — 글에 적힌 '+(a.a!=null?a.a.toFixed(1):a.mc.toFixed(1))+'% ≠ '+a.sub[1].t+(a.lz&&a.lz.bad.length?' · 로이스가 틀린 노선('+a.lz.bad.map(b=>b.k).join('·')+')을 「✓ 내 값이 맞아요」 하면 그만큼 빼고 다시 계산':''));if(a.lz&&a.lz.bad.length)reds[reds.length-1].rt=a.lz.bad.map(b=>b.k)}const p=chk[1];p.sub.forEach(z=>{if(z.x&&/^전 가동일/.test(z.t))red('rk'+ginHash(z.t),'전일잔류 — 글 전일 '+p.a+'톤 ≠ '+z.t)})}
@@ -2368,9 +2393,9 @@ async function ginApplyCore(R,how){const d=R.d,o0=R.bd&&R.bd.o;if(!o0)throw new 
   ['relay','disp','shT','early','xfer','tx','dayFix','dcNote','pp','ppd','ppn','ppx','stfh','stfb','ppSrc','sheetStf','hubrec','hubrule'].forEach(k=>{if(old&&old[k]!=null&&o[k]==null)o[k]=old[k]});
   const S=R.staff,sr=R.sr;
   if(S&&S.s){const s=S.s;o.sheetStf={tot:s.sum,line:s.line,free:s.free,mu:s.mu,mgr:s.mgr,sam:s.sam,sig:s.sig,hd:s.hacha,rec:s.rec};
-    const pv=sr&&sr.P||{};o.stfh=Object.assign({},pv.stfh||{},{총:s.sum,노선계:s.line,조반장:s.mgr,신호수:s.sig,삼분류:s.sam,프리:s.free,무분류:s.mu});
-    if(sr&&!sr.why){o.pp=sr.pp;['ppd','ppn','ppx','stfb'].forEach(k=>{if(pv[k]!=null)o[k]=pv[k]})}
-    o.ppSrc='원청 시트 탭 「'+S.tab+'」 계 '+s.sum+' = 라인 '+s.line+' + 프리 '+s.free+' + 무분류 '+s.mu+' + 관리자 '+s.mgr+' + 삼분류 '+s.sam+' + 신호수 '+s.sig+(sr&&!sr.why?' · 노선별 = '+sr.pd+' 배분'+(sr.done.length?' + 바뀐 슈트 '+sr.done.join(' · '):'')+(sr.bad.length?' · 전 가동일 그대로 둔 곳(마스터 확인) '+sr.bad.join(' · '):''):'')+' (Gi 자동)'}
+    const pv=sr&&sr.P||{};o.stfh=Object.assign({},pv.stfh||{},{총:s.sum,노선계:s.line,조반장:s.mgr,신호수:s.sig,삼분류:s.sam,프리:s.free,무분류:s.mu});if(sr29On())sr29Stfh(o.stfh,R.raw);
+    if(sr&&!sr.why){o.pp=sr.pp;['ppd','ppn','ppx','stfb'].forEach(k=>{if(pv[k]!=null)o[k]=pv[k]});if(sr.s29)o.ppx=sr.s29.ppx}
+    o.ppSrc='원청 시트 탭 「'+S.tab+'」 계 '+s.sum+' = 라인 '+s.line+' + 프리 '+s.free+' + 무분류 '+s.mu+' + 관리자 '+s.mgr+' + 삼분류 '+s.sam+' + 신호수 '+s.sig+(sr&&!sr.why?' · 노선별 = '+sr.pd+' 배분'+(sr.done.length?' + 바뀐 슈트 '+sr.done.join(' · '):'')+(sr.s29&&sr.s29.ms.length?' · 메모 바뀐 슈트 '+sr.s29.ms.join(' · '):'')+(sr.bad.length?' · 전 가동일 그대로 둔 곳(마스터 확인) '+sr.bad.join(' · '):''):'')+' (Gi 자동)'}
   const tq=R.c&&R.c.tq,nt='Gi 자동 검수 반영 '+ginHm(now)+' · 로이스 출고 '+(R.lo?R.lo.n+'대('+R.lo.src+(R.lo.gy?' · 경유 표기 '+R.lo.gy.length+'대 뺌':'')+')':'없음')+' · 입고 '+(R.li?R.li.n+'대('+R.li.src+')':'없음')+(R.reds.length?' · 🔴 '+R.reds.length+'건 마스터 확인':' · 🔴 없음')+(how==='pre'?' · 로이스 대조 전 먼저 반영':'')+(R.x8&&R.x8.na.length?' · 🟡 '+R.x8.na.map(t=>t.split(' — ')[0]).filter((x,i,a)=>a.indexOf(x)===i).join('·')+' 대조 못 함':'');
   o.notes=[...((old&&old.notes)||[]).filter(x=>!/^Gi 자동 검수 반영/.test(x)),nt];o.at=ginKst(now);o.by='gi';o.chk=how==='pre'?'pre':'ok';
   const head='(원본) '+d+'('+ginWk(d)+') 출고분조사 — 마스터 Gi 자료입력 (Gi 자동 반영 '+ginKst(now).slice(0,10)+')\n',txt=head+R.T.t;
