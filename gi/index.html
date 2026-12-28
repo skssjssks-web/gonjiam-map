@@ -2171,13 +2171,21 @@ async function ginGzB64(s){const b=new Uint8Array(await new Response(new Blob([n
 /* TX1222g 마스터 12-22 「로이스 시험(APP테스트) 차는 입고·출고 집계에서 제외, 앞으로도」: 차량번호·비고에 「테스트/TEST」 있는 줄은 출고분 대조에서도 뺌. 원본은 그대로. 끄기 localStorage gj_tx22="0"(안쪽과 같은 스위치) */
 function ginTxCut(j){try{if(!j||!Array.isArray(j.c)||!Array.isArray(j.cf)||localStorage.getItem('gj_tx22')==='0')return j;const a=j.cf.indexOf('vhcnum'),b=j.cf.indexOf('rem'),R=/테스트|test/i,t=(r,i)=>i>=0&&R.test(String(r[i]==null?'':r[i]));
   const c=j.c.filter(r=>!(Array.isArray(r)&&(t(r,a)||t(r,b))));return c.length===j.c.length?j:Object.assign({},j,{c,txN:j.c.length-c.length})}catch(e){return j}}
-function ginLoisNorm(m){return ginTxCut(ginLoisNorm0(m))}
+/* GY1228 마스터 12-28 「차량번호 옆에 경유라 표기된 건 중복, 현출고·총출고·현출고율·총출고율에서 제외, 경유 노선에 표기만」: 차량번호 앞에 [경유] (닫는 괄호가 } 로 잘못 적힌 것도) 있는 줄만 대수에서 뺌.
+   같은 차의 최종 도착 노선 줄은 그대로 1대. 비고 「[경유운행차량]」·샤시 「경유운행」·분류여부 5 는 진짜 줄에도 있어 안 봄. 원본은 그대로. 끄기 localStorage gj_gy28="0" */
+const GIN_GY=/^\s*[\[(（［{｛]\s*경유\s*[\])）］}｝]\s*/;
+function ginGyCut(j){try{if(!j||!Array.isArray(j.c)||!Array.isArray(j.cf)||localStorage.getItem('gj_gy28')==='0')return j;const v=j.cf.indexOf('vhcnum'),f=j.cf.indexOf('fcngbrannm');if(v<0)return j;
+  const S=(r,i)=>i<0||!Array.isArray(r)||r[i]==null?'':String(r[i]).trim(),N=x=>x.replace(/\s+/g,''),st=x=>x.replace(/(Sub|센터)$/,''),gy=[],c=j.c.filter(r=>!GIN_GY.test(S(r,v))||(gy.push(r),false));if(!gy.length)return j;
+  return Object.assign({},j,{c,gy:gy.map(r=>{const car=S(r,v).replace(GIN_GY,''),o=c.find(x=>N(S(x,v))===N(car));return {k:st(S(r,f)),car,to:o?st(S(o,f)):'',ds:S(r,f),q:+S(r,j.cf.indexOf('qty')).replace(/[^0-9]/g,'')||0}})})}catch(e){return j}}
+function ginGyTxt(g){return g.k+' '+g.car+(g.to?' = '+g.to+' 차와 같은 차':' · 🔴 같은 차의 다른 줄이 없어요')}
+function ginLoisNorm(m){return ginGyCut(ginTxCut(ginLoisNorm0(m)))}
 function ginLoisNorm0(m){if(!m||typeof m!=='object')return null;if(Array.isArray(m.c)&&Array.isArray(m.cf))return m;
   if(Array.isArray(m.f)&&Array.isArray(m.rows)){const ix={};m.f.forEach((k,i)=>ix[k]=i);const src=GIC_CF.map(k=>k==='qty'?ix.dprtnrmqty:ix[k]);return {d:m.d,cf:GIC_CF,c:m.rows.map(r=>src.map(i=>i==null?'':r[i])),raw:1}}return null}
 function ginLoisTsv(j,d,vhc,cls){if(!j||!Array.isArray(j.c)||!Array.isArray(j.cf))return'';const ix={};j.cf.forEach((k,i)=>ix[k]=i);
   const g=(r,k)=>{const v=ix[k]==null?null:r[ix[k]];return v==null?'':String(v).replace(/[\t\r\n"]+/g,' ').trim()};
+  const gq={};(j.gy||[]).forEach(y=>{let b=-1,m=-1;const Q=r=>+g(r,'qty').replace(/[^0-9]/g,'')||0;j.c.forEach((r,i)=>{if(g(r,'fcngbrannm')===y.ds&&Q(r)>m){m=Q(r);b=i}});if(b>=0&&y.q)gq[b]=(gq[b]==null?m:gq[b])+y.q});
   const L=['No\t일자\t출발지\t도착지\t차량구분\t톤\t분류여부\t발송수량\t\t\t합계'];
-  j.c.forEach((r,i)=>{const vc=g(r,'vhcdivcd'),cc=g(r,'clsfyn');L.push([i+1,d,g(r,'branNm'),g(r,'fcngbrannm'),(vhc&&vhc[vc])||vc,g(r,'tonnm'),(cls&&cls[cc])||cc,'','','',g(r,'qty')||'0'].join('\t'))});
+  j.c.forEach((r,i)=>{const vc=g(r,'vhcdivcd'),cc=g(r,'clsfyn');L.push([i+1,d,g(r,'branNm'),g(r,'fcngbrannm'),(vhc&&vhc[vc])||vc,g(r,'tonnm'),(cls&&cls[cc])||cc,'','','',gq[i]!=null?String(gq[i]):g(r,'qty')||'0'].join('\t'))});
   return L.join('\n')}
 /* 내 출고분 글 정리: 「1-1반 ■ 26년…」처럼 반 이름 뒤에 머리글이 붙은 줄을 나누고, 반 안에 다시 붙은 머리글(위와 같은 ■ 줄)은 뺌. 숫자·노선 줄은 안 바꿈 */
 function ginTidy(t){const L=String(t||'').replace(/\r/g,'').split('\n'),o=[],ch=[],top=new Set(),K=s=>s.replace(/^■\s*/,'').replace(/\s+/g,'');let inBan=false;
@@ -2264,7 +2272,7 @@ async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();i
   let jg=null;if(jgOn()){try{jgDedup(reds,chk)}catch(e){}const gx=(chk||[]).filter(x=>(x.k==='gc'||x.k==='oc')&&x.x);gx.forEach(x=>{red('jg'+x.k+ginHash(x.a+'|'+x.e),x.n.replace(' 대','')+' — 글에 적힌 '+x.a+'대 ≠ '+x.sub[0].t);reds[reds.length-1].nl=1});
     if(c&&!ex){try{jg=jgReview({d,T,c,bd,cmp,fix,I,lc,lt,pvp,ocx:gx.some(x=>x.k==='oc')})}catch(e){jg=null}}
     if(jg&&lo&&li&&cmp&&chk&&chk.some(x=>x.k==='gc')&&chk.some(x=>x.k==='oc')&&!reds.length&&!jg.it.length&&!jg.ton.length&&!jg.typo.length)oks.push('재검토 · 로이스와 노선별 대수·입고공차·출고공차를 맞춰 봤고 고칠 곳 없음 ✅')}
-  return glMark({d,raw,T,c,bd,old,fix,cmp,chk,jg,lo:lo&&{src:lo.src,n:lo.n},li:li&&{src:li.src,n:li.n},wait,reds,oks,info,sr,staff:S||null,h:ginHash(raw+'|'+JSON.stringify(fix)+'|'+(S?S.at:'')),at:Date.now(),lfix})}
+  return glMark({d,raw,T,c,bd,old,fix,cmp,chk,jg,lo:lo&&Object.assign({src:lo.src,n:lo.n},lo.j&&lo.j.gy?{gy:lo.j.gy}:{}),li:li&&{src:li.src,n:li.n},wait,reds,oks,info,sr,staff:S||null,h:ginHash(raw+'|'+JSON.stringify(fix)+'|'+(S?S.at:'')),at:Date.now(),lfix})}
 /* GL1219 (마스터 12-19 「Gi 내출고분도 사진판독과 내출고분 텍스트 스스로 강화되어 업그레이드 되도록, 입력할수록 더 정확해져야」)
    Gi 학습 장부 = Gi 서버 eng/ginlearn (마스터 계정만 읽고 씀, 다른 폰에 안 내려감).
    배우는 때 = 마스터가 직접 반영 단추를 누를 때(엔진 자동 반영은 안 배움) · 중계 인수인계 판독을 반영할 때 · 읽은 글을 ② 칸에 넣을 때.
@@ -2362,7 +2370,7 @@ async function ginApplyCore(R,how){const d=R.d,o0=R.bd&&R.bd.o;if(!o0)throw new 
     const pv=sr&&sr.P||{};o.stfh=Object.assign({},pv.stfh||{},{총:s.sum,노선계:s.line,조반장:s.mgr,신호수:s.sig,삼분류:s.sam,프리:s.free,무분류:s.mu});
     if(sr&&!sr.why){o.pp=sr.pp;['ppd','ppn','ppx','stfb'].forEach(k=>{if(pv[k]!=null)o[k]=pv[k]})}
     o.ppSrc='원청 시트 탭 「'+S.tab+'」 계 '+s.sum+' = 라인 '+s.line+' + 프리 '+s.free+' + 무분류 '+s.mu+' + 관리자 '+s.mgr+' + 삼분류 '+s.sam+' + 신호수 '+s.sig+(sr&&!sr.why?' · 노선별 = '+sr.pd+' 배분'+(sr.done.length?' + 바뀐 슈트 '+sr.done.join(' · '):'')+(sr.bad.length?' · 전 가동일 그대로 둔 곳(마스터 확인) '+sr.bad.join(' · '):''):'')+' (Gi 자동)'}
-  const tq=R.c&&R.c.tq,nt='Gi 자동 검수 반영 '+ginHm(now)+' · 로이스 출고 '+(R.lo?R.lo.n+'대('+R.lo.src+')':'없음')+' · 입고 '+(R.li?R.li.n+'대('+R.li.src+')':'없음')+(R.reds.length?' · 🔴 '+R.reds.length+'건 마스터 확인':' · 🔴 없음')+(how==='pre'?' · 로이스 대조 전 먼저 반영':'');
+  const tq=R.c&&R.c.tq,nt='Gi 자동 검수 반영 '+ginHm(now)+' · 로이스 출고 '+(R.lo?R.lo.n+'대('+R.lo.src+(R.lo.gy?' · 경유 표기 '+R.lo.gy.length+'대 뺌':'')+')':'없음')+' · 입고 '+(R.li?R.li.n+'대('+R.li.src+')':'없음')+(R.reds.length?' · 🔴 '+R.reds.length+'건 마스터 확인':' · 🔴 없음')+(how==='pre'?' · 로이스 대조 전 먼저 반영':'');
   o.notes=[...((old&&old.notes)||[]).filter(x=>!/^Gi 자동 검수 반영/.test(x)),nt];o.at=ginKst(now);o.by='gi';o.chk=how==='pre'?'pre':'ok';
   const head='(원본) '+d+'('+ginWk(d)+') 출고분조사 — 마스터 Gi 자료입력 (Gi 자동 반영 '+ginKst(now).slice(0,10)+')\n',txt=head+R.T.t;
   const g=await ginGzB64(txt),eg=await ginGzB64(o.eng||''),k=new Date(now+9*3600e3);
@@ -2439,10 +2447,11 @@ function ginCmp(t,d,lo,li,c,bd,fix,I){if(store.get('gj_rc19')==='0'||!I||!I.R)re
       const tm=(g(r,'upE').match(/(\d{1,2}):(\d{2})/)||[])[0]||'';v.v.push({car:g(r,'vhcnum'),tr:g(r,'trnum'),q,tm,vc:g(r,'vhcdivcd')})})}
   const keys=[...new Set([...Object.keys(mine),...Object.keys(lr)])].filter(k=>!HUBN.test(k));
   const rows=keys.map(k=>{const a=mine[k]==null?0:mine[k],L=lr[k]||{n:0,z:0,v:[]},e=L.n,f=info[k]||{k,b:'',l:'',ls:[]},bad=!!(lo&&a!==e&&e-L.z!==a);return {k,b:f.b,l:(f.ls||[]).join('·')||f.l||'',a,e,z:L.z,v:L.v,bad,soft:!bad&&a!==e,fx:f.fx||null,ln:line[k]||'',no:!info[k]}});
+  const gy=lo&&lo.j&&lo.j.gy||[];gy.forEach(q=>{const x=rows.find(y=>y.k===K(RC19_AL[q.k]||q.k));if(x)(x.gy=x.gy||[]).push(q)});
   const ord=x=>{const i=RT.findIndex(r=>K(r.n)===x.k);return i<0?9999:i};rows.sort((x,y)=>ord(x)-ord(y));
   const o=bd&&bd.o||{},P=c&&c.P||{},ib=o.ib!=null?o.ib:P.ib,ob=o.ob!=null?o.ob:P.ob,mr=rows.reduce((s,x)=>s+x.a,0),msh=(c&&c.sh||0)+(c&&c.po||0);
   const tot=[['입고',ib,li?(c&&c.I&&c.I.n!=null?c.I.n:li.n):null],['출고',ob,lo?(c&&c.C&&c.C.n!=null?c.C.n:lo.n):null],['노선 합',mr,lo?lroute:null],['셔틀·환적PLT',msh,lo?lhub:null]];
-  return {rows,tot,hub,bad:rows.filter(x=>x.bad).length,lo:!!lo,li:!!li}}
+  return {rows,tot,hub,gy,bad:rows.filter(x=>x.bad).length,lo:!!lo,li:!!li}}
 /* RK1219 (마스터 12-19 「내 출고분 입력 출고율·전일잔류·금일잔류 확인한 거니? 확인칸 만들던가」)
    ④ 비교표 아래 「출고율·잔류 확인」 3줄: 출고율 = 출고(출고공차 포함) ÷ (입고 − 입고공차), 소수 둘째 자리 반올림(=소수 첫째 자리까지) · 글에 적힌 값 vs 로이스(공차 = 차량구분 13·비고 층간)·글 숫자 계산 ·
    전일잔류 = 글 요약 전일 톤 vs 전 가동일 금일 톤·노선별 「전N톤」 합 · 금일잔류 = 글 요약 금일 톤 vs 노선별 「잔N톤」 합 · 0.05 넘게 다르면 🔴. 끄기 localStorage gj_rk19="0". */
@@ -2537,14 +2546,14 @@ function ginChkHtml(R,inn){const K=ginChkAck(R);if(!K)return '';const dn=(x)=>{i
 function ginCmpHtml(R,ack){const C=R.cmp,all=GIC.cmpAll,dn=(a,e)=>a==null||e==null?'–':e-a===0?'0':(e-a>0?'+':'')+(e-a);
   let h='<div class="gcmp"><div class="gch"><span>항목</span><span>출고분</span><span>로이스</span><span>차이</span></div><div class="gct">'
     +C.tot.map(([n,a,e])=>'<div class="'+(a!=null&&e!=null&&a!==e?'x':'')+'"><span>'+esc(n)+'</span><b>'+(a==null?'–':a)+'</b><b>'+(e==null?(R.wait?'⏳':'없음'):e)+'</b><em>'+dn(a,e)+'</em></div>').join('')+'</div>'
-    +'<p class="gcnote">출고분 = 내 출고분 글 · 차이 = 로이스 − 출고분 · 로이스 출고 '+(R.lo?esc(R.lo.src):'')+' · 셔틀·환적PLT 는 허브별로 아래 🔴 에서 따로 봅니다</p>'+ginChkHtml(R,1);
-  const bad=C.rows.filter(x=>x.bad),soft=C.rows.filter(x=>x.soft),show=all?C.rows:bad.concat(soft,C.rows.filter(x=>x.fx&&!x.bad&&!x.soft));
+    +'<p class="gcnote">출고분 = 내 출고분 글 · 차이 = 로이스 − 출고분 · 로이스 출고 '+(R.lo?esc(R.lo.src):'')+' · 셔틀·환적PLT 는 허브별로 아래 🔴 에서 따로 봅니다</p>'+(C.gy&&C.gy.length?'<p class="gcnote">경유 표기 '+C.gy.length+'대는 대수에서 뺐어요 · '+C.gy.map(g=>esc(ginGyTxt(g))).join(' · ')+'</p>':'')+ginChkHtml(R,1);
+  const bad=C.rows.filter(x=>x.bad),soft=C.rows.filter(x=>x.soft),show=all?C.rows:bad.concat(soft,C.rows.filter(x=>(x.fx||x.gy)&&!x.bad&&!x.soft));
   h+='<div class="gcrh"><h4>노선별 대수 '+(C.lo?(bad.length?'<span style="color:#D92D20">· 다른 곳 '+bad.length+'곳</span>':'<span style="color:#17794A">· 다른 곳 없음 ✅</span>'):'· 로이스 출고 기다림')+'</h4><button class="btn ghost" type="button" id="gcAll">'+(all?'다른 곳만':'전체 '+C.rows.length+'노선')+'</button></div>';
   const fs=(R.c&&R.c.fixSug)||[];if(bad.length>1&&fs.length>1)h+='<button class="btn sm" type="button" data-cfx="all" style="width:100%;margin:2px 0 6px">다른 곳 '+fs.length+'곳 모두 로이스 값으로 고치기</button>';
   h+='<div class="gch"><span>반 · 노선</span><span>출고분</span><span>로이스</span><span>차이</span></div>';
   if(!show.length)h+='<p class="ginm" style="padding:8px 0">'+(C.lo?'모든 노선 대수가 로이스와 같아요 ✅':'로이스 출고가 오면 노선별로 맞춰 봅니다')+'</p>';
   h+=show.map(x=>{const ok=x.bad&&ginRtAck(R,ack,x.k),fi=fs.findIndex(f=>f.n===x.k);
-    return '<details class="gcr'+(x.bad?ok?' k':' x':'')+'" data-rk="'+esc(x.k)+'"><summary><span>'+(x.b?esc(x.b)+'반 ':'')+esc(x.l)+' '+esc(x.k)+(x.fx?'<small>🔧 로이스 값으로 고침 '+x.fx.a+'→'+x.fx.q+'</small>':'')+(ok?'<small>✓ 내 값이 맞다고 확인함</small>':'')+(x.soft?'<small>발송0 '+x.z+'대 빼면 같음</small>':'')+(x.no?'<small>배치표에 없는 이름</small>':'')+'</span><b>'+x.a+'</b><b>'+x.e+'</b><em>'+dn(x.a,x.e)+'</em></summary>'
+    return '<details class="gcr'+(x.bad?ok?' k':' x':'')+'" data-rk="'+esc(x.k)+'"><summary><span>'+(x.b?esc(x.b)+'반 ':'')+esc(x.l)+' '+esc(x.k)+(x.fx?'<small>🔧 로이스 값으로 고침 '+x.fx.a+'→'+x.fx.q+'</small>':'')+(ok?'<small>✓ 내 값이 맞다고 확인함</small>':'')+(x.soft?'<small>발송0 '+x.z+'대 빼면 같음</small>':'')+(x.gy?'<small>경유 '+x.gy.map(g=>esc(g.car+(g.to?' (최종 '+g.to+')':''))).join(', ')+' · 대수에서 뺌</small>':'')+(x.no?'<small>배치표에 없는 이름</small>':'')+'</span><b>'+x.a+'</b><b>'+x.e+'</b><em>'+dn(x.a,x.e)+'</em></summary>'
       +'<div class="gcv">'+(x.v.length?x.v.map((v,i)=>'<p class="'+(v.q?'':'z')+'"><span>'+(i+1)+'. '+esc(v.car||'차번 없음')+(v.tr?' · 샤시 '+esc(v.tr):'')+(v.tm?' · 상차 '+esc(v.tm):'')+'</span><b>'+(v.q?v.q.toLocaleString()+'개':'발송0')+'</b></p>').join(''):'<p><span>로이스 출고에 이 노선 차가 없어요</span></p>')
       +(x.z?'<p class="gcnote">발송0 = 짐 없이 등록된 차(주간 전산 오등록일 때가 많아요)</p>':'')
       +'<div class="ginbt">'+(fi>=0&&!x.fx?'<button class="btn sm" type="button" data-cfx="'+fi+'">로이스 '+x.e+'대로 고치기</button>':'')+(x.fx?'<button class="btn sm ghost" type="button" data-cun="'+esc(x.k)+'">고친 것 취소</button>':'')+(x.ln?'<button class="btn sm ghost" type="button" data-cln="'+esc(x.ln)+'">✏️ 내 글 줄 고치기</button>':'')+(x.bad?'<button class="btn sm ghost" type="button" data-cok="'+esc(x.k)+'">'+(ok?'확인 취소':'✓ 내 값이 맞아요')+'</button>':'')+'</div></div></details>'}).join('');
