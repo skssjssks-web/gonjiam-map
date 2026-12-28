@@ -393,7 +393,7 @@ var KS=["z","N","M","mu","kon","plt","ich","E","pvIn","pvTxt","txIn","txD","wd",
 ["pointerdown","click","input","change","keydown"].forEach(function(k){document.addEventListener(k,function(e){if(e.isTrusted)act=Date.now()},true)});
 function cls(){try{document.documentElement.classList.toggle("giwp",on());document.documentElement.classList.toggle("giadm",!!(P.__GIADM&&P.__GIAW))}catch(e){}}cls();setInterval(cls,2000);
 /* 기준 = 서버가 받은 PC 조건(cur/plan). 없거나 이 화면이 그 조건을 아직 안 받았으면(관제앱 S.pubD 다름) 보내지 않음 — 12-06 02:34 엔진 탭의 옛 조건(금)이 통째로 실린 사고 */
-function base(){try{var c=(P.__GI_DB||{})["cur/plan"];if(!c||typeof c.d!=="string")return null;if(!window.__giPL.S.pubD)return null;return JSON.parse(c.d)||null}catch(e){return null}}
+/* PG1228 12-28 18:25 사고: 이 화면이 18:16~17 마스터 조건(용인 1·비교일 11-02)을 아직 못 받은 채 손대자, 서버 최신 조건과 다른 옛 칸까지 「바꾼 칸」으로 보내 되돌림 → 기준 = 이 화면이 마지막으로 받은 조건(S.pubD). 사람이 이 화면에서 바꾼 칸만 감. 끄기 gj_pg28="0" */function base(){try{var c=(P.__GI_DB||{})["cur/plan"];if(!c||typeof c.d!=="string")return null;var pd=window.__giPL.S.pubD;if(!pd)return null;var o2=true;try{o2=localStorage.getItem("gj_pg28")!=="0"}catch(x){}return JSON.parse(o2?pd:c.d)||null}catch(e){return null}}
 function diff(){var b=base(),s;if(!b)return null;try{s=JSON.parse(window.__giPL.snap())}catch(e){return null}var o={},n=0;KS.forEach(function(k){if(JSON.stringify(s[k])!==JSON.stringify(b[k])){o[k]=void 0===s[k]?null:s[k];n++}});return n?o:null}
 function send(){tm=0;if(!on())return;var d=diff();if(!d)return;var g=JSON.stringify(d);if(g===last)return;last=g;P.__giPlan({k:"set",set:d}).catch(function(){last=""})}
 window.__giPlsHook=function(){try{if(on()&&Date.now()-act<8000){clearTimeout(tm);tm=setTimeout(send,700)}}catch(e){}};
