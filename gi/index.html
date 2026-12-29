@@ -1236,7 +1236,7 @@ var no=function(){return Promise.resolve()};
 /* 마스터 계정 손 입력(12-05 「Gi 입력 전부」): 인원·장비·근태 달력·청소·공지 지우기·전화·임시직·휴무 근태·링고벨 문서를 사람이 누른 직후(20초 안)에만 서버(rv_gi_adm_set)로 → 모니터링 PC 가 관제앱 db 에 넣는다 */
 var ACT=0;['pointerdown','click','input','change','keydown'].forEach(function(k){document.addEventListener(k,function(e){if(e.isTrusted)ACT=Date.now()},true)});
 function AQ(pp){try{return !E()&&Date.now()-ACT<20000&&!!(P.__giAdmOk&&P.__giAdmOk(pp))}catch(e){return false}}
-function aw(pp,o){return P.__giAdm(pp,o==null?null:cp(o)).then(function(){if(o==null)delete G()[pp];else G()[pp]=cp(o);try{window.__giPush([pp])}catch(e){}})}
+function aw(pp,o){return P.__giAdm(pp,o==null?null:cp(o)).then(function(){if(o==null)delete G()[pp];else{var c=cp(o);if(pp.indexOf("people/")===0)delete c.pv;G()[pp]=c}try{window.__giPush([pp])}catch(e){}})}
 function Q(path,W){W=W||[];var q={where:function(a,o,v){return Q(path,W.concat([[a,o,v]]))},orderBy:function(){return q},limit:function(){return q},startAfter:function(){return q},get:function(){var m=mw(path,1);return m?m.then(function(){return qs(path,W)},function(){return qs(path,W)}):Promise.resolve(qs(path,W))},
  onSnapshot:function(f){var s={c:path,f:f,w:W};subs.push(s);mw(path,1);setTimeout(function(){try{f(qs(path,W))}catch(e){}},0);return function(){var i=subs.indexOf(s);i>=0&&subs.splice(i,1)}}};return q}
 function D(path,id){return{id:id,path:path+'/'+id,get:function(){if(path==='vehx'&&id==='idx'&&!G()['vehx/idx']&&P.__giVeh)return P.__giVeh('*').then(function(d){return{id:id,exists:true,ref:{id:id,path:'vehx/idx'},data:function(){return cp(d)}}},function(){return sd(path,id)});if(path==='veh'&&!G()['veh/'+id]&&P.__giVeh)return P.__giVeh(id).then(function(d){return d?{id:id,exists:true,ref:{id:id,path:'veh/'+id},data:function(){return cp(d)}}:sd(path,id)},function(){return sd(path,id)});var m=mw(path+'/'+id);return m?m.then(function(){return sd(path,id)},function(){return sd(path,id)}):Promise.resolve(sd(path,id))},set:function(o,opt){var pp=path+'/'+id;if(E())return ew(pp,o);if(pp!=='ringo/'+id&&AQ(pp)){var o3=cp(o)||{};if(opt&&opt.merge&&G()[pp]){var b3=cp(G()[pp]);for(var k3 in o3)b3[k3]=o3[k3];o3=b3}return aw(pp,o3)}if(path==='private/g15/q'||/^private[/](geni|geni_q|fixq|monfix)$/.test(pp)){G()[pp]=cp(o);window.__giPush([pp]);return Promise.resolve()}if(path==='ringo'&&P.__giAdm){if(!AQ(pp))return Promise.resolve();var o2=cp(o);return P.__giAdm(pp,o2).then(function(){G()[pp]=o2})}if(P.__giDbw&&/^(cur[/]today|private[/]cmd|private[/]bcm|private[/]in_check|private[/]apply_\d{4}-\d\d-\d\d|private[/]learn[/]items[/][A-Za-z0-9]{6,24}|scan[/]\d{4}-\d\d-\d\d)$/.test(pp)){var o4=cp(o)||{};if(opt&&opt.merge&&G()[pp]){var b4=cp(G()[pp]);for(var k4 in o4)b4[k4]=o4[k4];o4=b4}return P.__giDbw(pp,o4).then(function(){G()[pp]=o4;window.__giPush([pp])},function(){})}return pp==='private/trkq'&&P.__giTrk?P.__giTrk(cp(o)):pp==='private/hbord'&&P.__giOrd?P.__giOrd(cp(o)):(path==='hbmemo'||pp==='private/vmemo'||pp==='private/g15x')&&P.__giIn?P.__giIn(pp,cp(o)).then(function(){window.__giPush([pp])}):Promise.resolve()},update:function(o){var pp=path+'/'+id;if(E()){var d0=G()[pp];if(!d0)return Promise.reject(new Error('not-found'));var d1=JSON.parse(JSON.stringify(d0));for(var k0 in o)d1[k0]=o[k0];return ew(pp,d1)}if(AQ(pp)){var u0=G()[pp];if(!u0)return Promise.reject(new Error('not-found'));var u1=cp(u0);for(var k1 in o)u1[k1]=o[k1];return aw(pp,u1)}if(path==='private/g15/q'&&G()[pp]){var d=G()[pp];for(var k in o)d[k]=o[k];window.__giPush([pp])}return Promise.resolve()},delete:function(){var pp=path+'/'+id;return E()?ew(pp,null):AQ(pp)?aw(pp,null):no()},acquire:function(){return Promise.resolve({release:no})},
@@ -1414,7 +1414,7 @@ window.__GIAW=false;function admProbe(){return rpc('rv_gi_adm_set',{p_token:TOK,
 /* 12-05 「Gi 입력 전부」: 마스터 계정이 고칠 수 있는 문서(서버 rv_gi_adm_set 과 모니터링 ADMK 가 같은 목록). o=null 이면 지우기 */
 const ADM_RX=/^((people|equip|pcal|clean|notice)\/[A-Za-z0-9_-]{1,40}|ringo\/\d{4}-\d\d-\d\d|private\/(tmp|hwork|gjstf|gicmd))$/;/* 12-07 전화 문서 2개(contacts/phones·private/phones)는 통째 덮어쓰기로 다른 직원 칸이 지워질 수 있어 gi_ph_safe 서버 길이 생길 때까지 Gi 에서 쓰지 않음 */
 window.__giAdmOk=pp=>!!(window.__GIAW&&ME&&ME.admin&&ADM_RX.test(String(pp||'')));
-window.__giAdm=async function(pp,o){if(!window.__GIAW||o===undefined||!ADM_RX.test(String(pp||'')))throw new Error('off');let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}
+window.__giAdm=async function(pp,o){if(!window.__GIAW||o===undefined||!ADM_RX.test(String(pp||'')))throw new Error('off');o=await pvMove(pp,o);let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}
   if(!j||!j.ok){toast(j&&j.err==='role'?'마스터 계정만 고칠 수 있습니다':j&&j.err==='busy'?'너무 자주 바꿨습니다 · 1분 뒤 다시 해 주세요':j&&j.err==='form'?'저장할 수 없는 모양입니다 (너무 큼)':'저장하지 못했습니다 · 통신을 확인해 주세요');throw new Error('save')}
   if(o===null){delete LIVE.db[pp];LIVE.have[pp]=Date.now()}else LIVE.db[pp]=o;ADMS.n++;ADMS.at=Date.now();return true};
 const ADMS={n:0,at:0};
@@ -1444,7 +1444,19 @@ window.__giVph=async function(k,v){try{if(window.__ENG&&window.__ENG.on)return f
 window.__GIDIR=false;const DIR_RX=/^(cur\/today|private\/(cmd|bcm|in_check|apply_\d{4}-\d\d-\d\d|learn\/items\/[A-Za-z0-9]{6,24})|scan\/\d{4}-\d\d-\d\d)$/;
 function dirOk(){try{return !!(window.__GIDIR&&ME&&ME.admin&&!(window.__ENG&&window.__ENG.on)&&Date.now()-(window.__giHumanAt||0)<90000)}catch(e){return false}}
 function dirPush(pp){try{const w=$('liveF')&&$('liveF').contentWindow;w&&w.__giPush&&w.__giPush([pp])}catch(e){}}
-async function dirPut(pp,o){let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}return j}
+/*AC1229 (마스터 12-29 23:37 「인사기록카드는 상위관리자들까지만 볼수있게해」): people 문서는 조장 등급에도 내려가므로 그 안의 pv(생년월일·휴직/병가·재입사일·사원 전화 등)는 떼어 private/phones 그 사람 칸에 합친 뒤 people 을 저장. 옮기기 실패면 people 도 안 씀. 서버는 빈 글자로 못 지우므로 지운 칸은 "-" 로 적고 읽을 때(__giPvc) 빈 칸으로 봄 */
+let PHQ=Promise.resolve();
+async function pvMove(pp,o){const m=/^people\/([A-Za-z0-9_-]{1,40})$/.exec(String(pp||''));if(!m||!o||typeof o!=='object'||!('pv'in o)&&LIVE.db[pp])return o;const id=m[1],isN=!LIVE.db[pp],pv=o.pv||{},q=Object.assign({},o);delete q.pv;if(!pv||typeof pv!=='object')return q;
+  const cur=(LIVE.db['private/phones']||{})[id]||{},n={},ct=LIVE.db['contacts/phones']||{},cb=ct[id]||{};
+  if(isN){for(const k in cur)if(cur[k]&&cur[k]!=='-')n[k]='-'}/* 지운 사람 번호를 새 사람이 이어받을 때 옛 값이 안 섞이게 */
+  for(const k in pv){if(k==='__ct')continue;let v=pv[k];if(v==null)continue;if(k==='ph'){v=String(v).replace(/\D/g,'');if(!v)continue}if(v===''){if(k!=='ph'&&(cur[k]&&cur[k]!=='-'||k==='bus'&&cb.bus&&cb.bus!=='-'))n[k]='-';continue}if(JSON.stringify(cur[k])!==JSON.stringify(v))n[k]=v;else delete n[k]}
+  if(Object.keys(n).length){const j=await dirPut('private/phones',{[id]:n});if(!j||!j.ok){toast('저장하지 못했습니다 · 통신을 확인해 주세요');throw new Error('save')}
+    const d=Object.assign({},LIVE.db['private/phones']||{});d[id]=Object.assign({},d[id]||{},n);LIVE.db['private/phones']=d;dirPush('private/phones');
+    const c={};if(n.bus==='-'&&cb.bus)c.bus='-';if(isN&&n.ph&&cb.ph)c.ph='-';if(Object.keys(c).length){const k=await dirPut('contacts/phones',{[id]:c});if(k&&k.ok){const e=Object.assign({},LIVE.db['contacts/phones']||{});e[id]=Object.assign({},e[id],c);LIVE.db['contacts/phones']=e;dirPush('contacts/phones')}}}
+  return q}
+window.__giPvc=f=>{if(!f||typeof f!=='object')return f;const o={};for(const k in f)o[k]=f[k]==='-'?'':f[k];return o};
+function dirPut(pp,o){if(pp!=='private/phones'&&pp!=='contacts/phones')return dirPut1(pp,o);const p=PHQ.then(()=>dirPut1(pp,o));PHQ=p.catch(()=>{});return p}/* 전화 문서는 서버가 읽고 합쳐 쓰므로 한 줄로 */
+async function dirPut1(pp,o){let j=null;try{j=await rpc('rv_gi_adm_set',{p_token:TOK,p_path:pp,p_body:o})}catch(e){}return j}
 window.__giDirOk=dirOk;
 /* GM1218 (12-18 마스터 「Gi 배차시트가 메인, 구글 시트는 따라 읽게」): 증회차표 기입 정본 cur/jcin 을 Gi 서버에 저장(마스터 계정만, 판 번호 rev 가 같을 때만 → 겹쳐도 줄 안 잃음). 안쪽 화면(app.html GM1218)이 부름. 되돌리기 = 이 함수 빼기(안쪽은 예전처럼 시트에 바로 씀) */
 window.__giJcin=async function(b,rev){let j=null;try{j=await rpc('rv_gi_jcin_put',{p_token:TOK,p_body:b,p_rev:rev})}catch(e){}
@@ -1456,7 +1468,7 @@ window.__giDbw=async function(pp,o){if(dirOk()&&DIR_RX.test(String(pp||''))){con
 /* 직원 전화(관제앱 v994 pvViaPeople 이 people 로 보낼 때 같이): Gi 서버 private/phones·contacts/phones 에 그 사람 칸만 합침(번호·버스만, 빈 글자는 안 지움) */
 window.__giPh=async function(a){try{if(!dirOk()||!a||typeof a!=='object')return;for(const id in a){const f=a[id]||{};if(!/^[A-Za-z0-9_-]{1,40}$/.test(id))continue;const ph=String(f.ph||'').replace(/\D/g,''),bus=f.bus==null?'':String(f.bus);if(!ph&&!bus)continue;
     const o={};if(ph)o.ph=ph;if(bus)o.bus=bus;const j=await dirPut('private/phones',{[id]:o});if(j&&j.ok){const d=Object.assign({},LIVE.db['private/phones']||{});d[id]=Object.assign({},d[id]||{},o);LIVE.db['private/phones']=d;dirPush('private/phones')}
-    const ct=LIVE.db['contacts/phones']||{};if(ph&&(f.__ct||ct[id])){const c={ph:ph};if(bus)c.bus=bus;const k=await dirPut('contacts/phones',{[id]:c});if(k&&k.ok){const e=Object.assign({},ct);e[id]=Object.assign({},e[id]||{},c);LIVE.db['contacts/phones']=e;dirPush('contacts/phones')}}}}catch(e){}};
+    const ct=LIVE.db['contacts/phones']||{},pb=/^(상위관리자|반장|조장|조반장)$/.test((LIVE.db['people/'+id]||{}).role||'')/*AC1229 동료 연락처 문서(조장 등급도 받음)에 사원 번호는 안 넣고 탑승지만*/;if(pb?ph&&(f.__ct||ct[id]):bus&&f.__ct){const c=pb?{ph:ph}:{};if(bus)c.bus=bus;const k=await dirPut('contacts/phones',{[id]:c});if(k&&k.ok){const e=Object.assign({},ct);e[id]=Object.assign({},e[id]||{},c);LIVE.db['contacts/phones']=e;dirPush('contacts/phones')}}}}catch(e){}};
 /* 배차 시트 쓰기: 폰 마스터가 누른 뒤 90초 동안은 폰이 시트 다리로 바로 읽고 씀(관제앱 cbSheetWrite 그대로) */
 /* 한 번 누름(arm) = 한 번 쓰기(beg~end). 쓰는 동안만 시트 쓰기 허용, 그동안 폰 자동 동기화는 쉼 */
 const SW={arm:0,act:0};window.__giSWarm=function(){if(dirOk())SW.arm=Date.now()+90000;return Date.now()<SW.arm};
@@ -1548,7 +1560,7 @@ async function appBuild(info,buf,hsig){let blob=null;{
   // 일반 사원 전화(private/phones): 서버가 마스터·상위관리자에게만 내려 준다. 받은 사람 화면에서만 보이게 조건을 푼다.
   html=html.split('pvOf=s=>{const a=PV();return a&&a.phones&&a.phones[s]||null}').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"];return a&&a.phones&&a.phones[s]||g&&g[s]||null}');
   // v978(12-07): pvOf 가 people pv 칸까지 합쳐 보이게 바뀜 → 같은 뜻으로 서버 사본(번호)도 보이게
-  html=html.split('pvOf=s=>{const a=PV(),b=a&&a.phones&&a.phones[s]||null,').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"],b=a&&a.phones&&a.phones[s]||g&&g[s]||null,');
+  html=html.split('pvOf=s=>{const a=PV(),b=a&&a.phones&&a.phones[s]||null,').join('pvOf=s=>{const a=PV(),g=(parent.__GI_DB||{})["private/phones"],b=(parent.__giPvc||(x=>x))(a&&a.phones&&a.phones[s]||g&&g[s]||null),');
   // 12-07 20:12 엔진 탭 「시트 get_values 실패」 = 관제앱이 시트 답을 20초만 기다림. 회사 PC 는 서버 대신 길(줄 서서 부름)이라 켤 때 몰리면 20초를 넘김 → Gi 안에서는 읽기 60초·쓰기 90초 기다림
   html=html.split('const i=/^(update|append|batch|fire)/.test(String(e))?4e4:2e4;').join('const i=/^(update|append|batch|fire)/.test(String(e))?9e4:6e4;');
   // 12-08 Gi 창고 정본: 보관함 원문 읽기(vaultGet) — ① 항목 문서가 거울에 없으면 창고 원문(gi/m/v)에서 바로 ② 창고 원문은 기사 이름 지운 판(nn)이라 지문이 달라도 받음
