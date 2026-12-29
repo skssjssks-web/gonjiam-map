@@ -1302,6 +1302,7 @@ function pqRender(it){if(PQCUR!==it)return;
   $('sb').querySelectorAll('.nb .r').forEach(r=>r.addEventListener('click',()=>{const p=ST.find(q=>q[5]===r.dataset.c);if(p){PQCUR=null;if(PH!=='out')phSet('out');pick(p)}}))}
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const q=$('q').value.trim();if(q.length>=2){clearTimeout(PQT);$('q').blur();pqRun(q,false)}}});
 $('q').addEventListener('focus',()=>{const q=$('q').value.trim();if(q.length>=2&&q===PQQ&&PQ.length)pqBox().hidden=false});
+/*SU1229 마스터 12-29 「검색후 키보드가 아래로 자연스럽게 사라지게해 · 모든 검색기능 통일」: 결과를 밀거나 2초 쉬면(폰만) 키보드 내림*/{let t=0;const q=$('q'),dn=()=>{document.activeElement===q&&q.blur()};document.addEventListener('touchmove',e=>{e.target!==q&&dn()},{capture:true,passive:true});q.addEventListener('input',()=>{clearTimeout(t);const v=q.value;if(v.trim().length<2||!matchMedia('(pointer:coarse)').matches)return;t=setTimeout(()=>{const h=[...document.querySelectorAll('#bsr button,#bsr .pr')].some(e=>e.offsetParent);h&&q.value===v&&dn()},2000)})}
 
 if(innerWidth<400)$('q').placeholder='점소·장소 검색';store.del('gj_map_pw');{const t=store.get('gj_rv_tok');if(t){$('ge').textContent='확인 중…';$('gf').hidden=true;openWith(t).then(ok=>{if(!ok)$('gf').hidden=false})}else showGate('')}
 
