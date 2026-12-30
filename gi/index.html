@@ -2296,6 +2296,7 @@ async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();i
     Object.keys(G).forEach(cat=>{const L=G[cat],rt=cat==='로이스 노선 대조'?x=>[String(x).replace(/^로이스 노선 대조 — /,'').split(' 우리 ')[0].replace(/\+덕양쿠팡$/,'')]:null;if(L.length>=5)reds.push({k:'g'+ginHash(cat+L.join('|')),t:cat+' '+L.length+'곳 (아래 펼쳐 보기)',list:L.map(s=>s.replace(cat+' — ','')),rt:rt?[].concat(...L.map(rt)):null});else L.forEach(s=>{red('c'+ginHash(s),s);if(rt)reds[reds.length-1].rt=rt(s)})});
     c.ok.forEach(t=>oks.push(String(t).replace(/^지니 검산 · /,'')))}
   if(T.ch.length)info.push('글 정리 '+T.ch.length+'곳(숫자는 안 바꿈): '+T.ch.slice(0,3).join(' · '));
+  let x31=null;if(I.R){try{x31=ip31Chk(I.R(),raw,d,red,oks)}catch(e){console.warn('ip31Chk',e);red('x31err','타허브 잔류·양식에 없는 줄을 못 살펴봤어요 · 글을 한번 봐 주세요')}}
   let sr=null;const S=o.staff;
   if(S&&S.s){const s=S.s,ps=[s.line,s.free,s.mu,s.mgr,s.sam,s.sig];
     if(s.date&&s.date!==d)red('sdate','원청 시트 날짜 '+s.date+' ↔ 고른 날짜 '+d+' 가 달라요');
@@ -2315,7 +2316,7 @@ async function ginCheckCore(d,raw,o){o=o||{};const I=o.I||await ginInnerWait();i
     if(c&&!ex){try{jg=jgReview({d,T,c,bd,cmp,fix,I,lc,lt,pvp,ocx:gx.some(x=>x.k==='oc')})}catch(e){jg=null}}
     if(jg&&lo&&li&&cmp&&chk&&chk.some(x=>x.k==='gc')&&chk.some(x=>x.k==='oc')&&!reds.length&&!jg.it.length&&!jg.ton.length&&!jg.typo.length)oks.push('재검토 · 로이스와 노선별 대수·입고공차·출고공차를 맞춰 봤고 고칠 곳 없음 ✅')}
   let x8=null;if(in28On()){try{x8=in28Core({d,T,c,bd,lo,li,chk,cmp,reds,wait,staff:S,eng:o.eng,I,pvp})}catch(e){x8=null;reds.push({k:'n8err',t:'항목별 대조 결과판을 못 만들었어요 → 타허브·투입인원은 대조 못 함 · 아래 표로 확인해 주세요',hard:false,nl:1})}if(x8&&o.eng&&x8.na.length)info.push('🟡 '+x8.na.join(' · '))}
-  return glMark({x8,d,raw,T,c,bd,old,fix,cmp,chk,jg,lo:lo&&Object.assign({src:lo.src,n:lo.n},lo.j&&lo.j.gy?{gy:lo.j.gy}:{}),li:li&&{src:li.src,n:li.n},wait,reds,oks,info,sr,staff:S||null,h:ginHash(raw+'|'+JSON.stringify(fix)+'|'+(S?S.at:'')),at:Date.now(),lfix})}
+  return glMark({x8,x31,d,raw,T,c,bd,old,fix,cmp,chk,jg,lo:lo&&Object.assign({src:lo.src,n:lo.n},lo.j&&lo.j.gy?{gy:lo.j.gy}:{}),li:li&&{src:li.src,n:li.n},wait,reds,oks,info,sr,staff:S||null,h:ginHash(raw+'|'+JSON.stringify(fix)+'|'+(S?S.at:'')),at:Date.now(),lfix})}
 /* GL1219 (마스터 12-19 「Gi 내출고분도 사진판독과 내출고분 텍스트 스스로 강화되어 업그레이드 되도록, 입력할수록 더 정확해져야」)
    Gi 학습 장부 = Gi 서버 eng/ginlearn (마스터 계정만 읽고 씀, 다른 폰에 안 내려감).
    배우는 때 = 마스터가 직접 반영 단추를 누를 때(엔진 자동 반영은 안 배움) · 중계 인수인계 판독을 반영할 때 · 읽은 글을 ② 칸에 넣을 때.
@@ -2407,7 +2408,7 @@ function ginOpenReds(R,ack){ack=glAckMerge(R,ack||{});return R.reds.filter(r=>r.
 /* 반영 본체: prov(옛 칸 유지) + 보관함 + 기록, 바꾸기 전 백업, 서버에서 다시 읽어 확인 */
 async function ginApplyCore(R,how){const d=R.d,o0=R.bd&&R.bd.o;if(!o0)throw new Error('출고분 글을 못 읽어 반영할 수 없어요');
   const old=await ginProv(d),o=Object.assign({},o0),now=Date.now(),ack=Object.keys(ginAckGet0(d));
-  ['relay','disp','shT','early','xfer','tx','dayFix','dcNote','pp','ppd','ppn','ppx','stfh','stfb','ppSrc','sheetStf','hubrec','hubrule'].forEach(k=>{if(old&&old[k]!=null&&o[k]==null)o[k]=old[k]});
+  ['relay','disp','shT','early','xfer','tx','dayFix','dcNote','pp','ppd','ppn','ppx','stfh','stfb','ppSrc','sheetStf','hubrec','hubrule'].forEach(k=>{if(old&&old[k]!=null&&o[k]==null)o[k]=old[k]});ip31Put(o,old,R);
   const S=R.staff,sr=R.sr;
   if(S&&S.s){const s=S.s;o.sheetStf={tot:s.sum,line:s.line,free:s.free,mu:s.mu,mgr:s.mgr,sam:s.sam,sig:s.sig,hd:s.hacha,rec:s.rec};
     const pv=sr&&sr.P||{};o.stfh=Object.assign({},pv.stfh||{},{총:s.sum,노선계:s.line,조반장:s.mgr,신호수:s.sig,삼분류:s.sam,프리:s.free,무분류:s.mu});if(sr29On())sr29Stfh(o.stfh,R.raw);
@@ -2583,6 +2584,7 @@ function in28Act(s,R){const X=R.x8,mv=X.mv,m=X.m,K=R.chk||[],ck=k=>K.find(x=>x.k
     if(!ty.length&&rs!=null)fx.push({lb:'금일 '+rs+'톤(노선 합)으로 고치기',gh:1,op:[['tt',rs]]});return {it:'tt',g:'tt',q:'금일잔류가 안 맞아요 · 내 글 '+(m.tt==null?'빈칸':m.tt+'톤')+' ↔ 노선별 잔류 합 '+f1(rs)+'톤',nt:ty.length?'👉 노선 줄에 잔류 톤 글자가 잘못된 곳이 있어요('+ty.map(i=>L[i].trim().split(/\s+/).slice(0,2).join(' ')).join(' · ')+') · 그 줄을 먼저 고쳐 주세요':'요약이 틀렸는지, 노선 한 줄의 「잔」 톤이 빠졌는지 봐 주세요',fx,ed:['tt'].concat(ty.map(i=>'L|'+i)),pick:1}}
   if(z=s.match(/^출고분 글 인원 (\d+)명 ≠ 원청 시트 계 (\d+)명/))return {it:'staff',g:'staff',q:'투입인원이 달라요 · 내 글 '+z[1]+'명 ↔ 원청 시트 '+z[2]+'명',nt:'반영은 원청 시트 기준으로 들어가요',fx:[{lb:'글도 '+z[2]+'명으로 고치기',op:[['ppT',+z[2]]]}],ed:['ppT']};
   if(/^투입인원 — /.test(s)){const S=R.staff&&R.staff.s;return {it:'staff',g:'staff',q:s.replace(' — ',' · '),sr:!S||S.sum==null,fx:S&&S.sum!=null?[{lb:S.sum+'명 넣기',op:[['ppT',S.sum]]}]:[],ed:S&&S.sum!=null?['ppT']:[]}}
+  if(z=ip31Act(s,R))return z;
   if(/^노선별 인원/.test(s))return {it:'staffr',g:'staffr',y:/총원만 넣고/.test(s),q:s.replace(' · ',' — '),fx:[],ed:[]};
   if(/^원청 시트/.test(s))return {it:'staff',g:'staffx',plain:1,q:s,sr:1,fx:[],ed:[]};
   if(/^글에 적힌 날짜|^② 글은|^날짜가 달라요/.test(s)){const td=ginTxtDate(R.raw);return {it:'etc',g:'date',q:s,fx:td&&td!==R.d?[{lb:'작업일을 '+ginMD(td)+'로 맞추기',day:td}]:[],ed:[]}}
@@ -2640,7 +2642,7 @@ function in28Html(R,ack,old){const h=in28Html0(R,ack,old);return h&&ip30On()?h.r
 function in28Html0(R,ack,old){const X=R.x8;if(!X)return null;const F=GIC.f28=[],O=GIC.o28=GIC.o28||{},G=in28Groups(R,ack),op=G.filter(g=>g.open),ak=G.filter(g=>!g.open),dt=(id,x)=>'data-i8d="'+esc(id)+'"'+(O[id]||x&&O[id]!==false?' open':''),fb=(f,c)=>{F.push(f);return '<button class="btn sm'+(c||f.gh?' ghost':'')+'" type="button" data-i8f="'+(F.length-1)+'">'+esc(f.lb)+'</button>'},pk=id=>GIC.pk8&&GIC.pk8[id]?in28Fld(R,[GIC.pk8[id]],'p'+id):'';
   const cars=n=>{const x=R.cmp&&R.cmp.rows.find(y=>y.k===n);return x&&x.v.length?'<details class="i8s" '+dt('c:'+n)+'><summary>로이스 차 '+x.v.length+'대 보기</summary>'+x.v.map((v,i)=>'<p>'+(i+1)+'. '+esc(v.car||'차번 없음')+(v.tr?' · 샤시 '+esc(v.tr):'')+(v.tm?' · 상차 '+esc(v.tm):'')+' · '+(v.q?v.q.toLocaleString()+'개':'<b>짐 없음(발송0)</b>')+'</p>').join('')+'</details>':''};
   const card=(g,i)=>{F.push({ak:g.ks});const a=F.length-1;let b=g.fx.map(f=>fb(f)).join('');if(g.sr)b+='<button class="btn sm" type="button" data-i8s="1">원청 시트 읽기</button>';if(g.lo)b+='<button class="btn sm" type="button" data-i8r="1">로이스 다시 찾기</button>';
-    if(!g.hard)b+='<button class="btn sm'+(g.rec==='mine'?'':' ghost')+'" type="button" data-i8a="'+a+'">'+(g.y||g.lo?'대조 없이 넘어가기':g.plain||/^(etc|staffr)$/.test(g.it)||g.rows.length?'맞아요 · 그대로 둘게요':'내 값이 맞아요')+'</button>';
+    if(!g.hard&&!g.nk)b+='<button class="btn sm'+(g.rec==='mine'?'':' ghost')+'" type="button" data-i8a="'+a+'">'+(g.y||g.lo?'대조 없이 넘어가기':g.plain||/^(etc|staffr)$/.test(g.it)||g.rows.length?'맞아요 · 그대로 둘게요':'내 값이 맞아요')+'</button>';
     const ed=in28Fld(R,g.ed,'g'+g.g);return '<div class="i8c'+(g.y?' y':'')+'" data-g="'+esc(g.g)+'"><p class="i8q"><i>'+(i+1)+'</i><span>'+esc(g.q)+'</span></p>'+(g.nt?'<p class="i8n">'+esc(g.nt)+'</p>':'')+(g.root?'<p class="i8n">👆 위의 것을 먼저 고치면 저절로 맞을 수 있어요</p>':'')
       +(g.rows.length>8?'<details class="i8s" '+dt('r:'+g.g)+'><summary>'+g.rows.length+'곳 펼쳐 보기</summary>':'')+g.rows.map(r=>'<div class="i8r"><span>'+esc(r.sq||r.q)+'</span>'+r.fx.map(f=>fb(f,1)).join('')+'</div>').join('')+(g.rows.length>8?'</details>':'')+(g.car?cars(g.car):'')+'<div class="i8b2">'+b+'</div>'+(ed||g.pick?'<details class="i8s" '+dt('e:'+g.g,g.hard)+'><summary>✏️ 직접 고치기</summary>'+ed+(g.pick?in28Pick('k'+g.g)+pk('k'+g.g):'')+'</details>':'')+(g.hard?'<p class="i8n"><b>글을 고쳐야 반영할 수 있어요</b></p>':'')+'</div>'};
   const it=in28Items(R);if(G.some(g=>g.it==='etc'))it.unshift({k:'etc',n:'글·날짜·이름',a:'–',e:'–',why:[]});if(G.some(g=>g.it==='lois'))it.unshift({k:'lois',n:'로이스 기록',a:'–',e:'없음',why:[]});
@@ -2651,7 +2653,7 @@ function in28Html0(R,ack,old){const X=R.x8;if(!X)return null;const F=GIC.f28=[],
   let h='<div class="i8"><div class="i8h"><h3>확인할 것</h3><p>'+(op.length?'<b class="'+(op.some(g=>!g.y)?'x':'y')+'">'+op.length+'개 남음</b>':'<b class="k">없음 · 반영할 수 있어요</b>')+'</p></div>'+op.map(card).join('');
   if(U.length)h+='<div class="i8u"><span>✏️ 고친 것 '+U.length+'개 · '+esc(U.slice(-3).map(x=>x.lb).join(' / '))+'</span><button class="btn sm ghost" type="button" data-i8u="1">마지막 것 되돌리기</button></div>';
   if(ak.length)h+='<details class="i8s" '+dt('ack')+'><summary>✓ 확인한 것 '+ak.length+'개</summary>'+ak.map(g=>{const lk=g.ks.find(k=>R.lack&&R.lack[k]);F.push({un:g.ks});return '<div class="i8r"><span>'+esc(g.q)+(lk?' <small>🧠 전에 '+R.lack[lk].n+'번 맞다고 하심</small>':'')+'</span><button class="btn sm ghost" type="button" '+(lk?'data-gln="'+esc(lk)+'"':'data-i8n="'+(F.length-1)+'"')+'>'+(lk?'이번엔 볼게요':'취소')+'</button></div>'}).join('')+'</details>';
-  h+='<div class="i8h"><h3>대조 결과</h3>'+sum+'</div><div class="i8t"><div class="i8i hd"><span>항목</span><span>내 출고분</span><span>로이스·<wbr>기준</span><span>결과</span></div>'+rows+'</div><p class="i8n">줄을 누르면 근거와 고치는 칸이 나와요</p>';
+  h+=ip31Mem(R,dt);h+='<div class="i8h"><h3>대조 결과</h3>'+sum+'</div><div class="i8t"><div class="i8i hd"><span>항목</span><span>내 출고분</span><span>로이스·<wbr>기준</span><span>결과</span></div>'+rows+'</div><p class="i8n">줄을 누르면 근거와 고치는 칸이 나와요</p>';
   const ty=(R.jg&&R.jg.typo)||[];if(ty.length)h+='<div class="i8c y"><p class="i8q"><span>글자도 한번 봐 주세요 '+ty.length+'곳</span></p>'+ty.map(x=>{const [l,n]=x.ln.split(' '),i=in28Rl(R.raw.replace(/\r/g,'').split('\n'),l,n);return '<p class="i8n">'+esc(x.ln+' · '+x.w)+'</p>'+(i>=0?in28Fld(R,['L|'+i],'t'+i):'')}).join('')+'</div>';
   return h+'<details class="i8s" '+dt('old')+'><summary>자세한 대조표 · 재검토 · 학습 기록</summary>'+old+'</details></div>'}
 /* 글 고치기 → 되돌리기 쌓기 → 다시 검수. 학습(글자 고침)이 숫자 고침을 배우지 않게 처음 글(t0)에도 같이 적용 */
@@ -2666,9 +2668,10 @@ function in28Do(R,ops,lb,fixr){lb=in28Lb(ops,fixr);const T=$('ginT'),t0=T.value,
   if(t!==t0){T.value=t;if(!GIN.td)GIN.td=GIN.d;ginDraft(1);ginGate()}if(JSON.stringify(fx)!==JSON.stringify(f0))ginFixSet(R.d,fx);toast('고쳤어요 · 다시 대조합니다');ginCheck()}
 function in28Bind(B,R){const F=GIC.f28||[],q=(s,f)=>B.querySelectorAll('.i8 '+s).forEach(x=>f(x));
   q('[data-i8d]',x=>x.addEventListener('toggle',()=>{GIC.o28[x.dataset.i8d]=x.open}));
-  q('[data-i8f]',x=>x.onclick=()=>{const f=F[+x.dataset.i8f];if(!f)return;if(f.day){GIN.td=f.day;const D=$('ginD');D.value=f.day;D.onchange();toast('작업일을 '+ginMD(f.day)+'로 맞췄어요');return}in28Do(R,f.op,'',f.fr||f.frs)});
+  q('[data-i8f]',x=>x.onclick=()=>{const f=F[+x.dataset.i8f];if(!f)return;if(f.ln){ip31Learn(R,f.ln);return}if(f.ak){const g=in28Groups(R,ginAckGet(R.d)).find(y=>y.fx.some(z=>z.ak&&z.lb===f.lb)&&y.g===x.closest('[data-g]').dataset.g);if(g)g.ks.forEach(k=>ginAckSet(R.d,k,1));ginCDraw();return}if(f.day){GIN.td=f.day;const D=$('ginD');D.value=f.day;D.onchange();toast('작업일을 '+ginMD(f.day)+'로 맞췄어요');return}in28Do(R,f.op,'',f.fr||f.frs)});
   q('[data-i8a]',x=>x.onclick=()=>{F[+x.dataset.i8a].ak.forEach(k=>ginAckSet(R.d,k,1));ginCDraw()});
   q('[data-i8n]',x=>x.onclick=()=>{F[+x.dataset.i8n].un.forEach(k=>ginAckSet(R.d,k,0));ginCDraw()});
+  q('[data-i31]',x=>x.onclick=()=>ip31Learn(R,{as:'x',ks:[x.dataset.i31]}));
   q('[data-i8s]',x=>x.onclick=async()=>{x.disabled=true;x.textContent='읽는 중…';GIC.sr8=R.d;await ginStaffRead();clearTimeout(GIC.ct);ginCheck();if(!GIN.staff)toast('원청 시트에 '+ginMD(R.d)+' 탭이 아직 없거나 못 읽었어요')});
   q('[data-i8r]',x=>x.onclick=()=>{GIC.lois={};ginCheck()});
   q('[data-i8u]',x=>x.onclick=()=>{const U=GIC.u28[R.d]||[],u=U[U.length-1];if(!u)return;if($('ginT').value!==u.at){toast('그 뒤에 글을 직접 고치셔서 되돌리면 그 글이 사라져요 · ② 글에서 고쳐 주세요');return}U.pop();$('ginT').value=u.t;const z=GIC.t0&&GIC.t0[R.d];if(z&&u.z)z.t=u.z;ginFixSet(R.d,u.fix);ginDraft(1);ginGate();toast('되돌렸어요 · 다시 대조합니다');ginCheck()});
@@ -2933,10 +2936,95 @@ function ip30PdL(pd){return {t:'노선별 인원 · 저장된 값 '+pd.slice(0,6
 function ip30PpDif(R){const p=LIVE.db&&LIVE.db['prov/'+R.d],s=R&&R.sr;if(!p||!Array.isArray(p.pp)||!s||!s.ip)return [];const N=ginInner()&&ginInner().R(),t=(a,x,i)=>(+(a||[])[i]||0)+((x||{})[i]||[]).reduce((q,z)=>q+(+z[2]||0),0),o=[];s.pp.forEach((v,i)=>{const a=t(p.pp,p.ppx,i),b=t(s.pp,s.ppx,i);if(a!==b)o.push((N&&N[i]?N[i].n:i+1+'번째 노선')+' '+a+'명 → '+b+'명')});return o}
 /* 글 칸이 비어 있을 때: 저장된 시트로 같은 계산 */
 const IP30W=new WeakMap();function ip30Sr(d,s){if(!s||!s.staff||!s.staff.values)return null;if(IP30W.has(s))return IP30W.get(s);const I=ginInner();if(!I)return null;let r=null;try{r=ip30Routes(d,{values:s.staff.values,s:ginStaffParse(s.staff.values)},I.R())}catch(e){}IP30W.set(s,r);return r}
+/* XF1230: ① 출고분 글의 「안성 잔류」 같은 타허브 잔류 묶음(노선 N톤)을 읽어 prov 의 xfer(표)·tx(노선별 톤) 를 만듦(전에는 지니가 손으로 넣던 칸이라 Gi 가 반영한 12/24·12/28 이 빠졌음)
+   ② 기본 양식에 없는 줄은 빠뜨리지 않고 되물음 ③ 답한 것은 eng/ginlearn 의 ln 에 기억해 다음부터 저절로. 마스터 12-30 21:30 「안성잔류/이천잔류/용인잔류 외 타허브 잔류 … 추가 내용이있으면 다 인식후 나에게 되물어보록해 반복적인건 GI 스스로」
+   끄기 localStorage gj_xf30="0". 원칙: 조용히 빠뜨리거나 짐작해 넣지 않음 */
+function ip31On(){try{return store.get('gj_xf30')!=='0'}catch(e){return true}}
+const IP31A={'경기광주A':'광주A','경기광주B':'광주B','동탄별도발송':'동탄별도','OS곤지암센터':'OS곤지암','경광A':'광주A','경광B':'광주B'},IP31T='(?:톤|ton|t(?![a-z]))',IP31HB='안성|이천|용인|청원|대전|옥천|장성|덕평|동탄|군포|부천|인천';
+function ip31S(l){return l.trim().replace(/^[^가-힣A-Za-z0-9(]+/,'').replace(/ㅈ돈/g,'톤').replace(/[.,·\s]+$/,'')}
+/* 기억 열쇠: 날짜 빼고 숫자는 # */
+function ip31Sig(l){return ip31S(l).replace(/\d{1,2}\s*\/\s*\d{1,2}\s*(?:\([월화수목금토일]\))?[\s,]*/g,'').replace(/\d+(?:\.\d+)?/g,'#').replace(/\s+/g,' ').trim().slice(0,120)}
+function ip31SigN(l){return 'n:'+(/\d\s*(?:대|톤|파렛|팔레|PLT|빠렛|pallet|t(?![a-z]))/i.test(l)?ip31S(l).replace(/\d{1,2}\s*\/\s*\d{1,2}\s*(?:\([월화수목금토일]\))?[\s,]*/g,'').replace(/\s+/g,' ').trim().slice(0,120):ip31Sig(l))}
+function ip31Ln(){const a=glOn()&&GL.doc&&GL.doc.ln||{};return Object.assign({},a,GIC.ln31||{})}
+/* → null(글에 묶음 없음) | {xfer,tx,use:{줄번호:1},bad:[{t,i,l,hubs?}]}. ln = 기억한 답 */
+function ip31Xf(raw,R,d,ln){ln=ln||{};const nz=x=>String(x).replace(/\s+/g,'').replace(/(Sub|Hub|센터)$/i,'').toUpperCase(),ix={};R.forEach((r,i)=>{const k=nz(r.n);if(ix[k]==null)ix[k]=i});Object.keys(IP31A).forEach(k=>{const i=ix[nz(IP31A[k])];if(i!=null&&ix[nz(k)]==null)ix[nz(k)]=i});
+  const r2=x=>Math.round(x*100)/100,sm=a=>r2(a.reduce((x,y)=>x+y[1],0)),G=[],bad=[],use={},NM=Object.keys(ix).sort((a,b)=>b.length-a.length),tr=new RegExp('^(?:[NS]\\d{2}\\s+)?([가-힣A-Za-z].*?)[\\s:•·=-]*(\\d+(?:\\.\\d+)?)\\s*'+IP31T+'\\s*(?:[(]?\\s*잔류분?\\s*[)]?)?$','i'),L=String(raw||'').replace(/\r/g,'').split('\n');
+  /* 「노선 N톤」 → {i,v} | {no:1}(모양은 맞는데 없는 이름·헷갈림) | null */
+  const rd=s0=>{const s=s0.replace(/^((?:[NS]\d{2}\s+)?(\S+))\s*잔류\s*[:•]?\s*(?=\d)/,(z,a,n)=>ix[nz(n)]!=null&&new RegExp('^(?:'+IP31HB+')(?!MP|Hub|허브|센터)[0-9가-힣A-Z]','i').test(n)?a+' ':z),m=s.match(tr);if(!m)return null;const a=[],all=s.replace(/^[NS]\d{2}\s+/,'').replace(new RegExp('\\s*'+IP31T+'\\s*(?:[(]?\\s*잔류분?\\s*[)]?)?$','i'),''),nm=all.match(/\d+(?:\.\d+)?$/);if(!nm)return null;const pre=all.slice(0,all.length-nm[0].length),N=/[\s:•·=-]$/.test(pre)?1:nm[0].length;for(let k=0;k<N;k++){const n=nm[0].slice(k);if(n[0]==='.'||/^0\d/.test(n))continue;const i=ix[nz(all.slice(0,all.length-n.length).replace(/[\s:•·=-]+$/,''))];if(i!=null)a.push({i,v:+n})}return a.length===1?a[0]:{no:1}};
+  const like=s=>{const k=nz(s.replace(/^[NS]\d{2}\s+/,''));return NM.some(n=>k.startsWith(n))};
+  const ttl=z=>/잔류|이관|물량/.test(z)||new RegExp('(?:^|[^가-힣])(?:'+IP31HB+')(?:MP|Hub|허브|센터)?(?![가-힣0-9A-Z])','i').test(z);
+  let c=null,u=null,pend=[],lastHub='';const say=(i,t,x)=>bad.push(Object.assign({t:'줄 「'+L[i].trim().slice(0,40)+'」 '+t,i,l:L[i]},x||{}));
+  const hubsIn=s=>{const a=(s.match(new RegExp(IP31HB,'g'))||[]),w=s.replace(/^(?:금일|오늘|당일)\s*/,'').match(/^([가-힣]{2,5}?)\s*(?:MP|허브|Hub)?\s*(?:잔|이관|→|->)/i);if(w&&!/^(전일|금일|예상|추가|곤지암|총)$/.test(w[1])&&!new RegExp('^(?:'+IP31HB+')').test(w[1]))a.push(w[1]);return a},uq=a=>a.filter((x,i)=>x&&a.indexOf(x)===i);
+  const endU=()=>{if(u&&u.r.length)say(u.i,(u.t?'':'부터 ')+(u.t?'아래 ':'')+u.r.length+'줄이 어느 허브 잔류인지 모르겠어요',{hubs:uq((u.t?hubsIn(ip31S(L[u.i])):[]).concat(lastHub?[lastHub]:[],['안성','이천','용인'])).slice(0,3),prev:u.t?lastHub:'',one:!u.t,tn:u.t&&new RegExp('\\d\\s*'+IP31T,'i').test(L[u.i])?1:0,row:u.t?(z=>{if(!/잔류/.test(z))return '';const y=z.replace(/\s*잔류\s*[:•]?\s*/,' '),q=rd(ip31S(y));return q&&!q.no?y:''})(L[u.i]):''});u=null};
+  const end=()=>{if(c){pend.forEach(p=>p.last&&say(p.i,'노선·톤을 못 읽었어요'));if(!c.r.length)say(c.i,'아래에서 노선별 톤을 못 읽었어요');else if(c.tot!=null&&c.tot!==sm(c.r)&&!c.miss)say(c.i,'제목의 톤이 아래 줄들을 더한 '+sm(c.r)+'톤과 달라요')}c=null;pend=[]};
+  const open=(h,i,t)=>{end();endU();use[i]=1;lastHub=h;c={hub:h==='안성'?'안성MP':h,r:[],i,tot:t};G.push(c)};let skip=false;
+  L.forEach((l,i)=>{const s=ip31S(l);if(!s)return;
+    if(/^\d-\d\s*반/.test(s)){end();endU();skip=false;lastHub='';return}
+    const q=rd(s);
+    if(/^[NS]\d{2}(?:\s|$)/.test(s)&&!(q&&!q.no)&&(/\d\s*대|\d[A-Z]\d|[A-Z]{2}\d/.test(s)||!c&&!u)){end();endU();skip=false;return}
+    const le=ln[ip31Sig(l)];/* hub = 그 허브 묶음 제목, out = 아래 줄은 잔류 아님, join = 위 묶음에 이어짐(위 묶음이 없으면 다시 물음) */if(le&&!(q&&!q.no)&&(le.as!=='join'||c)){use[i]=1;if(le.as==='hub'){skip=false;open(le.hub,i,null)}else if(le.as==='out'){end();endU();skip=true}return}
+    const b=s.replace(/^(?:\d{1,2}\s*[\/.월]\s*\d{1,2}\s*일?\s*)?(?:\([월화수목금토일]\))?[\s,]*/,'').replace(/^(?:금일|오늘|당일)\s*/,'').replace(/^곤지암\s*(?:MP|Hub|허브)?\s*(?:←|<-|[(])\s*/i,'');
+    if(!(q&&!q.no)){
+      if(/^곤지암\s*(?:MP|Hub|허브)?\s*(?:[^가-힣A-Za-z0-9\s←(]+|에서)\s*[가-힣]{2,}.*(?:잔류|이관)/i.test(b)){end();endU();skip=true;return}
+      const h=!/발송|\d\s*대/.test(b)&&b.match(new RegExp('^('+IP31HB+')(.{0,24}?)(잔류|이관)(.*)$','i'));
+      if(h&&!new RegExp('(?:'+IP31HB+')|[\\/&+,]').test(h[2])){if(/^\s*(?:[Xx✕]|없)/.test(h[4])){end();endU();use[i]=1;skip=true;return}const t=(h[2]+h[4]).match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*'+IP31T,'i'));skip=false;open(h[1],i,t?+t[1]:null);return}}
+    if(/^[(\s]*(?:합계|총합|총계|소계|합|총|계)[\s:•·)]*(?:\d+\s*(?:개\s*)?노선)?[\s,·\/]*\d+(?:\.\d+)?\s*(?:톤|t|노선)?\s*[)]?$/i.test(s)&&c){use[i]=1;const v=s.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*'+IP31T,'i')),t=sm(c.r);if(v&&+v[1]!==t&&!c.miss)say(i,'위 줄들을 더한 '+t+'톤과 달라요');return}
+    if(ip31Std(l,ix,nz)&&!(q&&!q.no)){end();endU();if(/^[■□]/.test(l.trim()))skip=false;return}
+    if(!c){if(q&&!q.no){if(skip){use[i]=1;return}if(!u)u={i,t:0,r:[]};u.r.push(i);use[i]=1}else{endU();if((!(q&&q.no)||ttl(s))&&!/^[\d\s\/.,()~:-]+$/.test(s))u={i,t:1,r:[]}}return}
+    if(/^[\d\s\/.,()~:-]+$/.test(s))return;
+    if(!(q&&!q.no)&&ttl(s)){end();u={i,t:1,r:[]};return}
+    if(q){pend.forEach(p=>{say(p.i,'노선·톤을 못 읽었어요');c.miss=1});pend=[];use[i]=1;if(q.no){say(i,'배치표에 없는 이름이거나 톤이 헷갈려요');c.miss=1;return}if(c.r.some(y=>y[0]===q.i))say(i,c.hub+'에 같은 이름이 두 번 있어요');c.r.push([q.i,q.v]);return}
+    /* 묶음 안의 못 읽은 줄: 값이 「-」면 0, 노선·톤 모양이면 바로 물음, 차·시각 줄은 지나감(따로 되물음), 숫자 든 줄은 뒤에 노선이 또 나오면 물음, 글자만 있는 줄은 새 제목일 수 있어 여기서 끊고 물음 */
+    if(/^\S+\s*[-–]$/.test(l.trim().replace(/^[^가-힣A-Za-z0-9(]+/,''))&&like(s)){use[i]=1;return}
+    if(new RegExp('\\d\\s*'+IP31T,'i').test(s)||like(s)&&s.length<20||/^[가-힣]{2,5}[A-Z]?\d?\s+\d+(?:\.\d+)?\s*[가-힣]?$/.test(s)){use[i]=1;say(i,'노선·톤을 못 읽었어요');c.miss=1;return}
+    if(/^(?:\d+\s*호차?|\d{1,2}:\d{2}|\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?|출발|도착|예정|차량|시각|시간|[\s:()~\d,.\/-])+$/.test(s))return;
+    if(/\d/.test(s)&&!/잔|이관|→/.test(s)){pend.push({i});return}
+    end();u={i,t:1,r:[]}});
+  end();endU();
+  /* 똑같은 묶음을 두 번 붙여 넣은 것은 한 번만, 같은 허브인데 내용이 다르면 물어봄 */
+  const g=[],ss=x=>JSON.stringify(x.r.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]));G.filter(x=>x.r.length).forEach(x=>{const o=g.find(y=>y.hub===x.hub);if(!o)g.push(x);else if(ss(o)!==ss(x))say(x.i,'같은 허브 묶음이 두 번 있고 내용이 달라요(앞 것만 들어가요)')});
+  const B=bad.filter((x,i)=>bad.findIndex(y=>y.t===x.t)===i);if(!g.length)return B.length||Object.keys(use).length?{xfer:null,use,bad:B}:null;const md=String(d||'').slice(5).replace('-','/');
+  const xf=g.map(x=>({hub:x.hub,title:md+' '+x.hub+' → 곤지암 잔류',memo:'합계 '+x.r.length+'노선 '+sm(x.r)+'톤 · 차량·출발시간 기재 없음',cars:[{no:'잔류분',car:'',t:'',r:x.r.map(([i,v])=>[R[i].n,v])}]}));return {xfer:xf,tx:ip31Tx(xf,R),use,bad:B}}
+/* 기본 양식(11/13~12/28 내 출고분 36일 글에서 뽑음)에 있는 줄인가 */
+const IP31N='[\\d.]*',IP31P='\\s*[.•·ㆍ,]?\\s*',IP31F=[/^\d-\d\s*반/,/^\(원본\)/,/^내\s*출고분$/,/^\d{2,4}년\s*(?:\d{1,2}월\s*)?\d{1,2}일\s*(?:\([월화수목금토일]\))?$/,/^입\s*\d*\s*대?\s*\(공\s*\d*\)\s*출\s*\d*\s*대?\s*(?:\(공\s*\d*\))?$/,/^\(\s*[\d.]*\s*%\s*\)$/,/^\(입\)\s*무(?:분류)?\s*\d*\s*[.•·ㆍ,]?\s*콘(?:솔)?\s*\d*$/,/^\(?\d{1,2}시\s*(?:\d{1,2}분)?(?:가동)?\s*~\s*\d{1,2}시\s*(?:\d{1,2}분)?\)?$/,/^\(출\)\s*(?:(?:청원|대전|옥천|이천|장성)\s*\d*\s*대?\s*[.•·ㆍ,]?\s*)*$/,/^\(?환적PLT\s*\((?:입|출)\)\s*\)?\s*(?:(?:청원|대전|옥천)?\s*\d*\s*대\s*[.•·ㆍ,]?\s*)*\)?$/i,/^\(?직출고\s*(?:미진행|없음|\d+\s*[개대]\s*(?:진행)?)\)?$/,/^\(?전일\s*[\d.]*\s*톤?\s*\/\s*금일\s*[\d.]*\s*톤?\)?$/,/^\(?휴일\s*축소\s*가동(?:전날)?\)?$/,/^\(?미발송\s*\S+\s*익일\s*\d*\s*대\s*사용\)?$/,/^\(?대전셔틀\s*\d*\s*대\s*수도권\s*예상잔류발송\)?$/,/^상차\s*인원\s*현황$/,/^잔류\s*[Xx✕]$/,/^전\s*잔$/,/^(?:중계)?인수인계\s*내역\s*없음\s*[Xx]?$/,/^-?\d+명\s*미수급\s*상차\s*\d+명$/,/^\(?(?:(?:용인|이천|[청천]원|안성|대전|옥천|MP|\d+번?|미?\s*(?:가동|진행|발송))\s*[.•·ㆍ,]?\s*)+\)?$/,/^수\)?\s*[•·]\s*(?:\d+\s*명)?\s*(?:[+-]\s*\d+\s*명?)?\s*(?:\(가동도크[^)]*\))?$/,/^총\)?\s*[•·]\s*(?:\d+\s*[명대])?$/,/^(?:상위|조반장|신호수|삼분류|셔틀|SSG|특공|직출고|6번대응|대덕분구|아산)\s*(?:[•·]\s*(?:\d+\s*명)?)?$/];
+function ip31Std(l,ix,nz){const s=l.trim().replace(/^[■□•·\s]+/,'').replace(/\s+$/,'');if(!s)return true;if(IP31F.some(r=>r.test(s)))return true;const m=s.match(/^(\S+?)\s*[•·]$/);/* 숫자 없는 빈 칸은 그대로 지나감 */return !!(m&&(ix[nz(m[1])]!=null||/^\d+번대응$|분구$/.test(m[1])))}
+/* 기본 양식에 없는 줄 → [{t,i,l,ls:[줄],k}] · 이어진 줄은 한 묶음. mem = 기억대로 처리한 줄 */
+function ip31Odd(raw,R,x,ln){ln=ln||{};const nz=z=>String(z).replace(/\s+/g,'').replace(/(Sub|Hub|센터)$/i,'').toUpperCase(),ix={};R.forEach((r,i)=>ix[nz(r.n)]=i);const L=String(raw||'').replace(/\r/g,'').split('\n'),use=x&&x.use||{},asked={},o=[],mem=[];(x&&x.bad||[]).forEach(b=>asked[b.i]=1);let run=null;
+  L.forEach((l,i)=>{if(!l.trim())return;const m=l.match(/^\s*([NS]\d{2})\s+(\S+)/);
+    if(m&&!use[i]){run=null;if(asked[i])return;const g=l.match(/^\s*[NS]\d{2}\s+\S+\s+[^•·]*[•·]\s*(.*)$/),e=g&&g[1].replace(/^(?:[Xx]|\d+)\s*대?/,'').replace(/\(\s*\d+(?:\.\d+)?\s*\)/,'').replace(/[전잔]\s*(?:\d+(?:\.\d+)?)?\s*톤/g,'').replace(/\([^()]*경유[^()]*\)/g,'').replace(/^[\s.,•·]+|[\s.,•·]+$/g,'').replace(/\s{2,}/g,' ');if(!e)return;const k='n:'+m[2]+' 줄 뒤 '+ip31SigN(e).slice(2);if(ln[k]){mem.push({l,i,k,as:'note'});return}const f=/[전잔]\s*\d+(?:\.\d+)?\s*돈/.test(e);o.push({t:m[1]+' '+m[2]+' 줄 뒤의 「'+e.slice(0,40)+'」',i,l,ls:f?[]:[k],ton:f?l.replace(/([전잔]\s*\d+(?:\.\d+)?\s*)돈/g,'$1톤'):''});return}
+    const k=ip31SigN(l),kt=ip31Sig(l),e=ln[kt];if(e&&use[i]){mem.push({l,i,k:kt,as:e.as,hub:e.hub||''});run=null;return}
+    if(use[i]||asked[i]){run=null;return}if(ln[k]){mem.push({l,i,k,as:'note'});run=null;return}if(ip31Std(l,ix,nz)){run=null;return}
+    if(!/[가-힣A-Za-z0-9]/.test(l))return;
+    if(run){run.ls.push(k);run.n++;run.t='「'+run.l.trim().slice(0,40)+'」 외 '+(run.n-1)+'줄';return}run={t:'「'+l.trim().slice(0,60)+'」',i,l,ls:[k],n:1};o.push(run)});return {odd:o,mem}}
+/* 되물은 것에 답함 → 기억(서버 학습 장부 ln, 못 쓰면 이 기기에서만 이번에) */
+function ip31Learn(R,a){GIC.ln31=GIC.ln31||{};const e=a.as==='x'?null:{as:a.as,hub:a.hub||''},f=o=>{const M=o.ln=o.ln||{};a.ks.forEach(k=>{if(e)glRec(M,k,R.d,Object.assign({t:a.t||k},e));else delete M[k]});const ks=Object.keys(M);if(ks.length>300)ks.sort((x,y)=>(M[x].last||0)-(M[y].last||0)).slice(0,ks.length-300).forEach(k=>delete M[k])};
+  a.ks.forEach(k=>{if(e)GIC.ln31[k]=e;else delete GIC.ln31[k]});if(!e&&GL.doc&&GL.doc.ln)a.ks.forEach(k=>delete GL.doc.ln[k]);toast(e?'기억했어요 · 다음부터는 묻지 않고 이대로 합니다':'기억을 지웠어요 · 다시 여쭤봅니다');glSave(f).then(ok=>{if(!ok)toast('서버에 기억을 못 남겼어요 · 이번에만 적용됩니다')});ginCheck()}
+/* 검수에 붙이기 */
+function ip31Chk(R0,raw,d,red,oks){if(!ip31On())return null;const ln=ip31Ln(),x=ip31Xf(raw,R0,d,ln),z=ip31Odd(raw,R0,x,ln),Q=[];const add=(k,q,b)=>{red(k,q);Q.push(Object.assign({q},b))};
+  if(x){x.bad.forEach(b=>add('xf'+ginHash(b.t),'타허브 잔류 이관 — '+b.t+(b.hubs?'':' · 고치지 않으면 읽은 줄만 들어가요'),b));if(x.xfer)oks.push('타허브 잔류 이관 '+ip31Txt(x)+' — 반영할 때 같이 들어감')}
+  z.odd.forEach(b=>add('od'+ginHash(b.t+b.i),(b.ton?'톤 글자가 틀린 것 같아요 — ':'기본 양식에 없는 내용이에요 — ')+b.t,Object.assign({odd:1},b)));if(z.mem.length)oks.push('전에 알려 주신 대로 처리한 글 '+z.mem.length+'줄: '+z.mem.slice(0,3).map(m=>'「'+m.l.trim().slice(0,24)+'」').join(' · '));return {Q,mem:z.mem}}
+/* 되묻는 카드 */
+function ip31Act(s,R){const b=R.x31&&R.x31.Q.find(y=>y.q===s);if(!b)return null;const g='xf'+ginHash(s),q=s.replace(' — ',' · '),ed=['L|'+b.i],all=b.odd&&b.n>1?String(R.raw).replace(/\r/g,'').split('\n').slice(b.i,b.i+40).filter(x=>x.trim()).slice(0,Math.min(b.n,6)).map(x=>x.trim()).join(' / '):'';
+  if(b.ton)return {it:'etc',g,q,fx:[{lb:'「톤」으로 고치기',op:[['line',{i:b.i,s:b.ton}]]}],ed};
+  if(b.hubs)return {it:'etc',g,q,nk:1,nt:b.one?'고르시면 글에 제목 줄을 넣고 다시 대조해요':'답해 주시면 기억했다가 다음부터는 저절로 해요',fx:(ip31Sig(b.l)&&!b.one?b.hubs.map(h=>({lb:h+' 잔류로 넣기',ln:{as:'hub',hub:h,ks:[ip31Sig(b.l)],t:b.l.trim().slice(0,60)}})).concat(b.row&&b.prev?[{lb:'노선이에요 · 위 '+b.prev+' 잔류에 넣기',op:[['line',{i:b.i,s:b.row}]]}]:[],b.prev&&!b.tn?[{lb:'위 '+b.prev+' 잔류에 이어 넣기',gh:1,ln:{as:'join',ks:[ip31Sig(b.l)],t:b.l.trim().slice(0,60)}}]:[],b.tn?{lb:'계산에 안 넣기',gh:1,ak:1}:{lb:'잔류 아님 · 계산에 안 넣기',gh:1,ln:{as:'out',ks:[ip31Sig(b.l)],t:b.l.trim().slice(0,60)}}):b.hubs.map(h=>({lb:h+' 잔류로 넣기',op:[['line',{i:b.i,s:h+' 잔류\n'+b.l}]]})).concat({lb:'계산에 안 넣기',gh:1,ak:1})),ed};
+  if(b.odd)return {it:'etc',g,q,nk:1,nt:'지금은 계산에 안 들어가요. 숫자로 넣어야 하는 내용이면 「직접 고치기」로 양식에 맞춰 주세요.'+(all?' ▸ 적힌 글: '+all+(b.n>6?' … 외 '+(b.n-6)+'줄':''):''),fx:[{lb:'참고 글이에요 · 다음부터 묻지 않기',ln:{as:'note',ks:b.ls,t:b.l.trim().slice(0,60)}},{lb:'이번만 넘어가기',gh:1,ak:1}],ed};
+  return {it:'etc',g,q,fx:[],ed}}
+function ip31Mem(R,dt){const m=R.x31&&R.x31.mem||[];if(!m.length)return '';return '<details class="i8s" '+dt('mem')+'><summary>기억대로 처리한 글 '+m.length+'줄</summary>'+m.map(x=>'<div class="i8r"><span>'+esc(x.l.trim())+' <small>'+({hub:esc(x.hub||'')+' 잔류로 넣음',out:'잔류 아님',join:'위 묶음에 이어 넣음'}[x.as]||'참고 글')+'</small></span><button class="btn sm ghost" type="button" data-i31="'+esc(x.k)+'">다시 물어보기</button></div>').join('')+'</details>'}
+function ip31Tx(f,N){const tx=N.map(()=>null);f.forEach(g=>(Array.isArray(g.cars)?g.cars:[]).forEach(c=>(c&&Array.isArray(c.r)?c.r:[]).forEach(([n,v])=>{const i=N.findIndex(r=>r.n===n);if(i>=0)tx[i]=Math.round(((tx[i]||0)+(+v||0))*100)/100})));return tx}
+function ip31Txt(x){return x.xfer?x.xfer.map(g=>{const r=g.cars[0].r;return ip31H(g.hub)+' '+r.length+'노선 '+Math.round(r.reduce((a,b)=>a+b[1],0)*100)/100+'톤'}).join(' · '):'못 읽음'}
+function ip31H(h){return String(h||'').replace(/\s*MP$/i,'')}
+/* 노선마다 더한 톤으로 견줌(두 차로 나눠 적은 표도 합이 같으면 같음) */
+function ip31K(g){const o={};(g&&Array.isArray(g.cars)?g.cars:[]).forEach(c=>(c&&Array.isArray(c.r)?c.r:[]).forEach(r=>{o[r[0]]=Math.round(((o[r[0]]||0)+(+r[1]||0))*100)/100}));return Object.keys(o).sort().map(k=>k+' '+o[k]).join('|')}
+/* 반영: 글에 있는 허브는 글대로(내용이 같으면 손으로 적어 둔 차·시각까지 그대로), 글에 없는 허브는 손으로 넣은 것만 남김(src:'gi' = Gi 가 글에서 만든 것). 못 읽은 줄이 있으면 글에 없어 보여도 안 지움 */
+function ip31Put(o,old,R){if(!ip31On())return;const I=ginInner(),N=I&&I.R&&I.R();if(!N)return;const x=ip31Xf(R.raw,N,R.d,ip31Ln()),nw=x&&x.xfer||[],od=(Array.isArray(old&&old.xfer)?old.xfer:[]).filter(g=>g&&Array.isArray(g.cars)),ask=!!(x&&x.bad.length);if(!nw.length&&(ask||!od.some(g=>g.src==='gi')))return;
+  const f=[];nw.forEach(g=>{const p=od.find(y=>ip31H(y.hub)===ip31H(g.hub));f.push(p&&ip31K(p)===ip31K(g)?p:Object.assign(g,{src:'gi'}))});od.forEach(p=>{if((ask||p.src!=='gi')&&!nw.some(g=>ip31H(g.hub)===ip31H(p.hub)))f.push(p)});
+  if(!f.length){delete o.xfer;delete o.tx;return}o.xfer=f;o.tx=ip31Tx(f,N)}
+/* 반영했다는데 서버에 저장된 값에는 글의 묶음이 없거나 다름 */
+function ip31Dif(d,raw,done){if(!done||!ip31On()||!raw)return null;const p=LIVE.db&&LIVE.db['prov/'+d],I=ginInner(),N=I&&I.R&&I.R();if(!p||!N)return null;const x=ip31Xf(raw,N,d,ip31Ln());if(!x||!x.xfer)return null;const od=(Array.isArray(p.xfer)?p.xfer:[]).filter(Boolean),m=x.xfer.filter(g=>{const q=od.find(y=>ip31H(y.hub)===ip31H(g.hub));return !q||ip31K(q)!==ip31K(g)});if(!m.length)return null;const t=ip31Txt({xfer:m});return {k:'ip31'+ginHash(t+m.map(ip31K).join()),go:1,t:'타허브 잔류 이관 '+t+(od.length?' · 저장된 값과 글이 달라요':' · 글에는 있는데 저장된 값에 빠져 있어요')+' · 다시 반영하면 들어갑니다',g:null}}
 /* 막지는 않지만 마스터가 봐야 할 것(확인했어요 누르면 사라짐) */
 function ip30Soft(d,R,s){const a=ginAckGet0(d),S=R?R.staff:s&&s.staff,v=S&&(S.s||S.values&&ginStaffParse(S.values)),t=ip30Txt(R?R.raw:s&&s.text),L=[];if(v&&t){const A=ip30StaffRows(t,v),f=x=>x.a!=null&&x.e!=null&&x.a!==x.e,x=f(A[0])?[]:A.slice(1).filter(f);if(x.length)L.push({k:'ip30s'+ginHash(x.map(y=>y.n+y.a+y.e).join()),t:'투입인력 · 총원은 같은데 '+x.map(y=>y.n+' '+y.a+'↔'+y.e+'명').join(' · ')+' (내 출고분↔구글 시트)',g:'@3'})}
   const sr=R?R.sr:ip30Sr(d,s);if(sr&&sr.ip&&sr.line!=null&&sr.sum!==sr.line)L.push({k:'ip30l'+sr.sum+'_'+sr.line,t:'노선별 인원 · 구글 시트 안에서 합이 달라요: 노선별 합 '+sr.sum+'명 ↔ 시트 라인 '+sr.line+'명',g:'@3'});
-  if(sr&&sr.unk&&sr.unk.length)L.push({k:'ip30u'+ginHash(sr.unk.join()),t:'노선별 인원 · 처음 보는 나눔이라 한 노선에 모두 넣었어요: '+sr.unk.join(' · '),g:'@3'});return L.filter(x=>!a[x.k])}
+  if(sr&&sr.unk&&sr.unk.length)L.push({k:'ip30u'+ginHash(sr.unk.join()),t:'노선별 인원 · 처음 보는 나눔이라 한 노선에 모두 넣었어요: '+sr.unk.join(' · '),g:'@3'});const xd=ip31Dif(d,R?R.raw:s&&s.text,R?ip30Same(GIC.st[d],R):s&&s.st==='ok');if(xd)L.push(xd);return L.filter(x=>!a[x.k])}
 /* 화면의 글·날짜가 검수한 것과 다르면 저장·반영하지 않고 다시 검수 */
 function ip30Old(R){if(R.d===GIN.d&&(R.err||R.raw===$('ginT').value))return false;toast('글이나 날짜가 바뀌어 다시 검수합니다');ginCheck();return true}
 /* 맨 위 상태판 */
@@ -2948,7 +3036,7 @@ function ip30State(){const d=GIN.d,s=GIC.st[d],R=GIC.res&&GIC.res.d===d?GIC.res:
     if(op.length){try{L=in28On()&&R.x8?in28Groups(R,ack).filter(g=>g.open).map(g=>({t:g.q,g:g.g})):[]}catch(e){}if(!L.length)L=op.map(r=>({t:r.t,g:''}));L=L.concat(sf);
       return Object.assign(o,{c:'x',ic:'warn',t:'재확인 요청 '+L.length+'곳',p:dn?'이미 반영한 글이지만 다시 볼 곳이 있어요':s&&s.st==='ok'?A+' 에 반영한 뒤 글이나 시트가 바뀌었어요 · 확인 후 다시 반영해 주세요':'확인을 마치면 반영할 수 있어요',l:L})}
     if(pd.length)return Object.assign(o,{c:'x',ic:'warn',t:'재확인 요청 '+(1+sf.length)+'곳',p:'저장된 값이 구글 시트와 달라요 · 다시 반영하면 시트대로 맞춰집니다',l:[ip30PdL(pd)].concat(sf),go:'시트대로 다시 반영하기'});
-    if(sf.length)return Object.assign(o,{c:'y',ic:'warn',t:'재확인 요청 '+sf.length+'곳',p:dn?A+' 반영은 끝났어요 · 아래만 한번 봐 주세요':R.wait?'로이스를 기다리는 동안 봐 주세요':'반영은 할 수 있어요 · 아래만 한번 봐 주세요',l:sf,go:dn||R.wait?'':'지금 반영하기'});
+    if(sf.length)return Object.assign(o,{c:'y',ic:'warn',t:'재확인 요청 '+sf.length+'곳',p:dn?A+' 반영은 끝났어요 · 아래만 한번 봐 주세요':R.wait?'로이스를 기다리는 동안 봐 주세요':'반영은 할 수 있어요 · 아래만 한번 봐 주세요',l:sf,go:sf.some(x=>x.go)?'다시 반영하기':dn||R.wait?'':'지금 반영하기'});
     const ak=R.reds.length?'확인하신 '+R.reds.length+'곳 포함':'';
     if(dn)return Object.assign(o,{c:'k',ic:'ok',t:'이상 없음 · 저장 후 Gi 반영 완료',p:[A+' 반영',LIVE.db&&LIVE.db['prov/'+d]?'서버에 저장된 것 확인':'저장된 노선별 인원은 아직 못 불러와 비교 전',ak].filter(Boolean).join(' · ')});
     if(R.wait)return Object.assign(o,{c:'y',t:s&&s.st==='wait'?'저장 완료 · 로이스 기다리는 중':s&&s.st==='pre'?'먼저 반영함 · 로이스 기다리는 중':'글은 이상 없음 · 로이스 기다리는 중',p:ginHm(ginLoisDue(d))+' 뒤 로이스가 오면 대조합니다'+(s&&/^(wait|pre)$/.test(s.st)?'(저절로)':' · 「저장」해 두면 저절로 대조·반영')});
