@@ -1,5 +1,5 @@
 /* Gi 기기 안 사진 판독 일꾼(12-08): 화면이 안 멈추게 따로 돎. 사진은 이 기기 밖으로 안 나감. */
-importScripts('ort.wasm.min.js','giocr.js?v=1208a');
+importScripts('ort.wasm.min.js','giocr.js?v=1230ip');
 ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=self.location.href.replace(/[^\/]*$/,'');
 const step=t=>postMessage({k:'step',t:t});
 const SIZE={'det.onnx':4.7,'rec.onnx':13.4,'dict.txt':0.05};

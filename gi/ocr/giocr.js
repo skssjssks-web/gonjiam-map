@@ -4,7 +4,7 @@
    두 번 읽기: ① 원래 크기 ② 작은 글씨 구역 2배 확대해 다시 → 다르면 un(자신 없음) 표시. */
 (function(root){
 'use strict';
-const G={v:'1208a',ready:false};
+const G={v:'1230ip',ready:false};
 let ort=null,det=null,rec=null,chars=null;
 G.init=async function(o){if(G.ready)return;ort=o.ort;const step=o.onStep||function(){};
   const so={executionProviders:['wasm'],graphOptimizationLevel:'all'};
@@ -105,7 +105,8 @@ function nearIt(it,list){let best=null;cands(it).forEach(c=>{list.forEach((w,i)=
 function near(t,list,max){t=norm(t).toLowerCase();let best=null,bd=99;list.forEach(w=>{const d=lev(t,norm(w).toLowerCase());if(d<bd){bd=d;best=w}});return best&&bd<=(max==null?Math.max(1,Math.floor(norm(best).length/2)):max)?{w:best,d:bd}:null}
 const OPS=['예정대수','곤무콘','일반무분류','무분류PLT','하차기','소형인덕션','시작~하차마감','필요생산성'];
 const STF=['소계','상차','하차','정렬기','중소형','휠소터','통제실','설비','기타','PLT환적','추가인원'];
-const SUBS=[['강원권역','영월Sub'],['강원권역','정선Sub'],['강원권역','강릉Sub'],['강원권역','춘천Sub'],['강원권역','동해Sub'],['강원권역','속초Sub'],['강원권역','인제Sub'],['강원권역','평창Sub'],['강원권역','홍천Sub'],['인천권역','강화Sub'],['경기동부권역','양평Sub'],['경기북부권역','가평Sub'],['경기북부권역','포천Sub'],['경기동부권역','이천2Sub'],['경기북부권역','용산1Sub'],['경기남부권역','분당BSub'],['충북권역','음성Sub'],['충북권역','진천Sub'],['충북권역','증평Sub'],['충북권역','상당Sub'],['충북권역','흥덕Sub'],['천안·아산권역','천안동Sub'],['천안·아산권역','천안서Sub'],['세종·공주권역','세종Sub'],['세종·공주권역','공주Sub'],['천안·아산권역','아산Sub'],['대전권역','대전중Sub'],['대전권역','대전동Sub'],['대전권역','대전서Sub'],['대전권역','유성Sub'],['대전권역','대덕Sub']];
+const SUBS=[['강원권역','영월Sub'],['강원권역','정선Sub'],['강원권역','강릉Sub'],['강원권역','춘천Sub'],['강원권역','동해Sub'],['강원권역','속초Sub'],['강원권역','인제Sub'],['강원권역','평창Sub'],['강원권역','홍천Sub'],['강원권역','철원Sub'],['인천권역','강화Sub'],['경기동부권역','양평Sub'],['경기북부권역','가평Sub'],['경기북부권역','포천Sub'],['경기동부권역','이천2Sub'],['경기북부권역','용산1Sub'],['경기남부권역','분당BSub'],['충북권역','음성Sub'],['충북권역','진천Sub'],['충북권역','증평Sub'],['충북권역','상당Sub'],['충북권역','흥덕Sub'],['천안·아산권역','천안동Sub'],['천안·아산권역','천안서Sub'],['세종·공주권역','세종Sub'],['세종·공주권역','공주Sub'],['천안·아산권역','아산Sub'],['대전권역','대전중Sub'],['대전권역','대전동Sub'],['대전권역','대전서Sub'],['대전권역','유성Sub'],['대전권역','대덕Sub']];
+/* IP1230 있을 때도 없을 때도 있는 노선(빠져도 🔴 아님) */const SUBOPT=['철원Sub'];
 const AREAS=[...new Set(SUBS.map(x=>x[0]))];
 const cands=it=>it?[it.t].concat(it.alt?[it.alt]:[]).map(x=>norm(x)):[];
 /* 숫자 칸: 모양(re)에 맞는 후보만. 하나면 확정, 둘이면 {amb} */
@@ -117,26 +118,26 @@ function giCell(it){if(!it)return{v:null,miss:1};const out=[];cands(it).forEach(
 G.relay=function(pages){const F=[];F._miss=[];const add=(k,sec,label,v,red,why)=>{F.push({k,sec,label,v:v==null?'':String(v),red:red?1:0,why:why||''})};
   const all=pages.map(p=>G.lines(p.filter(it=>it.t&&!(it.un>=2&&norm(it.t).length<=1))));const txt=l=>l.it.map(x=>x.t).join(' ');
   let date='',wk='';const dates=[];
-  all.forEach(L=>L.forEach(l=>{const s=norm(txt(l));let m=s.match(/(\d{2})년(\d{1,2})월(\d{1,2})일\(([월화수목금토일])\)/);if(m)dates.push({m:+m[2],d:+m[3],w:m[4],src:'머리'});m=s.match(/^(\d{1,2})\/(\d{1,2})\(([월화수목금토일])\)(중계인수인계)?/);if(m)dates.push({m:+m[1],d:+m[2],w:m[3],src:m[4]?'제목':'표'})}));
-  const tt=dates.find(x=>x.src==='제목')||dates[0];if(tt){date=String(tt.m).padStart(2,'0')+'/'+String(tt.d).padStart(2,'0');wk=tt.w}
+  all.forEach(L=>L.forEach(l=>{const s=norm(txt(l));let m=s.match(/(\d{2})년(\d{1,2})월(\d{1,2})일\(([월화수목금토일])\)/);if(m)dates.push({m:+m[2],d:+m[3],w:m[4],src:'머리',l});m=s.match(/^(\d{1,2})\/(\d{1,2})\(([월화수목금토일])\)(중계인수인계)?/);if(m)dates.push({m:+m[1],d:+m[2],w:m[3],src:m[4]?'제목':'표',l})}));
+  const tt=dates.find(x=>x.src==='제목')||dates[0];pages.forEach((p,i)=>p.forEach(it=>{it.pg=i}));if(tt){date=String(tt.m).padStart(2,'0')+'/'+String(tt.d).padStart(2,'0');wk=tt.w}
   const dbad=tt&&dates.some(x=>x.m!==tt.m||x.d!==tt.d);add('title','제목','제목',tt?date+'('+wk+') 중계 인수인계':'',!tt||dbad,!tt?'날짜를 못 찾음':dbad?'사진 안 날짜가 서로 다름: '+dates.map(x=>x.m+'/'+x.d).join(', '):'');
   /* ---- 글 구역 ---- */
   const T={};let sec='';const msgs=[];const sh=[];let direct=null;const remain=[];
   all.forEach(L=>{let on=false,rm=false;L.forEach(l=>{const raw=txt(l).trim(),s=norm(raw),s2=norm(l.it.map(x=>x.un===1&&x.alt?x.alt:x.t).join(' ')),hasAlt=l.it.some(x=>x.un===1&&x.alt),pz=x=>x.replace(/[^0-9A-Za-z가-힣]/g,'').toLowerCase(),dg=x=>x.replace(/\D/g,''),soft=l.it.every(x=>!(x.un===1&&x.alt)||x.maj);let un=hasAlt&&pz(s)!==pz(s2)&&!(soft&&dg(s)===dg(s2));const both=re=>{const a=s.match(re),b=hasAlt?s2.match(re):a;if(a||b)un=hasAlt&&!(a&&b&&a.slice(1).join('|')===b.slice(1).join('|'))&&!(soft&&dg(s)===dg(s2));return a||b};
     if(/안성잔류/.test(s)){rm=true;return}
-    if(rm){const body=raw.replace(/^[.·•\-\s]+/,'');const m=body.match(/^(\S+)\s+(\d{1,2})\s*톤$/)||body.match(/^(\D+?)(\d{1,2})톤$/);if(m){const tight=!/\s/.test(body)&&/\d/.test(m[1]+m[2].slice(0,-1));remain.push({n:m[1],t:m[2],un:un||tight,why:tight?'띄어쓰기가 없어 이름·톤 경계가 불확실':un?'두 번 읽기가 다름':''});return}if(pz(s).length<=1)return;rm=false}
+    if(rm){const body=raw.replace(/^[.·•\-\s]+/,'');const m=body.match(/^(\S+)\s+(\d{1,2})\s*톤$/)||body.match(/^(\D+?)(\d{1,2})톤$/);if(m){const tight=!/\s/.test(body)&&/\d/.test(m[1]+m[2].slice(0,-1));remain.push({n:m[1],t:m[2],l,un:un||tight,why:tight?'띄어쓰기가 없어 이름·톤 경계가 불확실':un?'두 번 읽기가 다름':''});return}if(pz(s).length<=1)return;rm=false}
     if(/중계인수인계/.test(s)){on=true;sec='';return}if(!on)return;if(/곤지암Hub/i.test(s)||/^구분/.test(s)){on=false;return}
     if(/가동계획/.test(s)&&s.length<10){sec='plan';return}if(/입고계획/.test(s)&&s.length<20){sec='un';return}if(/^.?(지방권|[셔서][틀들를]계획)/.test(s)&&s.length<12){sec='sh';return}if(/전달사항/.test(s)&&s.length<8){sec='msg';return}
     let m;
-    if((m=both(/입고기준[:;]?(\d{2,4})대\(([^)]*)\)/))){T.in={v:m[1]+'대 ('+m[2].replace(/배차(\d)차/,'배차 $1차')+')',n:+m[1],un}}
-    else if((m=both(/출고배차[:;]?(\d{2,4})대\((\d{1,4})대?\/(\d{1,4})대?\)/))){T.out={v:m[1]+'대 ('+m[2]+' / '+m[3]+')',n:+m[1],a:+m[2],b:+m[3],un}}
-    else if((m=both(/하차기[:;]?(\d{1,3})기,소형(\d{1,3})기/))){T.unl={v:m[1]+'기 · 소형 '+m[2]+'기',a:+m[1],b:+m[2],un}}
-    else if((m=both(/무분류(콘솔|일반|환적)[:;]?(\d{1,3})대/))){T['u'+m[1]]={n:+m[2],un}}
-    else if(/^[※*\-–·]?직출고/.test(s)){const p=raw.replace(/^[※*\-–·\s]+/,'').split('/').map(x=>x.trim().replace(/^직출고[\s\-:]*/,'')).filter(Boolean);direct={v:p.map(x=>x.replace(/(벌크)(미진행)/,'$1 $2')).join(' · '),un}}
+    if((m=both(/입고기준[:;]?(\d{2,4})대\(([^)]*)\)/))){T.in={v:m[1]+'대 ('+m[2].replace(/배차(\d)차/,'배차 $1차')+')',n:+m[1],un,l}}
+    else if((m=both(/출고배차[:;]?(\d{2,4})대\((\d{1,4})대?\/(\d{1,4})대?\)/))){T.out={v:m[1]+'대 ('+m[2]+' / '+m[3]+')',n:+m[1],a:+m[2],b:+m[3],un,l}}
+    else if((m=both(/하차기[:;]?(\d{1,3})기,소형(\d{1,3})기/))){T.unl={v:m[1]+'기 · 소형 '+m[2]+'기',a:+m[1],b:+m[2],un,l}}
+    else if((m=both(/무분류(콘솔|일반|환적)[:;]?(\d{1,3})대/))){T['u'+m[1]]={n:+m[2],un,l}}
+    else if(/^[※*\-–·]?직출고/.test(s)){const p=raw.replace(/^[※*\-–·\s]+/,'').split('/').map(x=>x.trim().replace(/^직출고[\s\-:]*/,'')).filter(Boolean);direct={v:p.map(x=>x.replace(/(벌크)(미진행)/,'$1 $2')).join(' · '),un,l}}
     else if((sec==='sh'||sec==='un')&&(m=both(/^(?:\d[.)])?[\-–]?(대전|옥천|청원|이천)[:;]?(\d{1,3})대(.*)$/))){const rr=raw.match(/(대전|옥천|청원|이천)\s*[:;]?\s*\d{1,3}\s*대\s*(.*)$/);let det=rr?rr[2].trim():'';const one=det.match(/^\(([^()]*)\)$/);if(one)det=one[1].trim();
         const parts=det?det.split(/[\/,]/).map(x=>{const q=norm(x).match(/^(일반|PLT)(\d{1,3})대?$/i);return q?{k:q[1].toUpperCase()==='PLT'?'PLT':'일반',n:+q[2]}:null}):[];const std=parts.length>0&&parts.every(Boolean);
-        sh.push({h:m[1],n:+m[2],det:std?parts.map(x=>x.k+' '+x.n).join(' / '):det,sum:std?parts.reduce((a,x)=>a+x.n,0):null,un})}
-    else if(sec){const body=raw.replace(/^[\-·−–—\s]+/,'');if(/^[;:]/.test(raw)&&msgs.length){const last=msgs[msgs.length-1];last.v+=(last.c++?' · ':' — ')+raw.replace(/^[;:]\s*/,'');last.un=last.un||un}else if(pz(body).length>1)msgs.push({v:body,un,c:0})}})});
+        sh.push({h:m[1],n:+m[2],det:std?parts.map(x=>x.k+' '+x.n).join(' / '):det,sum:std?parts.reduce((a,x)=>a+x.n,0):null,un,l})}
+    else if(sec){const body=raw.replace(/^[\-·−–—\s]+/,'');if(/^[;:]/.test(raw)&&msgs.length){const last=msgs[msgs.length-1];last.v+=(last.c++?' · ':' — ')+raw.replace(/^[;:]\s*/,'');last.un=last.un||un}else if(pz(body).length>1)msgs.push({v:body,un,c:0,l})}})});
   const noText=!T.in&&!T.out&&!T['u콘솔']&&!T['u일반']&&!msgs.length,noRelay=all.some(L=>L.some(l=>/인수인계내역없음/.test(norm(txt(l)))));
   if(noText)add('notext','가동계획','글 구역',noRelay?'인수인계 내역 없음':'',!noRelay,noRelay?'':'가동계획·무분류 입고계획 글을 못 찾음(사진에 없거나 못 읽음)');
   if(!noText){add('plan.in','가동계획','입고기준',T.in&&T.in.v,!T.in||T.in.un,!T.in?'못 찾음':T.in.un?'두 번 읽기가 다름':'');
@@ -158,8 +159,8 @@ G.relay=function(pages){const F=[];F._miss=[];const add=(k,sec,label,v,red,why)=
         for(let j=i+1;j<Math.min(L.length,i+14);j++){const r=L[j].it;if(!r.length)continue;const lab=nearIt(r[0],STF.filter(n=>!stf.rows[n]));if(!lab){if(/곤지암|인수인계|내용/.test(norm(r[0].t)))break;continue}const row=[null,null,null,null];
           r.slice(1).forEach(q=>{const c=cx(q);let k=-1,bd=dx*0.5;C.forEach((v,z)=>{const d=Math.abs(c-v);if(d<bd){bd=d;k=z}});if(k<0&&q.x>C[2]+dx*0.3)k=3;if(k>=0){if(k===3&&row[3])row[3]=Object.assign({},row[3],{t:row[3].t+' '+q.t});else row[k]=q}});stf.rows[lab.w]=row}}}
     if(!hub&&/곤지암Hub/i.test(s)&&/출발/.test(s)){hub=[];for(let j=i+1;j<Math.min(L.length,i+7);j++){const a=L[j].it,k=a.findIndex(x=>/^(대전|청원|옥천)Hub$/i.test(norm(x.t)));if(k<0)continue;const rest=a.slice(k+1),tm=rest.filter(x=>cands(x).some(c=>/^\d\d:\d\d$/.test(c))),nt=rest.filter(x=>!tm.includes(x));hub.push({h:norm(a[k].t).replace(/hub/i,'Hub'),t:tm[0],note:nt.map(x=>x.t).join(' '),mv:tm[1],un:nt.some(x=>noteUn(x))})}}
-    if(/Sub$/i.test(s.replace(/\d\d:\d\d$|10분전$/,''))||l.it.some(x=>/Sub$/i.test(norm(x.t)))){const a=l.it,k=a.findIndex(x=>/Sub$/i.test(norm(x.t)));if(k>=0){sub=sub||[];const nm=near(a[k].t,SUBS.map(x=>x[1]),1),alt=a[k].alt?near(a[k].alt,SUBS.map(x=>x[1]),1):null,ar=k>0?near(a[k-1].t,AREAS,2):null,tm=a[k+1];
-        sub.push({area:ar?ar.w:(k>0?a[k-1].t:''),areaBad:!ar,name:nm&&nm.d===0?nm.w:alt&&alt.d===0?alt.w:nm?nm.w:a[k].t,nameBad:!(nm&&nm.d===0)&&!(alt&&alt.d===0),tm:tm})}}}});
+    if(/Sub$/i.test(s.replace(/\d\d:\d\d$|\d{1,2}분전$/,''))||l.it.some(x=>/Sub$/i.test(norm(x.t)))){const a=l.it,k=a.findIndex(x=>/Sub$/i.test(norm(x.t)));if(k>=0){sub=sub||[];const nm=near(a[k].t,SUBS.map(x=>x[1]),1),alt=a[k].alt?near(a[k].alt,SUBS.map(x=>x[1]),1):null,ar=k>0?near(a[k-1].t,AREAS,2):null,tm=a[k+1];
+        sub.push({area:ar?ar.w:(k>0?a[k-1].t:''),areaBad:!ar,raw:norm(a[k].t),nl:a[k],name:nm&&nm.d===0?nm.w:alt&&alt.d===0?alt.w:nm?nm.w:a[k].t,nameBad:!(nm&&nm.d===0)&&!(alt&&alt.d===0),tm:tm})}}}});
   if(ops){const R=ops.rows,two=(name,unit)=>{const r=R[name]||[],o=[];for(let z=0;z<2;z++){const c=numCell(r[z],unit);o.push(c)}return o};
     add('ops.cmp','배차 기준','비교일',ops.cmp?ops.cmp.v:'',!ops.cmp||ops.cmp.bad,!ops.cmp?'못 찾음':ops.cmp.bad?'날짜 모양이 아님':'');
     const put=(name,cs,chk)=>cs.forEach((c,z)=>{let red=c.miss||c.bad||c.amb||c.low,why=c.miss?'칸을 못 찾음':c.bad?'읽은 글 「'+c.raw+'」 모양이 안 맞음':c.amb?'두 번 읽기가 다름: '+c.amb.join(' 또는 '):c.low?'글자가 흐림':'';
@@ -195,11 +196,24 @@ G.relay=function(pages){const F=[];F._miss=[];const add=(k,sec,label,v,red,why)=
   if(hub)hub.forEach((q,i)=>{const c=numCell(q.t,/^(\d\d:\d\d)$/),c2=q.mv?numCell(q.mv,/^(\d\d:\d\d)$/):null;add('hub.'+i+'.t','곤지암Hub 셔틀 출발시간',q.h,c.v,c.miss||c.bad||c.amb,c.miss?'시간을 못 찾음':c.amb?'두 번 읽기가 다름: '+c.amb.join(' 또는 '):'');
     add('hub.'+i+'.note','곤지암Hub 셔틀 출발시간',q.h+' 비고',fixNote(q.note),q.un,q.un?'두 번 읽기가 다름(글자 확인)':'');add('hub.'+i+'.mv','곤지암Hub 셔틀 출발시간',q.h+' 이동시간',c2?c2.v:'',c2&&(c2.bad||c2.amb),c2&&c2.amb?'두 번 읽기가 다름':'')});
   
-  if(sub){sub.forEach((q,i)=>{let v='',red=0,why='';if(q.tm){const c=cands(q.tm).filter(x=>/^\d\d:\d\d$|^10분(전|우선출발)$/.test(x)).map(x=>x.replace('10분우선출발','10분 우선출발')),u=[...new Set(c)];if(u.length===1)v=u[0];else if(u.length>1){v=u[0];red=1;why='두 번 읽기가 다름: '+u.join(' 또는 ')}else{v=q.tm.t;red=1;why='시간 모양이 아님'}}
-      const exp=SUBS.find(x=>x[1]===q.name),ordBad=!exp||exp[0]!==q.area;add('sub.'+i,'Sub 출발계획',q.area+' '+q.name,v,red||q.nameBad||q.areaBad||ordBad,why||(q.nameBad?'노선 이름이 불확실':q.areaBad?'권역 이름이 불확실':ordBad?'평소 권역·노선 짝과 다름':''))});
-    if(sub.length<SUBS.length)add('sub.n','Sub 출발계획','줄 수',sub.length,1,'평소 '+SUBS.length+'줄인데 '+sub.length+'줄만 읽음(빠진 줄 확인)');F._sub=sub.map(q=>[q.area,q.name])}
+  if(sub){sub.forEach((q,i)=>{let v='',red=0,why='';if(q.tm){const c=cands(q.tm).filter(x=>/^\d\d:\d\d$|^\d{1,2}분(전|우선출발)$/.test(x)).map(x=>x.replace('분우선출발','분 우선출발')),u=[...new Set(c)];if(u.length===1)v=u[0];else if(u.length>1){v=u[0];red=1;why='두 번 읽기가 다름: '+u.join(' 또는 ')}else{v=q.tm.t;red=1;why='시간 모양이 아님'}}
+      const exp=SUBS.find(x=>x[1]===q.name),ordBad=!exp||exp[0]!==q.area;add('sub.'+i,'Sub 출발계획',q.area+' '+q.name,v,red,why);if(q.nameBad||q.areaBad||ordBad){add('subn.'+i,'Sub 출발계획','└ 위 줄 노선 이름',q.name,1,q.nameBad?'노선 이름이 불확실(읽은 글 「'+q.raw+'」)':q.areaBad?'권역 이름이 불확실 「'+q.area+'」':'평소 권역·노선 짝과 다름 「'+q.area+'」');F[F.length-1].raw=q.raw}});
+    const gone=SUBS.map(x=>x[1]).filter(n=>!SUBOPT.includes(n)&&!sub.some(q=>q.name===n));if(gone.length)add('sub.n','Sub 출발계획','줄 수',sub.length,1,'못 읽은 노선 '+gone.length+'곳: '+gone.slice(0,6).map(n=>n.replace('Sub','')).join('·')+(gone.length>6?' …':''));F._sub=sub.map(q=>[q.area,q.name])}
+  /* ---- IP1230 직출고 명단(「상차 직출고 N개 운영」 아래 반·레인·노선(도착지) 도크 · 미진행) ---- */
+  const dcl=[];let dcN=null;all.forEach(L=>{let tm='';L.forEach(l=>{const cs=[norm(txt(l))];if(l.it.some(x=>x.un===1&&x.alt))cs.push(norm(l.it.map(x=>x.un===1&&x.alt?x.alt:x.t).join(' ')));let m=cs[0].match(/직출고(\d{1,2})개운영/);if(m){dcN=+m[1];return}m=cs.map(c=>c.match(/(\d{1,2})시(\d{2}분)?출차/)).find(Boolean);if(m){tm=m[1]+'시'+(m[2]||'');return}
+      const P=cs.map(c=>c.match(/(\d-\d)반([NS]\d{2})(.+?)\(([^()]+)\)(.*)$/)).filter(Boolean).map(z=>({b:z[1],ln:z[2],n:z[3],to:z[4],no:/미진행/.test(z[5])?1:0}));if(!P.length)return;const q=P[0],o=P[1],df=o&&['b','ln','n','to','no'].some(k=>o[k]!==q[k]);dcl.push(Object.assign({tm,l,un:df?P.map(z=>z.ln+' '+z.n+'('+z.to+')'+(z.no?' 미진행':'')).join(' 또는 '):''},q))})});
+  dcl.forEach((q,i)=>add('dc.'+i,'직출고 명단',q.b+'반 '+q.ln+' '+q.n+' → '+q.to+(q.tm?' · '+q.tm:''),q.no?'미진행':'진행',q.un?1:0,q.un?'두 번 읽기가 다름: '+q.un:''));
+  if(dcl.length&&dcN!=null){const go=dcl.filter(q=>!q.no).length;if(go!==dcN){const f0=F.find(x=>x.k==='dc.0');if(f0&&!f0.why)f0.why='ℹ 사진 제목은 '+dcN+'개 · 읽은 진행 줄은 '+go+'개'}}
+  /* 칸마다 사진 속 자리(at)와 배우는 이름(lk): 자리 번호가 날마다 밀려도 같은 칸으로 배움 */
+  {const bx=a=>{if(!a)return null;const A=(Array.isArray(a)?a:a.it||[a]).filter(Boolean);if(!A.length||A[0].pg==null)return null;const x=Math.min(...A.map(t=>t.x)),y=Math.min(...A.map(t=>t.y));return{p:A[0].pg,x:Math.round(x),y:Math.round(y),w:Math.round(Math.max(...A.map(t=>t.x+t.w))-x),h:Math.round(Math.max(...A.map(t=>t.y+t.h))-y)}},O=ops&&ops.rows||{},S1=O['시작~하차마감']||[],S2=O['필요생산성']||[];
+    const A={title:tt&&tt.l,'plan.in':T.in&&T.in.l,'plan.out':T.out&&T.out.l,'plan.unl':T.unl&&T.unl.l,direct:direct&&direct.l,'ops.시작':S1[0],'ops.하차마감':S1[1],'ops.시간.1':S1[2],'ops.시간.0':S2[0],'ops.필요생산성.0':S2[1],'ops.필요생산성.1':S2[2]},K={};
+    F.forEach(f=>{const q=f.k.split('.'),i=+q[1];let a=A[f.k];if(!a){if(q[0]==='un')a=T['u'+q[1]]&&T['u'+q[1]].l;else if(q[0]==='sh'&&sh[i]){a=sh[i].l;K[f.k]='sh.'+sh[i].h+'.'+q[2]}else if(q[0]==='msg'&&msgs[i]){a=msgs[i].l;K[f.k]='msg'}else if(q[0]==='rm'&&remain[i]){a=remain[i].l;K[f.k]='rm.'+remain[i].n}
+        else if(q[0]==='ops'&&O[q[1]])a=O[q[1]][+q[2]];else if(q[0]==='stf'&&stf&&stf.rows[q[1]])a=stf.rows[q[1]][+q[2]]||(+q[2]<3?stf.rows[q[1]].filter(Boolean):null);else if(q[0]==='hub'&&hub&&hub[i]){a=q[2]==='mv'?hub[i].mv:hub[i].t;K[f.k]='hub.'+hub[i].h+'.'+q[2]}
+        else if(q[0]==='sub'&&sub&&sub[i]){a=[sub[i].nl,sub[i].tm];K[f.k]='sub.'+sub[i].name}else if(q[0]==='subn'&&sub[i]){a=sub[i].nl;K[f.k]='subn'}else if(q[0]==='dc'&&dcl[i]){a=dcl[i].l;K[f.k]='dc.'+dcl[i].ln}}
+      f.at=bx(a);if(K[f.k])f.lk=K[f.k]})}
+  F._dc=dcl.map(q=>[q.tm,q.n,q.to]);
   const miss=[];if(!ops)miss.push('배차 기준 표');if(!stf)miss.push('인력 표');if(!hub)miss.push('Hub 셔틀 출발시간');if(!sub)miss.push('Sub 출발계획');if(!sh.length)miss.push('지방권 셔틀계획');
-  return{kind:'relay',date:tt?{m:tt.m,d:tt.d,w:tt.w}:null,fields:F.filter(Boolean),sub:F._sub||null,rm:F._rm||[],miss:miss.concat(F._miss)}};
+  return{kind:'relay',date:tt?{m:tt.m,d:tt.d,w:tt.w}:null,fields:F.filter(Boolean),sub:F._sub||null,rm:F._rm||[],dc:F._dc||[],miss:miss.concat(F._miss)}};
 function noteUn(m){if(!m||m.un!==1||!m.alt)return 0;const pz=x=>norm(x).replace(/[^0-9A-Za-z가-힣]/g,'').toLowerCase(),dg=x=>String(x).replace(/\D/g,'');if(pz(m.t)===pz(m.alt))return 0;return m.maj&&dg(m.t)===dg(m.alt)?0:1}
 function fixNote(t){return String(t||'').replace(/\(기준\s*-/,'(기준 比 -').replace(/\s*,\s*/g,', ').replace(/([가-힣A-Za-z0-9])([+\-−]\d)/g,'$1 $2').replace(/\s+/g,' ').replace(/(\d)이전도착필요/,'$1 이전 도착 필요').trim()}
 /* 칸 목록 → 저장 모양(prov relay 와 같은 모양) + 요약 글 */
@@ -212,14 +226,16 @@ G.relayBuild=function(R,src){const f={};R.fields.forEach(x=>f[x.k]=x.v);const ha
     if(has('ops.시작')){o['시작']=f['ops.시작'];o['하차마감']=f['ops.하차마감'];o['시간']=[f['ops.시간.0']+'h',f['ops.시간.1']+'h'];o['필요생산성']=[f['ops.필요생산성.0']+'대',f['ops.필요생산성.1']+'대']}rel.ops=o}
   if(has('stf.')){rel.staff={'열':['기준','실투입',f['stf.cmp'],'비고']};STF.forEach(n=>{rel.staff[n]=[num(f['stf.'+n+'.0']),num(f['stf.'+n+'.1']),num(f['stf.'+n+'.2']),f['stf.'+n+'.3']||'']})}
   if(has('hub.0')){rel.hubShuttle=[];for(let i=0;has('hub.'+i+'.t');i++){const h=R.fields.find(x=>x.k==='hub.'+i+'.t').label;rel.hubShuttle.push([h,f['hub.'+i+'.t'],f['hub.'+i+'.note']||'',f['hub.'+i+'.mv']||''])}}
-  if(R.sub){rel.subDepart=R.sub.map((q,i)=>[q[0],q[1],f['sub.'+i]||''])}
+  if(R.sub){rel.subDepart=R.sub.map((q,i)=>{const n=f['subn.'+i]||q[1],e=SUBS.find(x=>x[1]===n);return[f['subn.'+i]&&e?e[0]:q[0],n,f['sub.'+i]||'']})}
+  if(R.dc&&R.dc.length){const G2=[];R.dc.forEach((q,i)=>{let g=G2.find(x=>x.t===q[0]);if(!g){g={t:q[0],a:[],b:[]};G2.push(g)}(f['dc.'+i]==='미진행'?g.b:g.a).push(q[1]+'('+q[2]+')')});G2.forEach(g=>rel.extra.push(['직출고'+(g.t?' '+g.t+' 출차':''),[g.a.join(' · '),g.b.length?'미진행: '+g.b.join(' · '):''].filter(Boolean).join(' / ')]))}
   if(R.rm&&R.rm.length)rel.remain=R.rm.map((n,i)=>[n,f['rm.'+i]+'톤']);
   rel.src=src||'Gi 기기 안 판독';
   const L=[rel.title];if(rel.plan.length)L.push('■ 가동계획: '+rel.plan.map(p=>p[0]+' '+p[1]).join(' · '));if(rel.unsorted.length)L.push('■ 무분류 입고계획: '+rel.unsorted.map(p=>p[0]+' '+p[1]).join(' · '));
-  if(rel.shuttle.length)L.push('■ 셔틀: '+rel.extra.map(p=>p[0].replace(' 셔틀','').replace(/대$/,'')+'('+p[1]+')').join(' · '));if(rel.direct)L.push('■ 직출고: '+rel.direct);if(rel.msgs.length)L.push('■ 전달: '+rel.msgs.join(' · '));
+  if(rel.shuttle.length)L.push('■ 셔틀: '+rel.extra.filter(p=>/ 셔틀 /.test(p[0])).map(p=>p[0].replace(' 셔틀','').replace(/대$/,'')+'('+p[1]+')').join(' · '));if(rel.direct)L.push('■ 직출고: '+rel.direct);if(rel.msgs.length)L.push('■ 전달: '+rel.msgs.join(' · '));
   if(rel.ops)L.push('■ 배차 기준(당일 / 비교일 '+rel.ops['비교일']+'): '+['예정대수','곤무콘','일반무분류','무분류PLT','하차기','소형인덕션'].filter(n=>rel.ops[n]).map(n=>n+' '+rel.ops[n].join('/')).join(' · ')+(rel.ops['시작']?' · '+rel.ops['시작']+'~'+rel.ops['하차마감']+' ('+rel.ops['시간'].join(' / ')+') · 필요생산성 '+rel.ops['필요생산성'].join('/'):''));
   if(rel.staff)L.push('■ 인력(기준/실투입/'+rel.staff['열'][2]+'): '+STF.map(n=>n+' '+rel.staff[n].slice(0,3).map(v=>v==null?'-':v).join('/')).join(' · '));
   if(rel.hubShuttle)L.push('■ 곤지암Hub 셔틀 출발시간: '+rel.hubShuttle.map(h=>h[0]+' '+h[1]).join(' · '));
+  if(R.dc&&R.dc.length)L.push('■ 직출고 명단: '+rel.extra.filter(p=>/^직출고/.test(p[0])).map(p=>p[0].replace(/^직출고 ?/,'')+' '+p[1]).join(' | '));
   if(rel.remain)L.push('■ 안성잔류: '+rel.remain.map(r=>r[0]+' '+r[1]).join(' · '));
   if(rel.subDepart)L.push('■ Sub 출발계획: '+rel.subDepart.filter(s=>s[2]).map(s=>s[1].replace(/Sub$/,'')+' '+s[2]).join(' · ')+' · 나머지 '+rel.subDepart.filter(s=>!s[2]).length+'곳 빈칸');
   return{rel,text:L.join('\n')}};
